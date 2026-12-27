@@ -1,0 +1,99 @@
+(function(root){
+'use strict';
+const ROSTER=[
+ {id:'hero',name:'Пепельный странник',role:'Воин',icon:'⚔',color:'#e5a65c',hp:1000,atk:110,def:80,speed:100,basic:'Удар клинком',special:'Пепельный вихрь',type:'sweep'},
+ {id:'tank',name:'Бастион',role:'Танк',icon:'🛡',color:'#94b7cc',hp:1500,atk:60,def:150,speed:70,basic:'Удар щитом',special:'Несокрушимая стена',type:'guard'},
+ {id:'mage',name:'Игнис',role:'Маг',icon:'🔥',color:'#ef7853',hp:750,atk:150,def:45,speed:90,basic:'Огненный заряд',special:'Извержение',type:'fire'},
+ {id:'rogue',name:'Сайра',role:'Убийца',icon:'🗡',color:'#b893eb',hp:650,atk:135,def:40,speed:130,basic:'Теневой удар',special:'Тройной разрез',type:'assassin'},
+ {id:'heal',name:'Элира',role:'Целитель',icon:'✦',color:'#8fdbab',hp:850,atk:65,def:65,speed:95,basic:'Световой луч',special:'Рассвет',type:'heal'},
+ {id:'buff',name:'Вейрон',role:'Поддержка',icon:'✧',color:'#73cbdc',hp:900,atk:80,def:75,speed:110,basic:'Магический импульс',special:'Боевой резонанс',type:'buff'}
+];
+const FOES=[
+ ['Пепельный страж','Пожиратель углей','Искра хаоса','👹','🐺','🔥','#e37d53'],
+ ['Послушник затмения','Теневой охотник','Чёрный фантом','☾','🦇','👻','#b097f0'],
+ ['Страж корней','Дух чащи','Лунный призрак','🌿','🦌','🌙','#79c5a5'],
+ ['Ледяной страж','Морозный зверь','Снежный дух','❄','🐺','💠','#85bfe8'],
+ ['Багровый рыцарь','Гончая цитадели','Кровавый мистик','⚔','🐲','🔮','#e98491'],
+ ['Страж пустоты','Пожиратель душ','Осколок бездны','☠','🕷','✦','#b398de']
+];
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+const living=a=>a.filter(c=>c.hp>0);
+function allyStats(template,level=1,bonus=0){
+ const factor=1+Math.max(0,level-1)*.105;
+ return {...template,level,hp:Math.round(template.hp*factor),atk:Math.round(template.atk*factor+bonus),def:Math.round(template.def*factor),speed:template.speed};
+}
+function unit(t,side){
+ return {...t,side,maxHp:t.hp,meter:0,shield:0,buff:0,cd:1,turns:0,phase:0};
+}
+function makeBattle({stage=0,name='',levels={},heroBonus=0,rng=Math.random}={}){
+ stage=clamp(Math.floor(stage),0,35);
+ const boss=stage%6===5, maxWaves=boss?3:2;
+ const allies=ROSTER.map(t=>unit(allyStats(t,levels[t.id]||1,t.id==='hero'?Math.max(0,heroBonus):0),'ally'));
+ let wave=0,enemies=[],turn=0,done=null,round=1;
+ const region=FOES[Math.floor(stage/6)];
+ function nextWave(){
+  wave++;
+  const scale=1+stage*.105+(wave-1)*.15, final=boss&&wave===maxWaves;
+  const types=[
+   {hp:510,atk:77,def:55,speed:80,role:'Страж',type:'guard'},
+   {hp:400,atk:95,def:35,speed:104,role:'Хищник',type:'assassin'},
+   {hp:350,atk:93,def:30,speed:92,role:'Маг',type:'fire'}
+  ];
+  enemies=types.map((t,i)=>unit({...t,id:'e'+wave+'-'+i,name:region[i],icon:region[3+i],color:region[6],hp:Math.round(t.hp*scale),atk:Math.round(t.atk*scale),def:Math.round(t.def*scale),basic:'Удар',special:i===0?'Каменная броня':i===1?'Раздирание':'Тёмная вспышка'},'enemy'));
+  if(final){
+   const t={id:'boss'+wave,name:name||'Владыка',role:'Босс',icon:'♜',color:'#f2a26d',hp:Math.round(1850*scale),atk:Math.round(130*scale),def:Math.round(75*scale),speed:105,basic:'Сокрушение',special:'Гнев владыки',type:'boss'};
+   enemies=[enemies[0],unit(t,'enemy'),enemies[2]];
+  }
+  for(const a of living(allies)){a.meter=0;if(wave>1)a.hp=Math.min(a.maxHp,a.hp+Math.ceil(a.maxHp*.14));}
+ }
+ nextWave();
+ function hit(a,t,mult=1,ignore=0){
+  if(!t||t.hp<=0)return null;
+  const crit=rng()<.13;
+  let damage=Math.max(1,Math.round(a.atk*mult*(a.buff>0?1.28:1)*(crit?1.55:1)*100/(100+t.def*(1-ignore))*(.92+rng()*.16)));
+  const blocked=Math.min(t.shield,damage);t.shield-=blocked;
+  const dealt=Math.min(t.hp,damage-blocked);t.hp-=dealt;
+  return {id:t.id,kind:'damage',text:(crit?'! ':'')+'−'+dealt+(blocked?' · '+blocked+' щит':''),amount:dealt,crit,dead:t.hp===0};
+ }
+ function heal(t,amount){const n=Math.min(t.maxHp-t.hp,Math.round(amount));t.hp+=n;return {id:t.id,kind:'heal',amount:n,text:'+'+n}}
+ function shield(t,amount){t.shield=Math.min(Math.round(t.maxHp*.55),t.shield+Math.round(amount));return {id:t.id,kind:'shield',text:'ЩИТ +'+Math.round(amount)}}
+ function pick(a,targets,weak=false){
+  if(weak)return targets.reduce((x,y)=>x.hp/x.maxHp<=y.hp/y.maxHp?x:y);
+  if(a.side==='enemy'){const tank=targets.find(c=>c.id==='tank');if(tank&&rng()<.62)return tank;}
+  return targets[Math.floor(rng()*targets.length)];
+ }
+ function step(){
+  if(done)return {kind:'end',result:done};
+  if(!living(allies).length){done='loss';return {kind:'end',result:done}}
+  if(!living(enemies).length){
+   if(wave===maxWaves){done='win';return {kind:'end',result:done}}
+   nextWave();return {kind:'wave',wave};
+  }
+  if(turn>=500){done='loss';return {kind:'end',result:done,reason:'Лимит ходов'}}
+  const all=[...living(allies),...living(enemies)];
+  const delta=Math.min(...all.map(c=>Math.max(0,100-c.meter)/c.speed));
+  all.forEach(c=>c.meter+=delta*c.speed);
+  const a=all.reduce((x,y)=>y.meter>x.meter+1e-6?y:x);a.meter=Math.max(0,a.meter-100);
+  const team=living(a.side==='ally'?allies:enemies),targets=living(a.side==='ally'?enemies:allies);
+  a.turns++;turn++;round=Math.floor((turn-1)/Math.max(1,allies.length+enemies.length))+1;
+  let special=a.cd<=0, skill=a.basic, effects=[];
+  if(a.type==='heal'&&!team.some(t=>t.hp<t.maxHp*.8))special=false;
+  if(a.type==='boss'&&a.hp<a.maxHp*.5&&!a.phase){a.phase=1;a.atk=Math.round(a.atk*1.25);a.speed+=15;special=true;}
+  if(special){
+   skill=a.special;a.cd=a.type==='boss'?2:3;
+   switch(a.type){
+    case 'sweep':case 'fire': effects=targets.map(t=>hit(a,t,a.type==='fire'?1.55:1.35));break;
+    case 'guard':effects=team.map(t=>shield(t,t.maxHp*(a.side==='ally'?.16:.08)+a.def*(a.side==='ally'?.22:.1)));break;
+    case 'assassin':{const t=pick(a,targets,true);for(let i=0;i<3&&t.hp>0;i++)effects.push(hit(a,t,.78,.25));break;}
+    case 'heal':effects=team.map(t=>heal(t,t.maxHp*.22+a.atk*.65));break;
+    case 'buff':effects=team.map(t=>{t.buff=Math.max(t.buff,3);return {id:t.id,kind:'buff',text:'АТК ↑'}});break;
+    case 'boss':effects=targets.map(t=>hit(a,t,1.45));break;
+   }
+  }else{a.cd=Math.max(0,a.cd-1);effects=[hit(a,pick(a,targets,a.type==='assassin'),1,a.type==='assassin'?.13:0)]}
+  if(a.buff>0&&a.type!=='buff')a.buff--;
+  return {kind:'action',actor:a.id,side:a.side,skill,special,effects:effects.filter(Boolean),round,turn};
+ }
+ return {allies,get enemies(){return enemies},get wave(){return wave},maxWaves,get turn(){return turn},get round(){return round},get done(){return done},boss,stage,step};
+}
+const api={ROSTER,allyStats,makeBattle};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.EmberBattle=api;
+})(globalThis);
