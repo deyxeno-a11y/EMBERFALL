@@ -1161,10 +1161,45 @@ $('allies-left').textContent='Твои: '+units.filter(v=>v.side===0).reduce((n,
 $('enemies-left').textContent='Враги: '+units.filter(v=>v.side===1).reduce((n,v)=>n+qty(v),0);
 }
 async function moveAlong(u,path,token){
- for(const p of path){if(token!==serial)return false;const prev=u.pos;if(p[0]!==prev[0])u.facing=p[0]>prev[0]?'right':'left';motion.set(u.id,'walking');u.pos=[...p];draw();
- const tile=document.querySelector('.ash-sprite-layer [data-unit-id="'+u.id+'"]');
- if(tile&&!matchMedia('(prefers-reduced-motion:reduce)').matches)tile.animate([{translate:(prev[0]-p[0])*100+'% '+(prev[1]-p[1])*100+'%'},{translate:'0 0'}],duration(180));
- await sleep(180);if(token!==serial)return false;}
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ for(const p of path){
+  if(token!==serial)return false;
+  const prev=[...u.pos];
+  if(p[0]!==prev[0])u.facing=p[0]>prev[0]?'right':'left';
+  motion.set(u.id,'walking');
+  // Flying creatures can cross several cells in one action. Animate the actual
+  // footprint from its old anchor to the new anchor BEFORE updating game state.
+  // Redrawing first made angels and griffins appear to teleport.
+  if(u.flying&&!reduced){
+   const tile=document.querySelector('.ash-sprite-layer [data-unit-id="'+u.id+'"]');
+   const board=$('board');
+   if(tile&&board){
+    const dx=(p[0]-prev[0])*board.clientWidth/W;
+    const dy=(p[1]-prev[1])*board.clientHeight/(H+1);
+    const distance=Math.hypot(p[0]-prev[0],p[1]-prev[1]);
+    const ms=duration(Math.min(900,Math.max(300,210+distance*90)));
+    const flight=tile.animate([
+     {transform:'translate3d(0,0,0)',offset:0},
+     {transform:'translate3d('+dx*.5+'px,'+(dy*.5-Math.min(32,12+distance*3))+'px,0)',offset:.5},
+     {transform:'translate3d('+dx+'px,'+dy+'px,0)',offset:1}
+    ],{duration:ms,easing:'ease-in-out',fill:'forwards'});
+    await sleep(ms);
+    flight.cancel();
+    if(token!==serial)return false;
+    u.pos=[...p];draw();
+    continue;
+   }
+  }
+  u.pos=[...p];draw();
+  const tile=document.querySelector('.ash-sprite-layer [data-unit-id="'+u.id+'"]');
+  if(tile&&!reduced){
+   const board=$('board');
+   const dx=(prev[0]-p[0])*board.clientWidth/W;
+   const dy=(prev[1]-p[1])*board.clientHeight/(H+1);
+   tile.animate([{transform:'translate3d('+dx+'px,'+dy+'px,0)'},{transform:'translate3d(0,0,0)'}],{duration:duration(180),easing:'ease-out'});
+  }
+  await sleep(180);if(token!==serial)return false;
+ }
  motion.delete(u.id);if(path.length)u.moved=true;return true;
 }
 async function choose(x,y){
