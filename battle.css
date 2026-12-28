@@ -248,3 +248,27 @@
 #ef-collection-sets.ef-sets-v2 .ef-set-detail{padding:10px;margin-top:10px;border:1px solid #74566b;border-radius:9px;background:#18131f}
 @media(min-width:720px){#ef-collection-sets.ef-sets-v2 .ef-set-cards{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px}}
 @media(max-width:350px){#ef-collection-sets.ef-sets-v2 .ef-set-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Compact collection layout for portrait phones; artwork remains readable. */
+@media(max-width:700px){
+ #collection-view{padding:10px!important}
+ #collection-view h2{font-size:21px!important;margin:0!important}
+ #collection-view .ef-cards-tabs{gap:5px;margin:8px 0 10px}
+ #collection-view .ef-cards-tabs button{padding:8px 3px;font-size:12px;min-height:38px;border-radius:8px}
+ #ef-collection-sets.ef-sets-v2{gap:9px;margin-top:8px}
+ #ef-collection-sets.ef-sets-v2 .ef-sets-summary{padding:7px 9px;border-radius:9px;font-size:12px;gap:3px}
+ #ef-collection-sets.ef-sets-v2 .ef-sets-summary small{display:none}
+ #ef-collection-sets.ef-sets-v2 .ef-set-group{padding:9px!important;border-radius:10px}
+ #ef-collection-sets.ef-sets-v2 .ef-set-group-head strong{font-size:14px}
+ #ef-collection-sets.ef-sets-v2 .ef-set-counter{font-size:11px;padding:2px 7px}
+ #ef-collection-sets.ef-sets-v2 .ef-set-meter{height:4px;margin:6px 0 8px}
+ #ef-collection-sets.ef-sets-v2 .ef-set-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:7px}
+ #ef-collection-sets.ef-sets-v2 button.ef-set-hero{padding:3px 3px 5px;border-radius:7px;gap:3px}
+ #ef-collection-sets.ef-sets-v2 .ef-set-hero-art{aspect-ratio:4/4.3;border-radius:5px}
+ #ef-collection-sets.ef-sets-v2 .ef-set-hero-name{font-size:10px;min-height:23px;line-height:1.12}
+ #ef-collection-sets.ef-sets-v2 .ef-set-hero-meta{font-size:9px}
+ #ef-collection-sets.ef-sets-v2 .ef-set-hero-mark{font-size:10px;padding:1px 3px;right:2px;top:2px}
+ #ef-collection-sets.ef-sets-v2 .ef-set-foot{font-size:11px;margin-top:7px}
+ #ef-collection-sets.ef-sets-v2 .ef-set-portrait .ef-role{font-size:7px;padding:2px 0}
+}
+@media(max-width:360px){#ef-collection-sets.ef-sets-v2 .ef-set-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
