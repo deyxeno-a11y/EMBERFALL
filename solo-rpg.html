@@ -1988,29 +1988,35 @@ const ashArcherFrames=new WeakMap();
 /* Four real raster poses assembled in the browser from the original transparent
    archer painting. Isolate the bow-side forearm and bow as a movable layer. */
 const ashArcherFrameCache=new Map();
+const ashArcherSource='./50d17e7d-64e6-4550-88c9-a95ba6aa140b.webp';
 function ashBuildArcherFrames(img){
- const key=img.currentSrc||img.src;
+ const key=ashArcherSource;
  if(ashArcherFrameCache.has(key))return ashArcherFrameCache.get(key);
  const w=img.naturalWidth,h=img.naturalHeight;
  if(!w||!h||typeof document==='undefined')return null;
  const base=document.createElement('canvas');base.width=w;base.height=h;
- const b=base.getContext('2d');if(!b)return null;
+ const b=base.getContext('2d',{willReadFrequently:false});if(!b)return null;
  b.drawImage(img,0,0,w,h);
- // Right forearm, fist and the original bow; torso/face/legs remain static.
- const shape=[[.604,.415],[.659,.435],[.695,.478],[.728,.48],[.765,.28],[.79,.28],[.76,.68],[.70,.70],[.665,.60],[.612,.565],[.582,.49]];
- function path(ctx){ctx.beginPath();shape.forEach(([x,y],i)=>i?ctx.lineTo(x*w,y*h):ctx.moveTo(x*w,y*h));ctx.closePath()}
+ // Bow-side wrist, grip and bow. Soft edge prevents a visible polygon cut.
+ // The source artwork is 1024x1024 with substantial transparent margins.
+ const shape=[[.628,.416],[.665,.435],[.684,.484],[.727,.475],[.736,.29],[.754,.284],[.753,.401],[.733,.549],[.717,.672],[.679,.688],[.676,.585],[.623,.56],[.600,.487]];
+ const mask=document.createElement('canvas');mask.width=w;mask.height=h;
+ const m=mask.getContext('2d');m.fillStyle='#fff';m.filter='blur('+Math.max(2,Math.round(w*.004))+'px)';
+ m.beginPath();shape.forEach(([x,y],i)=>i?m.lineTo(x*w,y*h):m.moveTo(x*w,y*h));m.closePath();m.fill();
  const arm=document.createElement('canvas');arm.width=w;arm.height=h;
- const a=arm.getContext('2d');a.drawImage(img,0,0,w,h);a.globalCompositeOperation='destination-in';path(a);a.fill();
- b.save();b.globalCompositeOperation='destination-out';path(b);b.fill();b.restore();
- const configs={idle:[0,0,0],ready:[-.012,0,-.025],draw:[-.037,-.01,-.085],release:[.016,-.003,.045],recover:[0,0,0]};
- const frames={};
+ const ac=arm.getContext('2d');ac.drawImage(img,0,0,w,h);
+ ac.globalCompositeOperation='destination-in';ac.drawImage(mask,0,0);
+ b.globalCompositeOperation='destination-out';b.drawImage(mask,0,0);b.globalCompositeOperation='source-over';
+ const configs={ready:[-.006,0,-.012],draw:[-.024,-.006,-.055],release:[.013,-.003,.035]};
+ const frames={idle:key,recover:key};
  for(const [name,[dx,dy,rot]] of Object.entries(configs)){
   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
   const c=canvas.getContext('2d');c.drawImage(base,0,0);
-  const pivotX=.616*w,pivotY=.47*h;
+  const pivotX=.657*w,pivotY=.51*h;
   c.translate(pivotX+dx*w,pivotY+dy*h);c.rotate(rot);c.translate(-pivotX,-pivotY);
   c.drawImage(arm,0,0);
-  frames[name]=canvas.toDataURL('image/png');
+  // WebP keeps the five animation states small, unlike PNG data URLs.
+  frames[name]=canvas.toDataURL('image/webp',.92);
  }
  ashArcherFrameCache.set(key,frames);
  return frames;
@@ -2021,13 +2027,18 @@ function ashPrepareArcher(sprite){
  const prepare=()=>{
   try{
    if(!img.isConnected)return;
+   if(!img.naturalWidth)return;
    const frames=ashBuildArcherFrames(img);
    if(!frames)return;
    sprite._ashArcherFrames=frames;
-   if(sprite.dataset.shotPhase&&sprite.dataset.shotPhase!=='idle')img.src=frames[sprite.dataset.shotPhase]||frames.idle;
-  }catch(e){console.warn('Archer raster frame fallback:',e)}
+   const phase=sprite.dataset.shotPhase||'idle';
+   if(phase!=='idle'&&frames[phase])img.src=frames[phase];
+  }catch(e){console.warn('Archer frame fallback:',e)}
  };
- if(img.complete&&img.naturalWidth)prepare();else img.addEventListener('load',prepare,{once:true});
+ if(ashArcherFrameCache.has(ashArcherSource)){
+  sprite._ashArcherFrames=ashArcherFrameCache.get(ashArcherSource);
+ }else if(img.complete&&img.naturalWidth)prepare();
+ else img.addEventListener('load',prepare,{once:true});
 }
 function ashArcherPose(sprite,phase){
  if(!sprite)return;
@@ -2035,8 +2046,8 @@ function ashArcherPose(sprite,phase){
  const art=sprite.querySelector('img.ash-bow-raster');
  if(!art)return;
  const frames=sprite._ashArcherFrames;
- if(frames&&frames[phase])art.src=frames[phase];
- else if(phase==='idle')art.style.removeProperty('--shot-offset');
+ const next=frames?.[phase]||ashArcherSource;
+ if(art.getAttribute('src')!==next)art.src=next;
 }
 function ashArcherBowCue(sprite,phase){
  // The original artwork already includes the complete bow. Never draw a second one.
@@ -2055,7 +2066,7 @@ function peasantSVG(u){
  if(u && u.weapon==='monk') return '<img class="peasant-art ash-peasant-raster ash-restored-art ash-monk-raster" src="./1787d4a2-040e-451c-9d3a-76eca7c745c6.webp" alt="monk" draggable="false" loading="lazy">';
  if(u && u.weapon==='griffin') return '<img class="peasant-art ash-peasant-raster ash-restored-art ash-griffin-raster" src="./8072b95b-e4d2-42a9-b596-2fd84fa4649b.webp" alt="griffin" draggable="false" loading="lazy">';
  if(u && u.weapon==='infantry') return '<img class="peasant-art ash-peasant-raster ash-restored-art ash-infantry-raster" src="./2dc76ad4-d027-4cba-be42-d9024453a46a.webp" alt="infantry" draggable="false" loading="lazy">';
- if(u && u.weapon==='bow') return '<img class="peasant-art ash-peasant-raster ash-restored-art ash-bow-raster" src="./50d17e7d-64e6-4550-88c9-a95ba6aa140b.webp" alt="bow" draggable="false" loading="lazy">';
+ if(u && u.weapon==='bow') return '<img class="peasant-art ash-peasant-raster ash-restored-art ash-bow-raster" src="./50d17e7d-64e6-4550-88c9-a95ba6aa140b.webp" alt="bow" draggable="false" decoding="async">';
  if(u && u.weapon==='fork') return '<img class="peasant-art ash-peasant-raster ash-restored-art ash-fork-raster" src="./cca6a673-de09-4b97-b770-a3afe19f65b2.webp" alt="fork" draggable="false" loading="lazy">';
  const id='ash'+(++spriteSequence),type=u.weapon,enemy=u.side===1,metal=type==='infantry',archer=type==='bow',slinger=type==='sling',raider=type==='club';
  const primary=metal?'#4e5963':archer?'#36473e':slinger?'#545344':raider?'#58433c':'#514940';
