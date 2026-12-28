@@ -391,6 +391,7 @@ await sleep(440);if(token!==serial)return;
 if(!retaliation&&live(a)&&live(b)&&isCounter(a,b,special)){b.retaliated=true;fxAt(b,'↩ Контратака','retaliate');await damage(b,a,false,true)}
 }
 function peasantSVG(u){
+ if(u && u.weapon==='bow' && u.side!==1) return '<img class="peasant-art ash-peasant-raster ash-archer-raster" src="./50d17e7d-64e6-4550-88c9-a95ba6aa140b.webp" alt="Пепельный лучник" draggable="false" loading="lazy">';
  if(u && u.weapon==='fork') return '<img class="peasant-art ash-peasant-raster" src="./cca6a673-de09-4b97-b770-a3afe19f65b2.webp" alt="Пепельный крестьянин" draggable="false" loading="lazy">';
  const id='ash'+(++spriteSequence),type=u.weapon,enemy=u.side===1,metal=type==='infantry',archer=type==='bow',slinger=type==='sling',raider=type==='club';
  const primary=metal?'#4e5963':archer?'#36473e':slinger?'#545344':raider?'#58433c':'#514940';
