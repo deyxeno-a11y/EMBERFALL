@@ -1045,7 +1045,7 @@ for(const v of units.filter(live)){
  const tile=document.createElement('div');const sz=sizeOf(v);
  tile.className='ash-map-sprite '+(sz===2?'ash-map-large':'ash-map-small')+(v.side?' ash-map-enemy':'');
  tile.style.left=(v.pos[0]*100/W)+'%';
- tile.style.top=((v.pos[1]+sz)*100/(H+1))+'%';
+ tile.style.top=((v.pos[1]+1)*100/(H+1))+'%';
  tile.style.width=(sz*100/W)+'%';
  tile.style.height=(sz*100/(H+1))+'%';
  tile.style.zIndex=String(10+v.pos[1]+sz);
