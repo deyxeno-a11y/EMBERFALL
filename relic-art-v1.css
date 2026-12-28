@@ -1,0 +1,18 @@
+/* Original EMBERFALL gear atlas: 4 columns x 4 rows. */
+.ef-relic-icon{display:inline-block;width:76px;height:76px;flex:none;box-sizing:border-box;border:1px solid var(--rarity,#a08a60);border-radius:10px;background-color:#10151e;background-image:url('relic-atlas-v1.webp');background-size:400% 400%;background-position:var(--relic-x,0%) var(--relic-y,0%);background-origin:padding-box;background-repeat:no-repeat;box-shadow:inset 0 0 0 1px #fae2b617,0 3px 8px #0007;vertical-align:middle}
+.ef-relic-slot{border-color:var(--rarity,#a08a60)!important;min-width:0;isolation:isolate;position:relative;overflow:hidden;gap:5px!important;padding:8px 3px!important;min-height:136px!important;background:linear-gradient(160deg,#25202b,#14141e 85%)!important}
+.ef-relic-slot.selected{background:radial-gradient(ellipse at top,#594331,#211c27 70%)!important;box-shadow:inset 0 0 0 1px #e8c58b,0 0 12px #e9b96320}
+.ef-relic-slot .ef-relic-icon{margin:auto;width:clamp(54px,8vw,82px);height:auto;aspect-ratio:1;padding:0}
+.ef-relic-slot strong{font-weight:750;overflow-wrap:anywhere;font-size:12px;line-height:1.15;color:#f6e7d0}
+.ef-relic-slot small{line-height:1.25;font-size:10px;white-space:normal;color:#bcb5c5}
+.ef-stars{color:var(--rarity,#f4c66e);letter-spacing:1.5px;font-size:14px}
+.gear-slots{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))!important;gap:8px!important}
+#gear-equipped>.ef-relic-icon{width:110px;height:110px}
+.gear-item .ef-relic-icon{width:60px;height:60px}
+.atlas-stage-map .stage .ef-relic-icon{width:42px;height:42px;padding:0}
+@media(max-width:600px){.gear-slots{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}.ef-relic-slot .ef-relic-icon{width:min(100%,68px);height:auto;aspect-ratio:1}.ef-relic-slot{min-height:124px!important;padding:6px 2px!important}.ef-relic-slot strong{font-size:11px}.ef-relic-slot small{font-size:9px}.ef-relic-slot .ef-stars{font-size:12px;letter-spacing:.5px}#gear-equipped>.ef-relic-icon{width:100px;height:100px}.atlas-stage-map .stage .ef-relic-icon{width:36px;height:36px}}
+@media(max-width:350px){.gear-slots{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(hover:hover){.ef-relic-slot:hover .ef-relic-icon{filter:brightness(1.12);transition:filter .18s}}
+@media(prefers-reduced-motion:reduce){.ef-relic-slot .ef-relic-icon{transition:none!important}}
+
+.gear-item.ef-resource-loot{display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px 10px}.ef-resource-loot strong{font-size:12px;line-height:1.25;overflow-wrap:anywhere}#bag-items:has(.ef-resource-loot){grid-template-columns:1fr}
