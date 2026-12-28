@@ -1,12 +1,12 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
-const ui={fight:null,timer:null,paused:false,speed:2,result:null,onFinish:null,onClose:null};
+const ui={fight:null,timer:null,paused:false,speed:2,result:null,onFinish:null,onClose:null,returnView:'atlas'};
 let cards=new Map(),animToken=0;
 const fmt=n=>Math.round(n).toLocaleString('ru-RU');
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function showView(view){
- $('atlas-view').hidden=view!=='atlas';$('team-view').hidden=view!=='team';$('battle-view').hidden=view!=='battle';$('collection-view').hidden=view!=='collection';
- for(const [name,id] of [['atlas','nav-atlas'],['team','nav-team'],['collection','nav-collection']]){$(id).setAttribute('aria-pressed',String(name===view));$(id).disabled=view==='battle';}
+ $('atlas-view').hidden=view!=='atlas';$('team-view').hidden=view!=='team';$('battle-view').hidden=view!=='battle';$('collection-view').hidden=view!=='collection';$('gear-view').hidden=view!=='gear';$('dungeons-view').hidden=view!=='dungeons';
+ for(const [name,id] of [['atlas','nav-atlas'],['team','nav-team'],['collection','nav-collection'],['gear','nav-gear'],['dungeons','nav-dungeons']]){$(id).setAttribute('aria-pressed',String(name===view));$(id).disabled=view==='battle';}
 }
 function makeCard(c,combat){
  const el=node('article','ef-card '+(c.side||'ally')+(c.type==='boss'?' is-boss':'')+(c.id==='hero'?' is-hero':''));el.style.setProperty('--accent',c.color);
@@ -88,28 +88,30 @@ function finish(result,reason=''){
  $('ef-result-text').textContent=result==='win'?'+'+fmt(reward.gold||0)+' золота · +'+fmt(reward.xp||0)+' опыта герою и картам':reason||'Награды не получены. Можно повторить этап.';
  const loot=$('ef-drop');loot.replaceChildren();loot.hidden=!(result==='win'&&reward.drop);
  if(!loot.hidden){const d=reward.drop;loot.append(node('strong','ef-drop-title',d.isNew?'Новая карточка!':'Осколок карточки +1'),node('span','ef-drop-name',d.name));if(d.isNew){const t=window.EmberBattle.ROSTER.find(x=>x.id===d.id);if(t)loot.append(makeCard(window.EmberBattle.allyStats(t,1,0,1),false));}const go=node('button','btn','Открыть коллекцию');go.onclick=()=>{close();window.emberfallRenderCollection?.();showView('collection')};loot.append(go);}
+ const gearLoot=$('ef-gear-drop');gearLoot.replaceChildren();gearLoot.hidden=!(result==='win'&&reward.items?.length);
+ if(!gearLoot.hidden){gearLoot.append(node('strong','ef-drop-title','Добыча'));for(const entry of reward.items){gearLoot.append(EmberGearUI.itemTile(entry.item));if(entry.sold)gearLoot.append(node('small','sub','Рюкзак полон · продано за '+entry.sold+' зол.'));}const go=node('button','btn','Экипировка');go.onclick=()=>{close();window.emberfallRenderGear?.();showView('gear')};gearLoot.append(go);}
  $('ef-action').textContent=result==='win'?'Враг разгромлен!':'Бой завершён';
  addLog($('ef-result-title').textContent);
  $('ef-return').focus({preventScroll:true});
 }
-function close(){clearTimeout(ui.timer);animToken++;ui.fight=null;ui.result=null;showView('atlas');ui.onClose?.();$('start-stage').focus({preventScroll:true});}
+function close(){clearTimeout(ui.timer);animToken++;ui.fight=null;ui.result=null;showView(ui.returnView);ui.onClose?.();$(ui.returnView==='dungeons'?'nav-dungeons':'start-stage').focus({preventScroll:true});}
 function start(opts){
  if(ui.fight)return false;
- ui.fight=window.EmberBattle.makeBattle(opts);ui.onFinish=opts.onFinish;ui.onClose=opts.onClose;
+ ui.fight=window.EmberBattle.makeBattle(opts);ui.onFinish=opts.onFinish;ui.onClose=opts.onClose;ui.returnView=opts.dungeon?'dungeons':'atlas';$('ef-return').textContent=opts.dungeon?'В подземелья':'В Атлас';
  ui.result=null;ui.paused=false;animToken++;$('ef-title').textContent=opts.name;$('ef-result').hidden=true;
  $('ef-log').replaceChildren();$('ef-action').textContent='Бой начинается';$('ef-pause').disabled=false;$('ef-pause').textContent='Пауза';$('ef-retreat').disabled=false;$('ef-retreat').textContent='Отступить';$('ef-speed').textContent='×'+ui.speed;showView('battle');mount();window.scrollTo(0,0);schedule(650);return true;
 }
-function team(levels,heroBonus=0,progress={},formation=window.EmberBattle.STARTERS){
+function team(levels,heroBonus=0,progress={},formation=window.EmberBattle.STARTERS,gear={}){
  $('ef-team-cards').replaceChildren(...['hero',...window.EmberBattle.validFormation(formation)].map(id=>window.EmberBattle.ROSTER.find(t=>t.id===id)).map(t=>{
-  const data=window.EmberBattle.allyStats(t,levels[t.id]||1,t.id==='hero'?heroBonus:0,progress[t.id]?.rank||1),card=makeCard(data,false);const xp=Math.max(0,Number(progress[t.id]?.xp)||0),max=data.level*30,bar=node('div','ef-meter'),fill=node('span');fill.style.width=Math.min(100,xp/max*100)+'%';bar.append(fill);card.append(bar,node('small','ef-hptext','Опыт '+fmt(xp)+' / '+fmt(max)));return card;
+  const data=window.EmberBattle.allyStats(t,levels[t.id]||1,t.id==='hero'?heroBonus:0,progress[t.id]?.rank||1,gear[t.id]),card=makeCard(data,false);const xp=Math.max(0,Number(progress[t.id]?.xp)||0),max=data.level*30,bar=node('div','ef-meter'),fill=node('span');fill.style.width=Math.min(100,xp/max*100)+'%';bar.append(fill);card.append(bar,node('small','ef-hptext','Опыт '+fmt(xp)+' / '+fmt(max)));return card;
  }));}
 function collection(data){
- const {owned,formation,progress,replace,upgrade}=data,cat=window.EmberBattle.ROSTER.filter(t=>t.id!=='hero');
+ const {owned,formation,progress,replace,upgrade,gear={}}=data,cat=window.EmberBattle.ROSTER.filter(t=>t.id!=='hero');
  $('ef-collection-count').textContent=owned.length+' / '+cat.length;
  const picker=$('ef-collection-picker');picker.hidden=true;picker.replaceChildren();
  $('ef-collection-cards').replaceChildren(...cat.map(t=>{
   const has=owned.includes(t.id),inTeam=formation.includes(t.id),p=progress[t.id]||{lvl:1,xp:0,rank:1,shards:0};
-  const card=makeCard(window.EmberBattle.allyStats(t,p.lvl,0,p.rank),false);
+  const card=makeCard(window.EmberBattle.allyStats(t,p.lvl,0,p.rank,gear[t.id]),false);
   card.classList.add('ef-collect-card');if(!has)card.classList.add('unowned');
   const rarity=node('small','ef-rarity '+(t.rarity||'starter'),t.rarity==='epic'?'Эпическая':t.rarity==='rare'?'Редкая':'Стартовая');card.append(rarity);
   if(t.description)card.append(node('small','ef-description',t.description));
@@ -125,9 +127,12 @@ function collection(data){
 }
 $('nav-atlas').onclick=()=>{if(!ui.fight)showView('atlas')};$('nav-team').onclick=()=>{if(!ui.fight){window.emberfallRenderTeam?.();showView('team')}};
 $('nav-collection').onclick=()=>{if(!ui.fight){window.emberfallRenderCollection?.();showView('collection')}};
+$('nav-gear').onclick=()=>{if(!ui.fight){window.emberfallRenderGear?.();showView('gear')}};
+$('nav-dungeons').onclick=()=>{if(!ui.fight){window.emberfallRenderDungeons?.();showView('dungeons')}};
 $('ef-pause').onclick=()=>{if(!ui.fight||ui.result)return;ui.paused=!ui.paused;$('ef-pause').textContent=ui.paused?'Продолжить':'Пауза';if(ui.paused)clearTimeout(ui.timer);else schedule(80)};
 $('ef-speed').onclick=()=>{ui.speed=ui.speed===1?2:ui.speed===2?4:1;$('ef-speed').textContent='×'+ui.speed;};
 $('ef-retreat').onclick=()=>{if(!ui.fight||ui.result)return;if($('ef-retreat').textContent==='Подтвердить'){finish('retreat');return;}$('ef-retreat').textContent='Подтвердить';const token=animToken;setTimeout(()=>{if(token===animToken&&!ui.result)$('ef-retreat').textContent='Отступить'},3000)};
 $('ef-return').onclick=close;
 window.EmberBattleUI={start,team,collection,abort(){if(ui.fight){clearTimeout(ui.timer);animToken++;ui.fight=null;ui.result=null;showView('atlas');}},showView};
 })();
+

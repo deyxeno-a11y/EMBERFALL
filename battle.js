@@ -26,23 +26,24 @@ const FOES=[
 ];
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const living=a=>a.filter(c=>c.hp>0);
-function allyStats(template,level=1,bonus=0,rank=1){
+function allyStats(template,level=1,bonus=0,rank=1,gear={}){
  rank=clamp(Math.floor(Number(rank)||1),1,5);
  const factor=(1+Math.max(0,level-1)*.105)*(1+(rank-1)*.10);
- return {...template,level,rank,hp:Math.round(template.hp*factor),atk:Math.round(template.atk*factor+bonus),def:Math.round(template.def*factor),speed:template.speed};
+ const stat=(k,value)=>Math.round(value*(1+(gear.percent?.[k]||0))+(gear.flat?.[k]||0));
+ return {...template,level,rank,hp:stat("hp",template.hp*factor),atk:stat("atk",template.atk*factor+bonus),def:stat("def",template.def*factor),speed:stat("speed",template.speed)};
 }
 function unit(t,side){
  return {...t,side,maxHp:t.hp,meter:0,shield:0,buff:0,cd:1,turns:0,phase:0,poison:0,poisonDamage:0,revived:false};
 }
-function makeBattle({stage=0,name='',levels={},ranks={},formation=STARTERS,heroBonus=0,rng=Math.random}={}){
+function makeBattle({stage=0,name='',levels={},ranks={},formation=STARTERS,heroBonus=0,gear={},dungeon=null,rng=Math.random}={}){
  stage=clamp(Math.floor(stage),0,35);
- const boss=stage%6===5, maxWaves=boss?3:2;
- const allies=['hero',...validFormation(formation)].map(id=>{const t=ROSTER.find(x=>x.id===id);return unit(allyStats(t,levels[id]||1,id==='hero'?Math.max(0,heroBonus):0,ranks[id]||1),'ally')});
+ const boss=!!dungeon||stage%6===5, maxWaves=boss?3:2;
+ const allies=['hero',...validFormation(formation)].map(id=>{const t=ROSTER.find(x=>x.id===id);return unit(allyStats(t,levels[id]||1,id==='hero'?Math.max(0,heroBonus):0,ranks[id]||1,gear[id]),'ally')});
  let wave=0,enemies=[],turn=0,done=null,round=1;
- const region=FOES[Math.floor(stage/6)];
+ const region=FOES[dungeon?.region??Math.floor(stage/6)];
  function nextWave(){
   wave++;
-  const scale=1+stage*.105+(wave-1)*.15, final=boss&&wave===maxWaves;
+  const scale=(1+stage*.105+(wave-1)*.15)*(dungeon?[1,1.10,1.20,1.28][dungeon.floor]||1:1), final=boss&&wave===maxWaves;
   const types=[
    {hp:510,atk:77,def:55,speed:80,role:'Страж',type:'guard'},
    {hp:400,atk:95,def:35,speed:104,role:'Хищник',type:'assassin'},
@@ -50,7 +51,7 @@ function makeBattle({stage=0,name='',levels={},ranks={},formation=STARTERS,heroB
   ];
   enemies=types.map((t,i)=>unit({...t,id:'e'+wave+'-'+i,name:region[i],icon:region[3+i],color:region[6],hp:Math.round(t.hp*scale),atk:Math.round(t.atk*scale),def:Math.round(t.def*scale),basic:'Удар',special:i===0?'Каменная броня':i===1?'Раздирание':'Тёмная вспышка'},'enemy'));
   if(final){
-   const t={id:'boss'+wave,name:name||'Владыка',role:'Босс',icon:'♜',color:'#f2a26d',hp:Math.round(1850*scale),atk:Math.round(130*scale),def:Math.round(75*scale),speed:105,basic:'Сокрушение',special:'Гнев владыки',type:'boss'};
+   const t={id:'boss'+wave,name:dungeon?.boss||name||'Владыка',role:'Босс',icon:'♜',color:'#f2a26d',hp:Math.round(1850*scale),atk:Math.round(130*scale),def:Math.round(75*scale),speed:105,basic:'Сокрушение',special:'Гнев владыки',type:'boss'};
    enemies=[enemies[0],unit(t,'enemy'),enemies[2]];
   }
   for(const a of living(allies)){a.meter=0;if(wave>1)a.hp=Math.min(a.maxHp,a.hp+Math.ceil(a.maxHp*.14));}
@@ -114,3 +115,4 @@ function makeBattle({stage=0,name='',levels={},ranks={},formation=STARTERS,heroB
 }
 const api={ROSTER,STARTERS,validFormation,allyStats,makeBattle};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.EmberBattle=api;
 })(globalThis);
+
