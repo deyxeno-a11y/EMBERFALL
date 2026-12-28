@@ -1569,25 +1569,32 @@ function peasantSVG(u){
  return !!(phase==='battle'&&!finished&&skill&&h&&h.usedRound!==round&&h.mana>=skill.cost&&live(v)&&(skill.side==='ally'?v.side===side:v.side!==side)&&!(id==='rally'&&v.rally)&&!(id==='ward'&&(v.ward||v.guard)));
 }
 function heroAvailable(side){return Object.keys(heroSkills).some(id=>units.some(v=>heroValid(side,id,v)))}
+/* Commander acts once on the first allied initiative slot of each ATB round. */
+function heroTurnReady(){
+ const u=current();
+ if(!u||u.side!==0||heroes[0]?.usedRound===round)return false;
+ const allies=units.filter(v=>live(v)&&v.side===0).sort((a,b)=>a.atbReady-b.atbReady||b.spd-a.spd||a.id-b.id);
+ return allies[0]?.id===u.id;
+}
 function renderHero(){
  for(const side of [0,1]){
   const h=heroes[side],prefix=side?'enemy':'hero';
   $(prefix+'-mana').textContent=h.mana+'/'+h.max+' маны'+(h.usedRound===round&&phase==='battle'?' · приказ отдан':'');
   $(prefix+'-mana-bar').style.setProperty('--mana',100*h.mana/h.max+'%');
  }
- const ownTurn=phase==='battle'&&!finished&&!busy&&!autoBattle&&current()?.side===0;
+ const ownTurn=phase==='battle'&&!finished&&!busy&&!autoBattle&&current()?.side===0&&heroTurnReady();
  $('hero-book').disabled=!ownTurn||!heroAvailable(0)||!!heroTarget;
  $('hero-book').textContent=heroes[0].usedRound===round&&phase==='battle'?'⚜ Приказ отдан':'⚜ Книга командира';
  $('hero-cancel').hidden=!heroTarget;
 }
 function openHeroBook(){
- if(phase!=='battle'||finished||busy||autoBattle||current()?.side!==0||!heroAvailable(0))return;
+ if(phase!=='battle'||finished||busy||autoBattle||current()?.side!==0||!heroTurnReady()||!heroAvailable(0))return;
  const panel=$('hero-options');panel.replaceChildren();
  for(const [id,skill] of Object.entries(heroSkills)){
   const button=document.createElement('button');button.className='hero-option';button.type='button';button.disabled=!units.some(v=>heroValid(0,id,v));
   const title=document.createElement('b');title.textContent=skill.icon+' '+skill.name+' · '+skill.cost+' маны';
   const desc=document.createElement('small');desc.textContent=heroSkillDescription(id,battleLoadout);button.append(title,desc);
-  button.onclick=()=>{if(!units.some(v=>heroValid(0,id,v))||busy||autoBattle)return;heroTarget=id;$('hero-bg').hidden=true;draw()};panel.append(button);
+  button.onclick=()=>{if(!units.some(v=>heroValid(0,id,v))||busy||autoBattle||!heroTurnReady())return;heroTarget=id;$('hero-bg').hidden=true;draw()};panel.append(button);
  }
  $('hero-bg').hidden=false;
 }
@@ -1792,7 +1799,7 @@ async function choose(x,y){
  if(phase==='deploy'){deployAt(x,y);return}
  const u=current();if(finished||busy||autoBattle||u?.side!==0)return;
  const v=at(x,y),k=key(x,y),special=mode==='skill';
- if(heroTarget){if(!heroValid(0,heroTarget,v)){log('Выбери подсвеченную цель приказа.');return}const castId=heroTarget;heroTarget=null;busy=true;const token=serial;draw();await castHero(0,castId,v);if(token!==serial)return;busy=false;if(endCheck())return;draw();runAI();return}
+ if(heroTarget){if(!heroTurnReady()){heroTarget=null;draw();return}if(!heroValid(0,heroTarget,v)){log('Выбери подсвеченную цель приказа.');return}const castId=heroTarget;heroTarget=null;busy=true;const token=serial;draw();await castHero(0,castId,v);if(token!==serial)return;busy=false;if(endCheck())return;draw();runAI();return}
  if(v&&v.side!==u.side){
   const plan=strikePlan(u,v,special);
   if(!plan){log('Цель недоступна. Проверь дальность и препятствия.');return}
@@ -1806,7 +1813,7 @@ async function choose(x,y){
   const path=findPath(u,[x,y]);if(!path||path.length>u.step)return;
   busy=true;const token=serial;draw();
   if(!await moveAlong(u,path,token))return;
-  mode='attack';busy=false;draw();log('Перемещение выполнено. Теперь атакуй или заверши ход.');runAI();return;
+  mode='attack';busy=false;log('Перемещение выполнено. Ход отряда завершён.');next();return;
  }
  if(v&&v.side===u.side){$('target-preview').textContent=v.name+' · '+qty(v)+' бойцов · '+v.total+' HP';return}
  log('Выбери доступную клетку или врага.');
