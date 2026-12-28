@@ -1468,6 +1468,23 @@ body{background:radial-gradient(ellipse at 50% 0%,#413239 0%,#27252c 45%,#171820
 @keyframes ash-vector-wingbeat{0%,100%{transform:scaleX(.95) translateY(1px)}50%{transform:scaleX(1.07) translateY(-4px)}}
 @keyframes ash-vector-guard{0%,100%{transform:rotate(0)}50%{transform:rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){#battle-view .ash-army-vector *{animation:none!important}}
+
+/* Creature scale pass: avoid towering over neighboring units and hiding the board. */
+#battle-view .ash-map-sprite.ash-map-small .ash-army-vector{
+ width:108%!important;height:137%!important;left:-4%!important;bottom:0!important;top:auto!important;
+}
+#battle-view .ash-map-sprite.ash-map-large .ash-army-vector{
+ width:100%!important;height:108%!important;left:0!important;bottom:0!important;top:auto!important;
+}
+#battle-view .ash-map-sprite.ash-type-griffin .ash-army-vector{
+ width:105%!important;height:110%!important;left:-2.5%!important;
+}
+#battle-view .ash-army-vector .ash-vector-wings{animation:none!important}
+#battle-view .ash-army-vector .ash-wing-left{transform-box:view-box;transform-origin:50px 88px;animation:ash-feather-left 2.7s ease-in-out infinite}
+#battle-view .ash-army-vector .ash-wing-right{transform-box:view-box;transform-origin:74px 88px;animation:ash-feather-right 2.7s ease-in-out infinite}
+@keyframes ash-feather-left{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-7deg)}}
+@keyframes ash-feather-right{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){#battle-view .ash-army-vector .ash-wing-left,#battle-view .ash-army-vector .ash-wing-right{animation:none!important}}
 </style></head><body><header class="solo-top"><div class="solo-header-inner"><div class="solo-brand"><div class="solo-brand-mark" aria-hidden="true">✦</div><div><strong>EMBERFALL</strong><small>Хроники Пепельных земель</small></div></div><div class="solo-resources" aria-label="Ресурсы"><div class="solo-res"><i>🪙</i><small>Золото</small><b id="res-gold">0</b></div><div class="solo-res"><i>🪵</i><small>Дерево</small><b id="res-wood">0</b></div><div class="solo-res"><i>⛓</i><small>Руда</small><b id="res-ore">0</b></div><div class="solo-res" title="Ртуть"><i>⚗</i><small>Ртуть</small><b id="res-mercury">0</b></div><div class="solo-res" title="Сера"><i>🔶</i><small>Сера</small><b id="res-sulfur">0</b></div><div class="solo-res" title="Кристаллы"><i>🔴</i><small>Кристаллы</small><b id="res-crystals">0</b></div><div class="solo-res" title="Самоцветы"><i>💎</i><small>Самоцветы</small><b id="res-gems">0</b></div><button class="solo-res" id="res-level-btn" data-page="levels" title="Таблица боевых уровней"><i>✦</i><small>Уровень</small><b id="res-level">1</b></button></div></div><nav class="solo-nav" aria-label="Главное меню"><button data-page="home">⚜ Персонаж</button><button data-page="battle">⚔ Сражения</button><button data-page="atlas">🗺 Атлас</button><button data-page="castle">🏰 Замок</button><button data-page="army">♟ Армия</button><button data-page="inventory">▣ Инвентарь</button><button data-page="skills">✦ Умения</button><button data-page="history">☷ История</button><button data-page="levels">✦ Уровни</button></nav></header>
 <main class="solo-view solo-home" id="castle-view" hidden><div class="home-intro"><div><h1>🏰 Пепельный замок</h1><p>Строй военные здания, нанимай бойцов и отправляй их в армию.</p></div><button class="home-cta" data-page="army">♟ Управлять армией</button></div><div class="castle-banner"><div class="castle-fort">♜</div><div><strong>Цитадель Пепельных</strong><p>Твой оплот среди Пепельных земель. Постройки и нанятые бойцы сохраняются вместе с прогрессом.</p></div></div><div class="castle-buildings" id="castle-buildings"></div></main><main class="solo-view solo-home" id="atlas-view" hidden><div class="home-intro"><div><h1>Атлас Пепельных земель</h1><p>Выбирай район на карте и отправляй армию в сражение. Все районы доступны без энергии.</p></div></div><div class="atlas-layout"><div class="atlas-map" role="group" aria-label="Карта Пепельных земель"><svg viewBox="0 0 700 560" preserveAspectRatio="none" aria-hidden="true"><path d="M65 130Q160 180 235 130T385 200T600 120" stroke="#283f36" stroke-width="60" fill="none" opacity=".38"/><path d="M170 55Q270 130 320 210T410 360T540 520" stroke="#9dd0c1" stroke-width="25" fill="none" opacity=".65"/><path d="M170 55Q270 130 320 210T410 360T540 520" stroke="#3c8c9e" stroke-width="16" fill="none"/><path d="M105 420Q230 380 330 310T590 185" stroke="#ddc693" stroke-width="5" stroke-dasharray="10 9" fill="none"/><path d="M250 370L305 245L345 320L400 170L470 360L515 295L580 445" stroke="#4a4e45" stroke-width="34" stroke-linejoin="round" fill="none"/><path d="M250 370L305 245L345 320L400 170L470 360L515 295L580 445" stroke="#b3b19b" stroke-width="15" stroke-linejoin="round" fill="none"/><g fill="#2c573c" opacity=".8"><circle cx="130" cy="180" r="50"/><circle cx="190" cy="235" r="34"/><circle cx="140" cy="290" r="43"/><circle cx="525" cy="125" r="36"/><circle cx="570" cy="160" r="44"/><circle cx="520" cy="205" r="30"/></g></svg><span class="atlas-compass">✥</span><button class="atlas-pin active" data-region="meadow" style="left:24%;top:31%">🌾 Зелёное поле<small>Равнины</small></button><button class="atlas-pin" data-region="pass" style="left:60%;top:59%">⛰ Каменный перевал<small>Горные тропы</small></button><button class="atlas-pin" data-region="grove" style="left:77%;top:25%">🌲 Лесная засада<small>Тёмные леса</small></button><span class="atlas-watermark">Пепельные земли</span></div><aside class="atlas-side"><section class="home-card"><h2 id="atlas-title">Зелёное поле</h2><div class="home-card-content"><p id="atlas-description">Равнина с открытыми позициями для армии.</p><div id="atlas-enemies"></div><button class="btn" id="atlas-fight">⚔ Отправиться в бой</button></div></section><section class="home-card"><h2>Исследование мира</h2><div class="home-card-content"><p class="subtle">На карте отмечены три боевых района. Победы приносят опыт и ресурсы. Армия полностью восстанавливается после боя.</p></div></section></aside></div></main><main class="solo-view solo-home" id="home-view"><div class="home-intro"><div><h1>Лагерь командира</h1><p>Подготовь отряды и отправляйся в следующее сражение.</p></div><button class="home-cta" data-page="battle" id="home-battle-cta">⚔ В бой</button></div>
 <div class="home-layout"><div class="home-stack"><section class="home-card"><h2>Характеристики</h2><div class="home-card-content" id="hero-attributes"></div></section>
@@ -1814,7 +1831,20 @@ function ashArmyVector(u){
  const type=u.weapon,large=type==='angel'||type==='griffin';
  const winged=large,beast=type==='griffin',armored=type==='infantry',monk=type==='monk',peasant=type==='fork';
  const id='ashv'+(++spriteSequence);
- const wings=winged?`<g class="ash-vector-wings"><path d="M53 73Q28 16 4 19L21 54 2 43 24 86 43 102Z" fill="#333b3e" stroke="#a68b73" stroke-width="3"/><path d="M69 73Q97 11 119 21L103 56 121 43 98 89 80 102Z" fill="#3c4242" stroke="#a68b73" stroke-width="3"/><path d="M51 71L14 29 34 78M72 69L109 29 87 79" fill="none" stroke="#b49c80" stroke-width="2"/></g>`:'';
+ const wings=winged?`<g class="ash-vector-wings">
+ <g class="ash-wing-left">
+ <path d="M52 79Q39 56 25 39Q12 27 4 20Q11 43 17 58Q6 54 2 49Q10 72 24 87Q13 85 7 81Q24 105 47 105Z" fill="#353c40" stroke="#887e72" stroke-width="2.4"/>
+ <path d="M43 81Q28 56 10 33M39 88Q22 69 8 60M39 98Q25 89 14 85" fill="none" stroke="#a99a86" stroke-width="2.2"/>
+ <path d="M15 41L21 60 26 61 23 71 31 73 29 83 40 89" fill="none" stroke="#555d60" stroke-width="3"/>
+ <path d="M8 27L15 48 19 51M7 54L19 73 25 77M12 83L28 96" fill="none" stroke="#c0ac92" stroke-width="1.2" opacity=".7"/>
+ </g>
+ <g class="ash-wing-right">
+ <path d="M72 79Q85 55 100 37Q112 26 120 20Q112 44 105 58Q117 54 122 48Q113 73 99 88Q111 85 118 80Q99 106 76 105Z" fill="#394145" stroke="#938679" stroke-width="2.4"/>
+ <path d="M81 81Q95 55 114 33M85 88Q103 67 117 59M85 98Q100 89 111 84" fill="none" stroke="#b1a08b" stroke-width="2.2"/>
+ <path d="M109 41L103 60 98 61 101 71 93 73 95 83 84 89" fill="none" stroke="#555d60" stroke-width="3"/>
+ <path d="M116 27L109 48 105 51M117 54L105 73 99 77M112 83L96 96" fill="none" stroke="#c0ac92" stroke-width="1.2" opacity=".7"/>
+ </g></g>`:'';
+
  const beastBody=beast?`<g class="ash-vector-body"><path d="M28 89Q39 62 76 73L99 91 83 111 48 111Z" fill="#52514b" stroke="#262c2e" stroke-width="4"/><path d="M31 88Q17 85 12 101L5 96Q5 116 25 112" fill="none" stroke="#766a5a" stroke-width="7"/><path d="M40 102L32 143 44 143 56 108M77 103L81 144 93 144 91 98" fill="#414545" stroke="#252a2b" stroke-width="4"/><path d="M60 75Q65 44 86 47L98 57 88 79Z" fill="#69635a" stroke="#282e2e" stroke-width="4"/><path d="M83 52L108 59 92 67 79 64Z" fill="#c2a077" stroke="#3d3028" stroke-width="3"/><circle cx="87" cy="56" r="2.5" fill="#f4aa62"/><path d="M62 52L54 40 71 46" fill="#5b5650" stroke="#2c2b2a" stroke-width="2"/></g>`:'';
  const humanBody=beast?'':`<g class="ash-vector-body">
  <path d="M45 91L35 139 49 143 59 109 68 143 83 142 75 91Z" fill="#343a3b" stroke="#1d2527" stroke-width="3"/>
