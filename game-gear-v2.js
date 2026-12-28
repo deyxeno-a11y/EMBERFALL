@@ -6,6 +6,7 @@
  for(const id of extra.owned){const p=extra.cards[id]||{};extra.cards[id]={lvl:Math.max(1,Math.floor(Number(p.lvl)||1)),xp:Math.max(0,Math.floor(Number(p.xp)||0)),rank:Math.max(1,Math.min(5,Math.floor(Number(p.rank)||1))),shards:Math.max(0,Math.floor(Number(p.shards)||0))};}
  extra.cardDrops=Math.max(0,Math.floor(Number(extra.cardDrops)||0));
  extra.dropMisses=Math.max(0,Math.min(2,Math.floor(Number(extra.dropMisses)||0)));
+ extra.winterProgress=Math.max(0,Math.min(2,Math.floor(Number(extra.winterProgress)||0)));
 }
 normalizeCollection();
 extra.gear=EmberGear.normalize(extra.gear);
@@ -33,19 +34,33 @@ window.emberfallRenderGear=()=>EmberGearUI.gearScreen({gear:extra.gear,owned:ext
 window.emberfallRenderBag=(fresh=false)=>EmberGearUI.bagScreen({gear:extra.gear,owned:extra.owned,formation:extra.formation,gold:s.gold,change:gearChange},fresh);
 window.emberfallRenderDungeons=()=>EmberGearUI.dungeons({gear:extra.gear,cleared:extra.cleared,start:startDungeon});
 window.emberfallRenderTeam=()=>EmberBattleUI.team(cardLevels(),Math.max(0,(s.dmg-12)*2),{...extra.cards,hero:{lvl:s.lvl,xp:s.xp}},extra.formation,gearBonuses(),extra.owned,replaceCard);
-window.emberfallRenderCollection=()=>EmberBattleUI.collection({owned:extra.owned,formation:extra.formation,progress:extra.cards,replace:replaceCard,upgrade:upgradeCard,gear:gearBonuses()});
+window.emberfallRenderCollection=()=>EmberBattleUI.collection({owned:extra.owned,formation:extra.formation,progress:extra.cards,replace:replaceCard,upgrade:upgradeCard,gear:gearBonuses(),winterProgress:extra.winterProgress});
 function render(){for(const k of Object.keys(base))$(k).textContent=Math.floor(s[k]);const hero=EmberBattle.allyStats(EmberBattle.ROSTER[0],s.lvl,Math.max(0,(s.dmg-12)*2),1,gearBonuses().hero);$('hp').textContent=hero.hp;$('dmg').textContent=hero.atk;atlas();if(!$('team-view').hidden)window.emberfallRenderTeam();if(!$('collection-view').hidden)window.emberfallRenderCollection();if(!$('gear-view').hidden)window.emberfallRenderGear();if(!$('bag-view').hidden)window.emberfallRenderBag();if(!$('dungeons-view').hidden)window.emberfallRenderDungeons();}
 function persistLocal(){try{localStorage.setItem('emberfall-v1',JSON.stringify(s));localStorage.setItem('emberfall-cards-v1',JSON.stringify(extra))}catch{}}
 function persist(){persistLocal();window.emberfallCloudSave?.({...s})}
 function rewardCards(xp,formation){for(const id of formation){const p=extra.cards[id];if(!p)continue;p.xp+=xp;while(p.xp>=p.lvl*30){p.xp-=p.lvl*30;p.lvl++;}}}
 function weighted(cards){const weights=cards.map(t=>t.rarity==='epic'?1:t.rarity==='rare'?3:4);let roll=Math.random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<cards.length;i++){roll-=weights[i];if(roll<0)return cards[i];}return cards[cards.length-1]}
 function rollCard(boss){
- const pool=EmberBattle.ROSTER.filter(t=>t.id!=='hero'),missing=pool.filter(t=>!extra.owned.includes(t.id)),first=extra.cardDrops===0;
+ const pool=EmberBattle.ROSTER.filter(t=>t.id!=='hero'&&t.collection!=='winter'),missing=pool.filter(t=>!extra.owned.includes(t.id)),first=extra.cardDrops===0;
  if(!first&&!boss&&extra.dropMisses<2&&Math.random()>=.25){extra.dropMisses++;return null;}
  extra.dropMisses=0;extra.cardDrops++;
  const picked=weighted(missing.length&&(first||Math.random()<.7)?missing:pool);
  const isNew=!extra.owned.includes(picked.id);if(isNew){extra.owned.push(picked.id);extra.cards[picked.id]={lvl:1,xp:0,rank:1,shards:0};}else extra.cards[picked.id].shards++;
  log((isNew?'Новая карточка: ':'Осколок: ')+picked.name);return {id:picked.id,name:picked.name,isNew};
+}
+function rewardWinter(){
+ const pool=EmberBattle.ROSTER.filter(t=>t.collection==='winter');
+ const missing=pool.filter(t=>!extra.owned.includes(t.id));
+ const eligible=missing.length?missing:pool.filter(t=>(extra.cards[t.id]?.rank||1)<5);
+ if(!eligible.length){extra.winterProgress=0;return null;}
+ extra.winterProgress++;
+ if(extra.winterProgress<3)return {progress:extra.winterProgress};
+ extra.winterProgress=0;
+ const t=eligible[Math.floor(Math.random()*eligible.length)],isNew=!extra.owned.includes(t.id);
+ if(isNew){extra.owned.push(t.id);extra.cards[t.id]={lvl:1,xp:0,rank:1,shards:0};}
+ else extra.cards[t.id].shards++;
+ log((isNew?'Новогодняя карта: ':'Новогодний осколок: ')+t.name);
+ return {progress:0,drop:{id:t.id,name:t.name,isNew}};
 }
 function start(){
  if(active||current()>Number(extra.cleared))return;
@@ -61,13 +76,13 @@ function launch({stage,name,boss,dungeon=null}){
  const opened=EmberBattleUI.start({stage,name,formation,ranks:cardRanks(),levels:cardLevels(),heroBonus:Math.max(0,(s.dmg-12)*2),gear:gearBonuses(),dungeon,
  onFinish(result){if(active!==run||run.finished)return {};run.finished=true;if(result!=='win'){log(result==='retreat'?'Отступление: '+name:'Поражение: '+name);return {};}
  let gold=dungeon?dungeon.gold:12+stage*3+(boss?80:0),xp=dungeon?dungeon.xp:14+stage*2+(boss?20:0);
- s.xp+=xp;s.kills++;rewardCards(xp,formation);const drop=dungeon?null:rollCard(boss);
+ s.xp+=xp;s.kills++;rewardCards(xp,formation);const drop=dungeon?null:rollCard(boss),winter=rewardWinter();
  const items=[];for(let i=0;i<(dungeon||boss?2:1);i++){const entry=EmberGear.roll(extra.gear,{set:dungeon?.id,tier:dungeon?.floor||Math.min(3,1+Math.floor(stage/12)),boss});items.push(entry);gold+=entry.sold;}
  s.gold+=gold;
  while(s.xp>=s.lvl*30){s.xp-=s.lvl*30;s.lvl++;s.hp=Math.min(maxHp(),s.hp+40);log('Новый уровень: '+s.lvl);}
  if(dungeon){extra.gear.dungeons[dungeon.id]=Math.max(extra.gear.dungeons[dungeon.id]||0,dungeon.floor);}
  else if(stage===Number(extra.cleared)){const reward=EmberGear.atlasReward(stage);if(reward.unlock){items.push({item:{atlas:reward},sold:0});log('Открыта экипировка: '+reward.name);}else{const stones=reward.rank*3;extra.gear.stones+=stones;items.push({item:{atlas:reward,stones},sold:0});}extra.cleared=Math.min(36,stage+1);s.wave=Math.max(s.wave,extra.cleared+1);}
- log('«'+name+'» пройдено! +'+gold+' золота · '+items.length+' предм.');persist();render();return {gold,xp,drop,items};},
+ log('«'+name+'» пройдено! +'+gold+' золота · '+items.length+' предм.');persist();render();return {gold,xp,drop,items,winter};},
  onClose(){active=null;if(!dungeon&&run.finished&&extra.cleared>stage){selectedRegion=Math.min(5,Math.floor(extra.cleared/6));selectedStage=Math.min(5,extra.cleared-selectedRegion*6);}render();window.scrollTo(0,0);}});
  if(!opened){active=null;EmberBattleUI.abort();$('stage-info').textContent='Бой сброшен. Нажмите повторно.';}atlas();
 }

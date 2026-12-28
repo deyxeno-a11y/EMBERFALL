@@ -190,3 +190,27 @@
 .ef-collect-card .ef-art,.ef-collect-card .ef-aura,.ef-collect-card .ef-motes i{animation:none;will-change:auto}
 .ef-collect-card .ef-motes{display:none}
 @media(max-width:600px){.ef-collection-filter{flex:1 1 27%;padding:6px 8px;min-height:40px}}
+
+/* Winter collection — festive identity alongside standard combat rarity. */
+.ef-art.ef-art-winter{background-image:url('./portraits-winter.webp')}
+.ef-card[data-collection="winter"]{border:1px solid #dec68c;box-shadow:0 0 12px #b7e5ff25,inset 0 0 10px #d3bb7430;background:linear-gradient(150deg,#273b42,#18232e 55%,#291e25)}
+.ef-card[data-collection="winter"].unowned{border-color:#8597a3}
+.ef-winter-mark{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:23px;height:23px;font-size:15px;color:#e6fbff;background:#142938d9;border:1px solid #c3eff6;border-radius:50%;box-shadow:0 0 9px #a8e4ff75;z-index:3;pointer-events:none}
+.ef-winter-label{color:#bdefff;font-weight:700;font-size:10px}
+.ef-card[data-collection="winter"] .ef-aura{background:radial-gradient(ellipse at 45% 90%,#aeeaff65,transparent 70%);animation-duration:4s}
+.ef-card[data-collection="winter"] .ef-motes i{background:#e3f9ff;box-shadow:0 0 7px #7ce7ff}
+.ef-card[data-collection="winter"].cast .ef-winter-mark{animation:ef-winter-spark .65s ease-out}
+@keyframes ef-winter-spark{0%,100%{transform:rotate(0) scale(1)}40%{transform:rotate(45deg) scale(1.6);box-shadow:0 0 18px #e8fdff}}
+.ef-flight-bolt.fx-winter{border-radius:50%;background:radial-gradient(circle,#fff 0 18%,var(--fx) 35%,transparent 70%);box-shadow:0 0 12px var(--fx)}
+.ef-collection-filter:last-child{color:#d8f5ff;border-color:#729caf}
+.ef-collection-filter:last-child[aria-pressed=true]{background:#24434c;border-color:#b4f0ff;color:#f0feff}
+.ef-winter-panel{position:relative;overflow:hidden;border:1px solid #9ebecb;border-radius:12px;padding:14px;margin:0 0 14px;background:radial-gradient(ellipse at top right,#517a8b55,transparent 65%),linear-gradient(120deg,#1a303a,#192330 65%,#2c2530);color:#e1f3ff}
+.ef-winter-panel header{position:static;letter-spacing:normal;display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;padding:0;border:0;margin:0 0 10px}
+.ef-winter-panel h3{font:700 19px Georgia,serif;color:#e6f7ff;margin:0}.ef-winter-count,.ef-winter-panel strong{font-size:13px;color:#e5d3a3}
+.ef-winter-panel p{font-size:12px;line-height:1.45;margin:8px 0 0;color:#b7d3df}
+.ef-winter-meter{height:7px;margin-top:8px;background:#101b25;border-radius:10px;overflow:hidden}
+.ef-winter-meter span{display:block;height:100%;background:linear-gradient(90deg,#7eabc9,#dff9ff);border-radius:10px;transition:width .2s}
+.ef-winter-drop{border-color:#96ccda!important;background:linear-gradient(135deg,#1c3540,#211d2d)!important}
+.ef-winter-progress-text{display:block;color:#bfebfa;margin:4px}
+@media(max-width:600px){.ef-winter-panel{padding:11px}.ef-winter-mark{width:20px;height:20px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.ef-card[data-collection="winter"].cast .ef-winter-mark{animation:none}}
