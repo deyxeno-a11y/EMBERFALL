@@ -605,7 +605,7 @@ const ARMY_SLOTS=7;
 const recruitCatalog={fork:{pool:42,cost:1},club:{pool:28,cost:2},sling:{pool:28,cost:2},bow:{pool:24,cost:3}};
 const initialSlots=()=>[{type:'fork',count:25},{type:'club',count:18},{type:'sling',count:16},{type:'bow',count:10},null,null,null];
 const spawnSlots=[[2,2],[1,5],[2,8],[1,2],[2,5],[1,8],[3,5]];
-function commandLimit(xp=0){return Math.min(154,93+4*(levelForXP(xp)-1))}
+function commandLimit(xp=0){return Math.min(190,123+4*(levelForXP(xp)-1))}
 function normalizeArmy(raw,xp){if(!Array.isArray(raw))return initialSlots();const result=Array(ARMY_SLOTS).fill(null),used={fork:0,club:0,sling:0,bow:0};let points=0;for(let i=0;i<ARMY_SLOTS;i++){const v=raw[i],cat=v&&Object.hasOwn(recruitCatalog,v.type)?recruitCatalog[v.type]:null;if(!cat||!Number.isFinite(v.count)||v.count<=0)continue;const n=Math.min(Math.floor(v.count),cat.pool-used[v.type],Math.floor((commandLimit(xp)-points)/cat.cost));if(n>0){result[i]={type:v.type,count:n};used[v.type]+=n;points+=n*cat.cost}}return result}
 const defaultCampaign=()=>({army:initialSlots(),levelSystem:1,rewardedLevel:1,attributes:zeroAttributes(),gold:100,wood:10,ore:10,mercury:0,sulfur:0,crystals:0,gems:0,xp:0,wins:0,losses:0,defeated:0,casualties:0,mastery:{fork:0,club:0,sling:0,bow:0},equipment:{weapon:'blade',armor:'coat',charm:'charm'},history:[]});
 let storageOK=true,needsLevelSave=false;
