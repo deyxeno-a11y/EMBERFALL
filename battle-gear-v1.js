@@ -45,7 +45,8 @@ const ROSTER=[
 {"id":"winter_nutcracker","name":"Щелкунчик","role":"Воин","icon":"⚔","color":"#eaa772","hp":1030,"atk":110,"def":77,"speed":101,"basic":"Парадный выпад","special":"Марш зимней стражи","type":"sweep","rarity":"rare","description":"Круговым ударом поражает всех противников.","collection":"winter"},
 {"id":"winter_stag","name":"Северный олень","role":"Защитник","icon":"✧","color":"#b9e3d7","hp":1050,"atk":72,"def":95,"speed":98,"basic":"Удар рогами","special":"Защита северных звёзд","type":"ward","rarity":"rare","description":"Лечит наиболее раненого союзника и даёт ему щит.","collection":"winter"},
 {"id":"winter_ginger","name":"Пряничный рыцарь","role":"Берсерк","icon":"⚒","color":"#edab77","hp":1040,"atk":116,"def":60,"speed":99,"basic":"Карамельный удар","special":"Имбирная ярость","type":"berserk","rarity":"epic","description":"Особый удар становится сильнее при потере собственного здоровья.","collection":"winter"},
-{"id":"winter_fairy","name":"Фея ёлочных огней","role":"Поддержка","icon":"✦","color":"#e7d28b","hp":880,"atk":75,"def":70,"speed":108,"basic":"Искра гирлянды","special":"Сияние праздника","type":"oracle","rarity":"epic","description":"Повышает шанс критического удара всей команды на 20 процентных пунктов на два хода.","collection":"winter"}
+{"id":"winter_fairy","name":"Фея ёлочных огней","role":"Поддержка","icon":"✦","color":"#e7d28b","hp":880,"atk":75,"def":70,"speed":108,"basic":"Искра гирлянды","special":"Сияние праздника","type":"oracle","rarity":"epic","description":"Повышает шанс критического удара всей команды на 20 процентных пунктов на два хода.","collection":"winter"},
+{id:"winter_grimm",name:"Гримм",role:"Ослабление",icon:"✦",color:"#98d67a",hp:940,atk:104,def:72,speed:103,basic:"Коварный удар",special:"Кража праздничных огней",type:"winter_thief",rarity:"legendary",collection:"winter",exclusive:"winter_final",description:"Снимает щиты и усиления со всех врагов, снижает их атаку на 20% на два хода."}
 ];
 const STARTERS=['tank','mage','rogue','heal','buff'];
 const validFormation=formation=>{const allowed=new Set(ROSTER.map(c=>c.id).filter(id=>id!=='hero')),out=[];for(const id of [...(Array.isArray(formation)?formation:STARTERS)])if(allowed.has(id)&&!out.includes(id)&&out.length<5)out.push(id);return out;};
@@ -66,7 +67,7 @@ function allyStats(template,level=1,bonus=0,rank=1,gear={}){
  return {...template,level,rank,hp:stat("hp",template.hp*factor),atk:stat("atk",template.atk*factor+bonus),def:stat("def",template.def*factor),speed:stat("speed",template.speed)};
 }
 function unit(t,side){
- return {...t,side,maxHp:t.hp,meter:0,shield:0,buff:0,cd:1,turns:0,phase:0,poison:0,poisonDamage:0,revived:false,taunt:0,armorBreak:0,regen:0,fortify:0,slow:0,focus:0};
+ return {...t,side,maxHp:t.hp,meter:0,shield:0,buff:0,cd:1,turns:0,phase:0,poison:0,poisonDamage:0,revived:false,taunt:0,armorBreak:0,regen:0,fortify:0,slow:0,focus:0,weaken:0};
 }
 function makeBattle({stage=0,name='',levels={},ranks={},formation=STARTERS,heroBonus=0,gear={},dungeon=null,rng=Math.random}={}){
  stage=clamp(Math.floor(stage),0,35);
@@ -93,7 +94,7 @@ function makeBattle({stage=0,name='',levels={},ranks={},formation=STARTERS,heroB
  function hit(a,t,mult=1,ignore=0){
   if(!t||t.hp<=0)return null;
   const crit=rng()<(.13+(a.focus>0?.20:0));
-  let damage=Math.max(1,Math.round(a.atk*mult*(a.buff>0?1.28:1)*(crit?1.55:1)*100/(100+t.def*(t.fortify>0?1.2:1)*(t.armorBreak>0?.75:1)*(1-ignore))*(.92+rng()*.16)));
+  let damage=Math.max(1,Math.round(a.atk*mult*(a.weaken>0?.8:1)*(a.buff>0?1.28:1)*(crit?1.55:1)*100/(100+t.def*(t.fortify>0?1.2:1)*(t.armorBreak>0?.75:1)*(1-ignore))*(.92+rng()*.16)));
   const blocked=Math.min(t.shield,damage);t.shield-=blocked;
   const dealt=Math.min(t.hp,damage-blocked);t.hp-=dealt;
   return {id:t.id,kind:'damage',text:(crit?'! ':'')+'−'+dealt+(blocked?' · '+blocked+' щит':''),amount:dealt,blocked,crit,dead:t.hp===0};
@@ -123,7 +124,7 @@ function makeBattle({stage=0,name='',levels={},ranks={},formation=STARTERS,heroB
   a.turns++;turn++;if(a.taunt>0)a.taunt--;round=Math.floor((turn-1)/Math.max(1,allies.length+enemies.length))+1;
   let special=a.cd<=0, skill=a.basic, effects=[];
   const sideUnits=a.side==='ally'?allies:enemies;
-  const fortifyBefore=a.fortify,focusBefore=a.focus,slowBefore=a.slow;
+  const fortifyBefore=a.fortify,focusBefore=a.focus,slowBefore=a.slow,weakenBefore=a.weaken;
   if(a.regen>0){a.regen--;if(a.hp<a.maxHp){effects.push({...heal(a,a.maxHp*.09),tag:'regen'});}}
   if(a.poison>0){const damage=Math.min(a.hp,a.poisonDamage);a.hp-=damage;a.poison--;effects.push({id:a.id,kind:'damage',tag:'poison',text:'Яд −'+damage,amount:damage,dead:a.hp===0});if(a.hp<=0)return {kind:'action',actor:a.id,side:a.side,skill:'Яд',special:false,effects,round,turn};}
   if(a.type==='druid'&&!team.some(t=>t.hp<t.maxHp*.9))special=false;
@@ -138,7 +139,7 @@ function makeBattle({stage=0,name='',levels={},ranks={},formation=STARTERS,heroB
     case 'heal':effects.push(...team.filter(t=>t.hp>0&&t.hp<t.maxHp).map(t=>heal(t,t.maxHp*.22+a.atk*.65)));break;
     case 'buff':effects.push(...team.filter(t=>t.hp>0).map(t=>{t.buff=Math.max(t.buff,3);return {id:t.id,kind:'buff',text:'АТК ↑'}}));break;
     case 'boss':effects.push(...targets.map(t=>hit(a,t,1.45)));break;
-    case 'revive':{const fallen=sideUnits.find(t=>t.hp===0);if(fallen&&!a.revived){a.revived=true;fallen.hp=Math.ceil(fallen.maxHp*.32);fallen.shield=0;fallen.meter=0;fallen.poison=0;fallen.armorBreak=0;fallen.taunt=0;fallen.regen=0;fallen.fortify=0;fallen.slow=0;fallen.focus=0;effects.push({id:fallen.id,kind:'heal',tag:'revive',text:'ВОЗРОЖДЕНИЕ',amount:fallen.hp});}else{const t=pick(a,targets);effects.push(hit(a,t,1.6));effects.push(heal(a,a.atk*.9));}break;}
+    case 'revive':{const fallen=sideUnits.find(t=>t.hp===0);if(fallen&&!a.revived){a.revived=true;fallen.hp=Math.ceil(fallen.maxHp*.32);fallen.shield=0;fallen.meter=0;fallen.poison=0;fallen.armorBreak=0;fallen.taunt=0;fallen.regen=0;fallen.fortify=0;fallen.slow=0;fallen.focus=0;fallen.weaken=0;effects.push({id:fallen.id,kind:'heal',tag:'revive',text:'ВОЗРОЖДЕНИЕ',amount:fallen.hp});}else{const t=pick(a,targets);effects.push(hit(a,t,1.6));effects.push(heal(a,a.atk*.9));}break;}
     case 'berserk':effects.push(hit(a,pick(a,targets),1.6+(1-a.hp/a.maxHp)*1.25,.1));break;
     case 'frost':for(const t of targets){effects.push(hit(a,t,1.05));if(t.hp>0){t.meter=Math.max(0,t.meter-45);effects.push({id:t.id,kind:'debuff',tag:'slow',text:'ХОД ↓'});}}break;
     case 'volley':effects.push(...[...targets].sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp).slice(0,2).map(t=>hit(a,t,1.65,.15)));break;
@@ -146,7 +147,7 @@ function makeBattle({stage=0,name='',levels={},ranks={},formation=STARTERS,heroB
     case 'storm':{const t=pick(a,targets);effects.push(hit(a,t,1.6));for(const other of targets.filter(x=>x!==t))effects.push(hit(a,other,.85));break;}
     case 'sand':{a.taunt=1;effects.push(...team.map(t=>shield(t,t.maxHp*(t===a?.30:.10)+a.def*.15)),{id:a.id,kind:'buff',text:'ПРОВОКАЦИЯ'});break;}
     case 'duelist':{const t=pick(a,targets,true),h=hit(a,t,2.0,.12);if(h){effects.push(h,heal(a,h.amount*.65));}break;}
-    case 'alch':{for(const t of [...team].sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp).slice(0,2)){effects.push(heal(t,t.maxHp*.24+a.atk*.45));if(t.poison||t.armorBreak||t.slow){t.poison=0;t.poisonDamage=0;t.armorBreak=0;t.slow=0;effects.push({id:t.id,kind:'buff',tag:'cleanse',text:'ОЧИЩЕНИЕ'});}}break;}
+    case 'alch':{for(const t of [...team].sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp).slice(0,2)){effects.push(heal(t,t.maxHp*.24+a.atk*.45));if(t.poison||t.armorBreak||t.slow||t.weaken){t.poison=0;t.poisonDamage=0;t.armorBreak=0;t.slow=0;t.weaken=0;effects.push({id:t.id,kind:'buff',tag:'cleanse',text:'ОЧИЩЕНИЕ'});}}break;}
     case 'moon':{for(const t of team.filter(x=>x!==a)){t.meter=Math.min(100,t.meter+25);effects.push(heal(t,t.maxHp*.07),{id:t.id,kind:'buff',text:'ХОД ↑'});}break;}
     case 'voidknight':{const t=pick(a,targets);effects.push(hit(a,t,1.8));if(t.hp>0){t.armorBreak=2;effects.push({id:t.id,kind:'debuff',tag:'armor',text:'ЗАЩ ↓'});}break;}
     case 'phoenix':{effects.push(...targets.map(t=>hit(a,t,1.05)));const t=team.reduce((x,y)=>x.hp/x.maxHp<=y.hp/y.maxHp?x:y);effects.push(heal(t,t.maxHp*.16+a.atk*.45));break;}
@@ -155,6 +156,7 @@ function makeBattle({stage=0,name='',levels={},ranks={},formation=STARTERS,heroB
     case 'runesmith':for(const t of team){t.fortify=2;effects.push({id:t.id,kind:'buff',tag:'fortify',text:'ЗАЩ +20%'});}break;
     case 'specter':{for(const t of [...targets].sort((x,y)=>y.speed-x.speed).slice(0,2)){effects.push(hit(a,t,1.3));if(t.hp>0){t.slow=2;effects.push({id:t.id,kind:'debuff',tag:'slow',text:'СКР −25%'});}}break;}
     case 'oracle':for(const t of team){t.focus=2;effects.push({id:t.id,kind:'buff',tag:'focus',text:'КРИТ +20%'});}break;
+    case 'winter_thief':for(const t of targets){if(t.shield||t.buff||t.fortify||t.focus||t.regen||t.taunt){t.shield=t.buff=t.fortify=t.focus=t.regen=t.taunt=0;effects.push({id:t.id,kind:'debuff',tag:'dispel',text:'БАФЫ СНЯТЫ'});}t.weaken=2;effects.push({id:t.id,kind:'debuff',tag:'weaken',text:'АТК −20%'});}break;
     case 'venom':for(const t of targets){effects.push(hit(a,t,.8));if(t.hp>0){t.poison=3;t.poisonDamage=Math.max(t.poisonDamage,Math.round(a.atk*.5));effects.push({id:t.id,kind:'debuff',tag:'poison',text:'ЯД'});}}break;
    }
   }else{a.cd=Math.max(0,a.cd-1);effects.push(hit(a,pick(a,targets,a.type==='assassin'),1,a.type==='assassin'?.13:0))}
@@ -163,10 +165,12 @@ function makeBattle({stage=0,name='',levels={},ranks={},formation=STARTERS,heroB
   if(fortifyBefore&&!(special&&a.type==='runesmith'))a.fortify=Math.max(0,a.fortify-1);
   if(focusBefore&&!(special&&a.type==='oracle'))a.focus=Math.max(0,a.focus-1);
   if(slowBefore)a.slow=Math.max(0,a.slow-1);
+  if(weakenBefore)a.weaken=Math.max(0,a.weaken-1);
   return {kind:'action',actor:a.id,side:a.side,skill,special,effects:effects.filter(Boolean),round,turn};
  }
  return {allies,get enemies(){return enemies},get wave(){return wave},maxWaves,get turn(){return turn},get round(){return round},get done(){return done},boss,stage,step};
 }
 const api={ROSTER,STARTERS,validFormation,allyStats,makeBattle};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.EmberBattle=api;
 })(globalThis);
+
 

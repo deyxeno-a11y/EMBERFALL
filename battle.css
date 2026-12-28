@@ -214,3 +214,12 @@
 .ef-winter-progress-text{display:block;color:#bfebfa;margin:4px}
 @media(max-width:600px){.ef-winter-panel{padding:11px}.ef-winter-mark{width:20px;height:20px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.ef-card[data-collection="winter"].cast .ef-winter-mark{animation:none}}
+
+
+/* Exclusive last-day winter hero */
+.ef-art.ef-art-finalwinter,.winter-event-art.winter-final-art{background-image:url('./portraits-winter-final.webp');background-size:cover;background-position:center!important}
+.ef-card[data-rarity="legendary"]{border-color:#e8be67;box-shadow:0 0 12px #edbe5655,inset 0 0 10px #edbe5630}
+.ef-rarity.legendary{color:#f5cf77;font-weight:800}
+.ef-card[data-rarity="legendary"] .ef-aura{background:radial-gradient(ellipse at 45% 90%,#d0f78766,transparent 70%)}
+.ef-card[data-rarity="legendary"] .ef-motes i{background:#f4e8ad;box-shadow:0 0 8px #abdd64}
+.ef-flight-bolt.fx-winter_thief{background:radial-gradient(circle,#f6f3b0 0 16%,#a0d76e 35%,transparent 72%);box-shadow:0 0 16px #b3da76}

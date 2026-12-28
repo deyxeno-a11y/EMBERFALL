@@ -5,18 +5,18 @@ let cards=new Map(),animToken=0,impactTimer=0;
 const fmt=n=>Math.round(n).toLocaleString('ru-RU');
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function showView(view){
- $('atlas-view').hidden=view!=='atlas';$('team-view').hidden=view!=='team';$('battle-view').hidden=view!=='battle';$('collection-view').hidden=view!=='collection';$('gear-view').hidden=view!=='gear';$('bag-view').hidden=view!=='bag';$('dungeons-view').hidden=view!=='dungeons';
- for(const [name,id] of [['atlas','nav-atlas'],['team','nav-team'],['collection','nav-collection'],['gear','nav-gear'],['bag','nav-bag'],['dungeons','nav-dungeons']]){$(id).setAttribute('aria-pressed',String(name===view));$(id).disabled=view==='battle';}
+ $('atlas-view').hidden=view!=='atlas';$('team-view').hidden=view!=='team';$('battle-view').hidden=view!=='battle';$('collection-view').hidden=view!=='collection';$('gear-view').hidden=view!=='gear';$('bag-view').hidden=view!=='bag';$('dungeons-view').hidden=view!=='dungeons';$('winter-view').hidden=view!=='winter';
+ for(const [name,id] of [['atlas','nav-atlas'],['team','nav-team'],['collection','nav-collection'],['gear','nav-gear'],['bag','nav-bag'],['dungeons','nav-dungeons'],['winter','nav-winter']]){$(id).setAttribute('aria-pressed',String(name===view));$(id).disabled=view==='battle';}
 }
 function makeCard(c,combat){
  const el=node('article','ef-card '+(c.side||'ally')+(c.type==='boss'?' is-boss':'')+(c.id==='hero'?' is-hero':''));el.style.setProperty('--accent',c.color);if(c.side!=='enemy'&&c.id!=='hero')el.dataset.rarity=c.rarity||'common';if(c.collection==='winter')el.dataset.collection='winter';
  const portrait=node('div','ef-portrait');
- const portraitSlots={hero:[0,0],tank:[50,0],mage:[100,0],rogue:[0,100],heal:[50,100],buff:[100,100],necro:[0,0,2],berserk:[50,0,2],frost:[100,0,2],ranger:[0,100,2],ward:[50,100,2],venom:[100,100,2],storm:[0,0,3],sand:[50,0,3],duelist:[100,0,3],alch:[0,100,3],moon:[50,100,3],voidknight:[100,100,3],phoenix:[0,0,4],inquisitor:[50,0,4],druid:[100,0,4],runesmith:[0,100,4],specter:[50,100,4],oracle:[100,100,4],squire:[0,0,5],sentinel:[50,0,5],ember:[100,0,5],scout:[0,100,5],medic:[50,100,5],bard:[100,100,5],blade:[0,0,6],hunter:[50,0,6],ice:[100,0,6],monk:[0,100,6],raider:[50,100,6],herbalist:[100,100,6],smith:[0,0,7],witch:[100,0,7],winter_frostfather:[0,0,8],winter_maiden:[50,0,8],winter_nutcracker:[100,0,8],winter_stag:[0,100,8],winter_ginger:[50,100,8],winter_fairy:[100,100,8]};
+ const portraitSlots={hero:[0,0],tank:[50,0],mage:[100,0],rogue:[0,100],heal:[50,100],buff:[100,100],necro:[0,0,2],berserk:[50,0,2],frost:[100,0,2],ranger:[0,100,2],ward:[50,100,2],venom:[100,100,2],storm:[0,0,3],sand:[50,0,3],duelist:[100,0,3],alch:[0,100,3],moon:[50,100,3],voidknight:[100,100,3],phoenix:[0,0,4],inquisitor:[50,0,4],druid:[100,0,4],runesmith:[0,100,4],specter:[50,100,4],oracle:[100,100,4],squire:[0,0,5],sentinel:[50,0,5],ember:[100,0,5],scout:[0,100,5],medic:[50,100,5],bard:[100,100,5],blade:[0,0,6],hunter:[50,0,6],ice:[100,0,6],monk:[0,100,6],raider:[50,100,6],herbalist:[100,100,6],smith:[0,0,7],witch:[100,0,7],winter_frostfather:[0,0,8],winter_maiden:[50,0,8],winter_nutcracker:[100,0,8],winter_stag:[0,100,8],winter_ginger:[50,100,8],winter_fairy:[100,100,8],winter_grimm:[0,0,9]};
  const slot=portraitSlots[c.id];
  if(slot&&c.side!=='enemy'){
   portrait.classList.add('has-art','portrait-'+c.id);
   const art=node('div','ef-art');art.style.setProperty('--cell-x',slot[0]+'%');art.style.setProperty('--cell-y',slot[1]+'%');
-  if(slot[2]===2)art.classList.add('ef-art-new');if(slot[2]===3)art.classList.add('ef-art-third');if(slot[2]===4)art.classList.add('ef-art-fourth');if(slot[2]>=5&&slot[2]<=7)art.classList.add('ef-art-common-'+slot[2]);if(slot[2]===8)art.classList.add('ef-art-winter');art.setAttribute('role','img');art.setAttribute('aria-label','Портрет: '+c.name);
+  if(slot[2]===2)art.classList.add('ef-art-new');if(slot[2]===3)art.classList.add('ef-art-third');if(slot[2]===4)art.classList.add('ef-art-fourth');if(slot[2]>=5&&slot[2]<=7)art.classList.add('ef-art-common-'+slot[2]);if(slot[2]===8)art.classList.add('ef-art-winter');if(slot[2]===9)art.classList.add('ef-art-finalwinter');art.setAttribute('role','img');art.setAttribute('aria-label','Портрет: '+c.name);
   const aura=node('div','ef-aura');aura.setAttribute('aria-hidden','true');
   const motes=node('div','ef-motes');motes.setAttribute('aria-hidden','true');for(let i=0;i<4;i++)motes.append(node('i'));
   portrait.append(art,aura,motes);if(c.collection==='winter'){const mark=node('span','ef-winter-mark','❄');mark.setAttribute('aria-label','Новогодняя карта');portrait.append(mark);}
@@ -41,7 +41,7 @@ function refresh(){
   x.mf.style.width=Math.min(100,c.meter)+'%';x.el.classList.toggle('dead',c.hp<=0);
   x.shieldFill.style.width=Math.min(100,c.shield/c.maxHp*100)+'%';
   const statuses=c.hp<=0?[]:[
-    [c.shield,'shield','⛨','Щит '+fmt(c.shield)], [c.buff,'buff','↑','Атака ↑'], [c.fortify,'buff','⛨','Защита ↑'], [c.focus,'buff','✦','Крит ↑'], [c.regen,'heal','✚','Регенерация '+c.regen], [c.taunt,'shield','◎','Провокация'], [c.phase,'debuff','!','Ярость'], [c.poison,'debuff','☣','Яд '+c.poison], [c.slow,'debuff','↓','Скорость ↓'], [c.armorBreak,'debuff','⇩','Защита ↓']
+    [c.shield,'shield','⛨','Щит '+fmt(c.shield)], [c.buff,'buff','↑','Атака ↑'], [c.fortify,'buff','⛨','Защита ↑'], [c.focus,'buff','✦','Крит ↑'], [c.regen,'heal','✚','Регенерация '+c.regen], [c.taunt,'shield','◎','Провокация'], [c.phase,'debuff','!','Ярость'], [c.poison,'debuff','☣','Яд '+c.poison], [c.slow,'debuff','↓','Скорость ↓'], [c.armorBreak,'debuff','⇩','Защита ↓'], [c.weaken,'debuff','↓','Атака −20% · '+c.weaken]
   ].filter(s=>s[0]);
   x.el.classList.toggle('has-shield',c.hp>0&&c.shield>0);x.el.classList.toggle('has-buff',statuses.some(s=>s[1]==='buff'||s[1]==='heal'));x.el.classList.toggle('has-debuff',statuses.some(s=>s[1]==='debuff'));
   const key=c.hp<=0?'dead':statuses.map(s=>s[3]).join('|')||'cd'+c.cd;
@@ -72,7 +72,7 @@ function travelFX(e,character,grouped,timing){
  const type=character.type||'sweep';
  for(const [id,hits] of grouped){const x=cards.get(id);if(!x||id===e.actor)continue;
   const dest=x.portrait.getBoundingClientRect(),tx=dest.left-r.left+dest.width/2,ty=dest.top-r.top+dest.height/2,category=effectKind(hits);
-  const support=!hits.some(h=>h.kind==='damage');const holiday=character.collection==='winter';const color=support?EFFECT_COLORS[category]:holiday&&e.special?character.color:SKILL_COLORS[type]||EFFECT_COLORS[category];
+  const support=!hits.some(h=>h.kind==='damage');const holiday=character.collection==='winter';const color=holiday&&e.special?character.color:support?EFFECT_COLORS[category]:SKILL_COLORS[type]||EFFECT_COLORS[category];
   const beam=node('i','ef-trail '+(support?'support':'attack')+' fx-'+type+(holiday&&e.special?' fx-winter':''));
   beam.style.cssText='left:'+ax+'px;top:'+ay+'px;width:'+Math.hypot(tx-ax,ty-ay)+'px;--angle:'+Math.atan2(ty-ay,tx-ax)+'rad;--fx:'+color+';--flight:'+timing+'ms';layer.append(beam);
   const bolt=node('i','ef-flight-bolt '+(support?'support':'attack')+' fx-'+type+(holiday&&e.special?' fx-winter':''));
@@ -142,7 +142,7 @@ function finish(result,reason=''){
  $('ef-result-text').textContent=result==='win'?'+'+fmt(reward.gold||0)+' золота · +'+fmt(reward.xp||0)+' опыта герою и картам':reason||'Награды не получены. Можно повторить этап.';
  const loot=$('ef-drop');loot.replaceChildren();loot.hidden=!(result==='win'&&reward.drop);
  if(!loot.hidden){const d=reward.drop;loot.append(node('strong','ef-drop-title',d.isNew?'Новая карточка!':'Осколок карточки +1'),node('span','ef-drop-name',d.name));if(d.isNew){const t=window.EmberBattle.ROSTER.find(x=>x.id===d.id);if(t)loot.append(makeCard(window.EmberBattle.allyStats(t,1,0,1),false));}const go=node('button','btn','Открыть коллекцию');go.onclick=()=>{close();window.emberfallRenderCollection?.();showView('collection')};loot.append(go);}
- const seasonal=$('ef-winter-drop');if(seasonal){seasonal.replaceChildren();seasonal.hidden=!(result==='win'&&reward.winter);if(!seasonal.hidden){const w=reward.winter;seasonal.append(node('strong','ef-drop-title',w.drop?(w.drop.isNew?'❄ Новогодняя карта!':'❄ Новогодний осколок +1'):'❄ Зимняя коллекция'));if(w.drop){const t=window.EmberBattle.ROSTER.find(x=>x.id===w.drop.id);seasonal.append(node('span','ef-drop-name',w.drop.name));if(w.drop.isNew&&t)seasonal.append(makeCard(window.EmberBattle.allyStats(t,1,0,1),false));}seasonal.append(node('small','ef-winter-progress-text',w.done?'Все карты улучшены':'Снежинки: '+w.progress+' / 3'));const go=node('button','btn','Новогодняя коллекция');go.type='button';go.onclick=()=>{close();collectionFilter='winter';window.emberfallRenderCollection?.();showView('collection')};seasonal.append(go);}}
+ const seasonal=$('ef-winter-drop');if(seasonal){seasonal.replaceChildren();seasonal.hidden=!(result==='win'&&reward.winter);if(!seasonal.hidden){const w=reward.winter;seasonal.append(node('strong','ef-drop-title',w.drop?(w.drop.isNew?'❄ Новогодняя карта!':'❄ Новогодний осколок +1'):'❄ Зимняя коллекция'));if(w.drop){const t=window.EmberBattle.ROSTER.find(x=>x.id===w.drop.id);seasonal.append(node('span','ef-drop-name',w.drop.name));if(w.drop.isNew&&t)seasonal.append(makeCard(window.EmberBattle.allyStats(t,1,0,1),false));}seasonal.append(node('small','ef-winter-progress-text',w.done?'Все карты улучшены':'Победы: '+w.progress+' / 3'));const go=node('button','btn','Новогодняя коллекция');go.type='button';go.onclick=()=>{close();collectionFilter='winter';window.emberfallRenderCollection?.();showView('collection')};seasonal.append(go);}}
  const gearLoot=$('ef-gear-drop');gearLoot.replaceChildren();gearLoot.hidden=!(result==='win'&&reward.items?.length);
  if(!gearLoot.hidden){gearLoot.append(node('strong','ef-drop-title','Добыча'));for(const entry of reward.items){gearLoot.append(EmberGearUI.itemTile(entry.item));if(entry.sold)gearLoot.append(node('small','sub','Рюкзак полон · продано за '+entry.sold+' зол.'));}const go=node('button','btn','В рюкзак');go.onclick=()=>{close();window.emberfallRenderBag?.(true);showView('bag')};gearLoot.append(go);}
  $('ef-action').textContent=result==='win'?'Враг разгромлен!':'Бой завершён';
@@ -165,21 +165,22 @@ let collectionFilter='all';
 function collection(data){
  const {owned,formation,progress,replace,upgrade,gear={},winterProgress=0}=data,cat=window.EmberBattle.ROSTER.filter(t=>t.id!=='hero');
  $('ef-collection-count').textContent=owned.length+' / '+cat.length;
- const filters=$('ef-collection-filters');if(filters){filters.replaceChildren(...[['all','Все'],['owned','Полученные'],['common','Обычные'],['rare','Редкие'],['epic','Эпические'],['winter','❄ Новогодние']].map(([id,label])=>{const b=node('button','ef-collection-filter',label);b.type='button';b.setAttribute('aria-pressed',String(collectionFilter===id));b.onclick=()=>{collectionFilter=id;collection(data);};return b;}));}
+ const filters=$('ef-collection-filters');if(filters){filters.replaceChildren(...[['all','Все'],['owned','Полученные'],['common','Обычные'],['rare','Редкие'],['epic','Эпические'],['legendary','Легендарные'],['winter','❄ Новогодние']].map(([id,label])=>{const b=node('button','ef-collection-filter',label);b.type='button';b.setAttribute('aria-pressed',String(collectionFilter===id));b.onclick=()=>{collectionFilter=id;collection(data);};return b;}));}
  const shown=cat.filter(t=>collectionFilter==='all'||(collectionFilter==='owned'?owned.includes(t.id):collectionFilter==='winter'?t.collection==='winter':(t.rarity||'common')===collectionFilter));
- const winterPanel=$('ef-winter-panel');if(winterPanel){winterPanel.hidden=collectionFilter!=='winter';const wt=cat.filter(t=>t.collection==='winter'),count=wt.filter(t=>owned.includes(t.id)).length,done=wt.every(t=>(progress[t.id]?.rank||0)>=5&&owned.includes(t.id));$('ef-winter-count').textContent=count+' / '+wt.length;$('ef-winter-progress').textContent=done?'Все карты улучшены до 5★':'Снежинки: '+winterProgress+' / 3';$('ef-winter-bar').style.width=(done?100:winterProgress/3*100)+'%';$('ef-winter-rule').textContent=done?'Коллекция полностью собрана и улучшена.':count<wt.length?'Побеждай в любом бою. Каждые 3 победы дают новую новогоднюю карту без повторов.':'Каждые 3 победы дают осколок праздничного героя, которого ещё можно улучшить.';}
+ const winterPanel=$('ef-winter-panel');if(winterPanel){winterPanel.hidden=collectionFilter!=='winter';const wt=cat.filter(t=>t.collection==='winter'),count=wt.filter(t=>owned.includes(t.id)).length,regular=wt.filter(t=>!t.exclusive),done=regular.every(t=>(progress[t.id]?.rank||0)>=5&&owned.includes(t.id));$('ef-winter-count').textContent=count+' / '+wt.length;$('ef-winter-progress').textContent=done?'Обычные праздничные карты улучшены':'Победы: '+winterProgress+' / 3';$('ef-winter-bar').style.width=(done?100:winterProgress/3*100)+'%';$('ef-winter-rule').textContent=done?'Гримм выдаётся отдельно за вход 20 января.':regular.some(t=>!owned.includes(t.id))?'Побеждай в любом бою. Каждые 3 победы дают одну из 6 праздничных карт без повторов. Гримм — награда 20 января.':'Каждые 3 победы дают осколок праздничного героя, которого ещё можно улучшить.';}
  const picker=$('ef-collection-picker');picker.hidden=true;picker.replaceChildren();
  $('ef-collection-cards').replaceChildren(...shown.map(t=>{
   const has=owned.includes(t.id),inTeam=formation.includes(t.id),p=progress[t.id]||{lvl:1,xp:0,rank:1,shards:0};
   const card=makeCard(window.EmberBattle.allyStats(t,p.lvl,0,p.rank,gear[t.id]),false);
   card.classList.add('ef-collect-card');if(!has)card.classList.add('unowned');
-  const rarity=node('small','ef-rarity '+(t.rarity||'common'),t.rarity==='epic'?'Эпическая':t.rarity==='rare'?'Редкая':'Обычная');card.append(rarity);
-  if(t.collection==='winter')card.append(node('small','ef-winter-label','Зимняя коллекция'));
+  const rarity=node('small','ef-rarity '+(t.rarity||'common'),t.rarity==='legendary'?'Легендарная':t.rarity==='epic'?'Эпическая':t.rarity==='rare'?'Редкая':'Обычная');card.append(rarity);
+  if(t.collection==='winter')card.append(node('small','ef-winter-label',t.exclusive?'Награда 20 января':'Зимняя коллекция'));
   if(t.description)card.append(node('small','ef-description',t.description));
-  if(!has){card.append(node('div','ef-locked-label','Не получена'));return card;}
+  if(!has){card.append(node('div','ef-locked-label',t.exclusive?'За вход 20 января':'Не получена'));return card;}
   if(inTeam){card.append(node('div','ef-inteam','В отряде'));const remove=node('button','ef-collection-btn','Снять');remove.onclick=()=>replace(t.id,null);card.append(remove);}
   else {const add=node('button','ef-collection-btn','В отряд');add.onclick=()=>{
    if(formation.length<5)replace(null,t.id);else chooseAlly('Кого заменить на '+t.name+'?',formation,id=>replace(id,t.id));};card.append(add);}
+  if(t.exclusive){card.append(node('small','ef-shards','Эксклюзивная награда · звёзды позже'));return card;}
   const rank=p.rank||1,shards=p.shards||0;card.append(node('small','ef-shards','Осколки: '+shards+(rank<5?' / '+(rank+1):'')));
   if(rank<5){const up=node('button','ef-collection-btn upgrade-card','Повысить звезду');up.disabled=shards<rank+1;up.onclick=()=>upgrade(t.id);card.append(up);}
   else card.append(node('small','ef-inteam','Максимум звёзд'));
@@ -198,5 +199,6 @@ $('ef-retreat').onclick=()=>{if(!ui.fight||ui.result)return;if($('ef-retreat').t
 $('ef-return').onclick=close;
 window.EmberBattleUI={start,team,collection,abort(){if(ui.fight){clearTimeout(ui.timer);clearFX();animToken++;ui.fight=null;ui.result=null;showView('atlas');}},showView};
 })();
+
 
 
