@@ -1865,7 +1865,7 @@ $('hero-book').onclick=openHeroBook;$('hero-close').onclick=()=>{$('hero-bg').hi
 $('deploy-auto').onclick=()=>{if(phase==='deploy')autoDeployFormation(true)};
 $('start').onclick=()=>startBattle(false);
 $('scenario').onchange=()=>{if(phase==='deploy'||finished){scenario=$('scenario').value;setup()}};
-$('speed').onclick=()=>{battleSpeed=battleSpeed%3+1;$('speed').textContent=battleSpeed+'×';$('board').style.setProperty('--battle-speed',battleSpeed)};
+$('speed').onclick=()=>{battleSpeed=battleSpeed%5+1;$('speed').textContent=battleSpeed+'×';const rail=$('ash-rail-speed');if(rail){rail.textContent=battleSpeed+'×';rail.setAttribute('aria-label','Скорость боя '+battleSpeed+'×')} $('board').style.setProperty('--battle-speed',battleSpeed)};
 $('auto').onclick=()=>{
  if(finished)return;
  if(phase==='deploy'){startBattle(true);return}
@@ -2189,7 +2189,7 @@ document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',(
 $('battle-exit').addEventListener('click',()=>showPage('home'));
 const ashClick=(id,fn)=>{const el=$(id);if(el)el.addEventListener('click',fn)};
 ashClick('ash-rail-auto',()=>{if($('auto'))$('auto').click()});
-ashClick('ash-rail-speed',()=>{if($('speed'))$('speed').click()});
+ashClick('ash-rail-speed',()=>{const b=$('speed');if(b&&typeof b.onclick==='function')b.onclick()});
 ashClick('ash-rail-deploy',()=>{if(phase==='deploy'){autoDeployFormation(true);const b=$('ash-rail-deploy');if(b){b.classList.remove('ash-rail-flash');void b.offsetWidth;b.classList.add('ash-rail-flash')}}});
 ashClick('ash-rail-guard',()=>{if(!$('guard').disabled)$('guard').click()});
 ashClick('ash-rail-wait',()=>{if(!$('wait').disabled)$('wait').click()});
