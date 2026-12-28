@@ -71,11 +71,123 @@
 @keyframes hero-flash{70%{opacity:.8}100%{transform:translate(-50%,-50%) scale(1.05);opacity:0}}
 @media(max-width:620px){.commanders{gap:5px}.commander{padding:5px;gap:5px}.commander-mark{width:27px;height:27px;flex-basis:27px;font-size:16px}.commander-body strong{font-size:11px}.commander-body small{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.hero-flash{animation:none;opacity:.3}}
-</style></head><body><main class="shell"><header class="head"><div><h1>⚔ EMBERFALL SOLO</h1><small>Одиночная тактическая RPG · тестовые крестьяне</small></div><button class="btn" id="restart">↻ Новый бой</button></header><div class="columns"><section class="panel"><div class="scenario-line"><label for="scenario">Поле</label><select id="scenario"><option value="meadow">Зелёное поле</option><option value="pass">Каменный перевал</option><option value="grove">Лесная засада</option></select><span id="scenario-note"></span></div><div><strong id="round">Расстановка</strong> <span class="badge">· восстановление после каждого боя · без энергии</span></div><div class="battle-toolbar"><div class="auto-controls"><button class="btn" id="start" type="button">⚔ Начать бой</button><button class="btn" id="auto" type="button" aria-pressed="false">▶ Автобой</button><button class="btn" id="speed" type="button" title="Скорость боя">1×</button><span id="auto-status">Ручное управление</span></div><div class="army-counts"><span id="allies-left"></span><span>—</span><span id="enemies-left"></span></div></div><div class="commanders"><div class="commander"><div class="commander-mark" aria-hidden="true">⚜</div><div class="commander-body"><strong>Твой командир</strong><div class="mana-line" id="hero-mana-bar"><i></i></div><small id="hero-mana"></small></div></div><div class="commander enemy-command"><div class="commander-mark" aria-hidden="true">⚔</div><div class="commander-body"><strong>Вражеский командир</strong><div class="mana-line" id="enemy-mana-bar"><i></i></div><small id="enemy-mana"></small></div></div></div><div id="queue" class="queue"></div><div id="board" class="board" aria-label="Квадратное тактическое поле боя"><div id="effects" class="effects"></div></div><div id="log" class="log" aria-live="polite"></div><details class="battle-journal"><summary>Журнал боя</summary><div id="history"></div></details></section><aside class="panel"><h2 id="who">Тактический бой</h2><p class="info" id="stats">Выбирай действия для своих отрядов.</p><div class="actions"><button class="btn" id="hero-book">⚜ Книга командира</button><button class="btn" id="move">↗ Ход</button><button class="btn" id="attack">⚔ Атака</button><button class="btn" id="spell">📖 Умения</button><button class="btn" id="guard">🛡 Защита</button><button class="btn" id="wait">⌛ Ждать</button><button class="btn" id="end">→ Конец хода</button></div><div id="target-preview"></div><button class="btn hero-cancel" id="hero-cancel" hidden>Отменить приказ</button><p class="info">Зелёные клетки — движение, красные — удар, золотые — сближение и удар одним действием. Наведи на врага, чтобы увидеть прогноз урона.</p><p class="info">Погибшие существа восстанавливаются перед следующим боем. Никаких таймеров.</p></aside></div><p class="foot">Новый независимый прототип. Прежние карточки, изображения и tactical-demo.html не изменены. Прогресс пока не сохраняется.</p></main><div class="bookbg" id="bookbg" hidden><section class="book" role="dialog" aria-modal="true"><div class="bookhead"><strong>📖 Книга умений</strong><button class="btn" id="close">✕</button></div><div class="pages"><div class="page"><h3 id="bookname"></h3><p id="booktext"></p></div><div class="page"><h3>Приёмы</h3><button class="spell" id="cast"></button><p>Выбери приём, затем укажи противника на поле.</p></div></div></section></div><div class="bookbg" id="hero-bg" hidden><section class="book" role="dialog" aria-modal="true" aria-labelledby="hero-title"><div class="bookhead"><strong id="hero-title">⚜ Книга командира</strong><button class="btn" id="hero-close">✕</button></div><div class="hero-choices" id="hero-options"></div></section></div><script>
+
+/* EMBERFALL campaign hub */
+body{background:radial-gradient(ellipse at 50% 0%,#413239 0%,#27252c 45%,#171820 100%);min-height:100vh}
+.solo-view[hidden]{display:none!important}
+.solo-top{background:#1c1b23;border-bottom:1px solid #92724f;box-shadow:0 5px 18px #0005}
+.solo-header-inner{max-width:1320px;margin:auto;padding:15px 22px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.solo-brand{display:flex;align-items:center;gap:11px;color:#e8c899}
+.solo-brand-mark{width:42px;height:42px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(145deg,#a3693c,#50302b 70%);border:1px solid #c5a474;font-size:27px;color:#ffe9ae;box-shadow:inset 0 0 0 2px #34252e}
+.solo-brand strong{font:700 25px Georgia,serif;letter-spacing:1.4px;display:block}
+.solo-brand small{font-size:10px;letter-spacing:1.9px;color:#aa967f;display:block;text-transform:uppercase}
+.solo-resources{display:flex;flex-wrap:wrap;gap:6px}
+.solo-res{background:#302a30;border:1px solid #625043;border-radius:7px;padding:8px 10px;display:flex;align-items:center;gap:6px;color:#f4ddb9;white-space:nowrap;font-variant-numeric:tabular-nums}
+.solo-res i{font-style:normal;font-size:16px}.solo-res small{font-size:11px;color:#c4ac91}.solo-res b{font-size:13px}
+.solo-nav{max-width:1320px;margin:auto;display:flex;gap:5px;padding:0 22px 10px;overflow-x:auto;scrollbar-width:thin}
+.solo-nav button{flex:1 0 auto;min-height:44px;border:1px solid transparent;border-radius:6px;padding:8px 14px;background:#282631;color:#d3c1aa;font-weight:650;text-align:center;white-space:nowrap}
+.solo-nav button.active{background:linear-gradient(#594334,#3a2f31);border-color:#bc8d54;color:#ffe1a3;box-shadow:inset 0 0 12px #b8843730}
+.solo-nav button:hover{border-color:#947e6c}
+.solo-home{max-width:1320px;margin:0 auto;padding:20px 22px 30px}
+.home-intro{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px}
+.home-intro h1{font:700 clamp(22px,3vw,32px) Georgia,serif;color:#f5dfb4;margin:0 0 5px}
+.home-intro p{margin:0;color:#bcae9b;font-size:13px}
+.home-layout{display:grid;grid-template-columns:minmax(210px,1fr) minmax(330px,1.7fr) minmax(210px,1fr);align-items:start;gap:14px}
+.home-stack{display:grid;gap:13px;min-width:0}
+.home-card{border:1px solid #8e7056;border-radius:10px;background:linear-gradient(145deg,#32303a,#26242d);box-shadow:0 4px 12px #0003;overflow:hidden;min-width:0}
+.home-card h2{font:700 17px Georgia,serif;color:#eccb97;margin:0;padding:12px 14px;background:linear-gradient(90deg,#453933,#332d32);border-bottom:1px solid #6e5849}
+.home-card-content{padding:13px}
+.home-card .subtle{font-size:12px;line-height:1.5;color:#bfb19e;margin:0}
+.hero-name{text-align:center;padding:15px 10px 10px}
+.hero-name strong{font:700 23px Georgia,serif;color:#f6ddb1;display:block}
+.hero-name small{color:#c0ad99;font-size:12px}
+.hero-doll{display:grid;grid-template-columns:70px minmax(110px,1fr) 70px;gap:8px;padding:0 13px;align-items:stretch}
+.equip-rail{display:grid;grid-template-rows:repeat(3,1fr);gap:7px}
+.equip-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;min-height:59px;color:#e6d3b5;border:1px solid #635c57;border-radius:7px;background:#272630;padding:5px;overflow:hidden}
+.equip-slot.filled{background:linear-gradient(140deg,#68523a,#382e2e);border-color:#b79867}
+.equip-slot .gear-symbol{font-size:24px;line-height:1.1;filter:drop-shadow(0 2px 2px #0008)}
+.equip-slot small{font-size:10px;line-height:1.12;color:#d3bea3;overflow-wrap:anywhere}
+.equip-slot:disabled{opacity:.5}
+.hero-portrait{min-width:0;min-height:232px;position:relative;border:1px solid #9a7859;border-radius:8px;background:linear-gradient(145deg,#554335,#292933);box-shadow:inset 0 0 15px #0007;overflow:hidden;display:flex;justify-content:center;align-items:stretch}
+.hero-portrait-art{width:100%;min-height:232px;background-image:url('./portraits.webp');background-size:300% 200%;background-position:0 0;background-repeat:no-repeat}
+.hero-portrait:after{content:'';position:absolute;inset:0;border:3px solid #9a785933;border-radius:7px;box-shadow:inset 0 -16px 35px #1b1b2299;pointer-events:none}
+.profile-vitals{display:grid;gap:9px;padding:14px}
+.profile-line{display:grid;grid-template-columns:1fr auto;gap:5px;color:#d8c8b2;font-size:12px}
+.profile-line b{color:#f5ddad}
+.progress-track{grid-column:1/-1;height:7px;background:#15151b;border-radius:5px;border:1px solid #564a40;overflow:hidden}
+.progress-track i{display:block;height:100%;width:var(--progress,0%);background:linear-gradient(90deg,#ad7641,#ebc778);border-radius:5px}
+.progress-track.green i{background:linear-gradient(90deg,#527c48,#a5c878)}
+.progress-track.blue i{background:linear-gradient(90deg,#4574a5,#9fc7f4)}
+.hero-stat-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 14px 14px}
+.hero-stat-strip div{text-align:center;border:1px solid #605248;background:#23232a;border-radius:6px;padding:7px 3px}
+.hero-stat-strip b{display:block;color:#ffde9d;font-size:17px}
+.hero-stat-strip small{display:block;font-size:10px;color:#bbad9b;margin-top:3px}
+.home-army{display:flex;gap:7px;align-items:stretch;padding:10px 14px 14px}
+.home-army-card{min-width:0;flex:1;position:relative;display:grid;place-items:center;gap:2px;border:1px solid #7b6957;background:linear-gradient(145deg,#374b45,#282c2c);border-radius:7px;padding:4px 2px;text-align:center;overflow:hidden}
+.home-army-card .peasant-art{width:100%;height:66px;max-width:72px;filter:drop-shadow(0 2px 2px #0008)}
+.home-army-card b{font-size:14px;color:#ffdda2}
+.home-army-card small{font-size:10px;color:#c0cbbb;line-height:1.15}
+.home-action{width:100%;display:flex;text-align:left;align-items:center;gap:9px;border:0;border-bottom:1px solid #514637;background:transparent;color:#e6d5bb;padding:12px;min-height:47px}
+.home-action:last-child{border-bottom:0}.home-action:hover{background:#4a3932}
+.home-action i{font-style:normal;width:25px;text-align:center;color:#e7be82;font-size:18px}
+.home-action span{display:flex;flex-direction:column;gap:3px;flex:1}
+.home-action strong{font-size:13px;color:#f2d9b2}
+.home-action small{font-size:11px;color:#b9a992;line-height:1.3}
+.home-action .arrow{color:#af9877;font-size:17px}
+.home-action.primary{background:linear-gradient(120deg,#65442e,#433031)}
+.home-stat-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:8px 0;border-bottom:1px solid #473e3a;color:#cfc1ae}
+.home-stat-row:last-child{border-bottom:0}.home-stat-row b{color:#f4d9aa}
+.home-history-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #48403b;color:#d2c3b3;font-size:12px;line-height:1.4}.home-history-row:last-child{border-bottom:0}
+.home-history-row b{display:block;color:#ecd4ae}.home-history-row .win{color:#a3d092}.home-history-row .loss{color:#e6a198}
+.home-history-row span:last-child{margin-left:auto;text-align:right;color:#d4b67d;white-space:nowrap}
+.home-cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#9c6c3f,#65432d);border:1px solid #d6ad70;border-radius:7px;padding:10px 17px;color:#fff0ce;font-weight:700}
+.home-cta:hover{filter:brightness(1.12)}
+.home-section{max-width:1080px;margin:auto;padding:22px}
+.home-section h1{font:700 28px Georgia,serif;color:#f2d6a3;margin:0 0 8px}
+.home-section>p{margin:0 0 18px;color:#bfb1a2}
+.home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.inv-item{border:1px solid #8e7056;border-radius:8px;background:#312b32;padding:14px;display:grid;gap:9px;align-content:start}
+.inv-item.equipped{border-color:#c5a278;background:linear-gradient(135deg,#514333,#302a2d)}
+.inv-item .gear-symbol{font-size:34px}.inv-item h3{font:700 17px Georgia,serif;color:#f1d3a4;margin:0}
+.inv-item p{font-size:12px;line-height:1.4;color:#c9bcab;margin:0}.inv-item button{margin-top:3px}
+.army-detail .peasant-art{height:150px;width:100%;max-width:130px;display:block;margin:auto}
+.army-detail{padding:14px;background:linear-gradient(145deg,#34463d,#242b2a);border:1px solid #776f55;border-radius:8px}
+.army-detail h3{margin:8px 0;color:#f2ddb8;font:700 18px Georgia,serif}
+.army-detail p{font-size:12px;color:#c2cbbb;margin:6px 0}
+.solo-history-full{max-width:800px}
+.home-empty{padding:14px 0;color:#c9bba9;font-size:13px}
+.solo-toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);max-width:90vw;padding:11px 17px;border:1px solid #bb9567;background:#30271f;color:#ffe0aa;z-index:99;border-radius:8px;box-shadow:0 5px 20px #0007;font-size:13px}
+.solo-toast[hidden]{display:none}
+@media(max-width:950px){.home-layout{grid-template-columns:minmax(220px,1fr) minmax(330px,1.5fr)}.home-layout>.home-services{grid-column:1/-1}.home-services .home-card-content{display:grid;grid-template-columns:1fr 1fr}.home-services .home-action{border-bottom:1px solid #514637}}
+@media(max-width:650px){.solo-header-inner{padding:10px 12px 6px;gap:8px}.solo-brand strong{font-size:20px}.solo-brand-mark{width:33px;height:33px;font-size:22px}.solo-brand small{font-size:9px}.solo-resources{gap:4px}.solo-res{padding:5px 7px}.solo-res small{display:none}.solo-res b{font-size:12px}.solo-nav{padding:0 12px 8px;gap:3px}.solo-nav button{font-size:12px;padding:7px 11px;min-height:37px}.solo-home{padding:13px 10px 22px}.home-intro{margin-bottom:12px;align-items:flex-start}.home-intro .home-cta{padding:9px 11px;font-size:12px;white-space:nowrap}.home-intro p{font-size:11px}.home-layout{display:flex;flex-direction:column;gap:11px}.home-layout>.home-stack{width:100%}.home-layout>.home-center{order:-1}.home-services .home-card-content{display:block}.hero-doll{grid-template-columns:64px minmax(110px,1fr) 64px;gap:6px}.hero-portrait,.hero-portrait-art{min-height:215px}.home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-section{padding:15px 10px}.home-section h1{font-size:23px}.inv-item{padding:10px}.inv-item h3{font-size:15px}.army-detail{padding:8px}.army-detail .peasant-art{height:105px}}
+@media(max-width:365px){.home-intro{flex-wrap:wrap}.hero-doll{grid-template-columns:55px minmax(100px,1fr) 55px}.hero-portrait,.hero-portrait-art{min-height:188px}.equip-slot .gear-symbol{font-size:20px}.equip-slot small{font-size:9px}}
+</style></head><body><header class="solo-top"><div class="solo-header-inner"><div class="solo-brand"><div class="solo-brand-mark" aria-hidden="true">✦</div><div><strong>EMBERFALL</strong><small>Хроники Пепельных земель</small></div></div><div class="solo-resources" aria-label="Ресурсы"><div class="solo-res"><i>🪙</i><small>Золото</small><b id="res-gold">0</b></div><div class="solo-res"><i>🪵</i><small>Дерево</small><b id="res-wood">0</b></div><div class="solo-res"><i>⛓</i><small>Руда</small><b id="res-ore">0</b></div><div class="solo-res"><i>✦</i><small>Уровень</small><b id="res-level">1</b></div></div></div><nav class="solo-nav" aria-label="Главное меню"><button data-page="home">⚜ Персонаж</button><button data-page="battle">⚔ Сражения</button><button data-page="army">♟ Армия</button><button data-page="inventory">▣ Инвентарь</button><button data-page="skills">✦ Умения</button><button data-page="history">☷ История</button></nav></header>
+<main class="solo-view solo-home" id="home-view"><div class="home-intro"><div><h1>Лагерь командира</h1><p>Подготовь отряды и отправляйся в следующее сражение.</p></div><button class="home-cta" data-page="battle" id="home-battle-cta">⚔ В бой</button></div>
+<div class="home-layout"><div class="home-stack">
+<section class="home-card"><h2>Воинский опыт</h2><div class="home-card-content" id="home-mastery"></div></section>
+<section class="home-card"><h2>Статистика</h2><div class="home-card-content" id="home-stats"></div></section>
+<section class="home-card"><h2>Запасы</h2><div class="home-card-content" id="home-supplies"></div></section></div>
+<div class="home-stack home-center"><section class="home-card"><h2>Командир</h2><div class="hero-name"><strong id="profile-name">Пепельный странник</strong><small id="profile-level">Уровень 1 · Командир ополчения</small></div>
+<div class="hero-doll"><div class="equip-rail" id="equip-left"></div><div class="hero-portrait"><div class="hero-portrait-art" role="img" aria-label="Пепельный странник"></div></div><div class="equip-rail" id="equip-right"></div></div>
+<div class="profile-vitals" id="profile-vitals"></div><div class="hero-stat-strip" id="hero-stat-strip"></div><h2>Твой отряд</h2><div class="home-army" id="home-army"></div></section>
+<section class="home-card"><h2>Недавние сражения</h2><div class="home-card-content" id="home-history"></div></section></div>
+<div class="home-stack home-services"><section class="home-card"><h2>Действия</h2><div class="home-card-content" style="padding:0">
+<button class="home-action primary" data-page="battle"><i>⚔</i><span><strong>Сражения</strong><small>Три тактических поля против ИИ</small></span><i class="arrow">›</i></button>
+<button class="home-action" data-page="army"><i>♟</i><span><strong>Армия</strong><small>Состав и характеристики отрядов</small></span><i class="arrow">›</i></button>
+<button class="home-action" data-page="inventory"><i>▣</i><span><strong>Снаряжение</strong><small>Выбрать экипировку командира</small></span><i class="arrow">›</i></button>
+<button class="home-action" data-page="skills"><i>✦</i><span><strong>Книга умений</strong><small>Приказы и магия командира</small></span><i class="arrow">›</i></button>
+<button class="home-action" data-page="history"><i>☷</i><span><strong>Журнал похода</strong><small>Результаты, потери и награды</small></span><i class="arrow">›</i></button>
+</div></section><section class="home-card"><h2>Готовность</h2><div class="home-card-content"><p class="subtle">Армия восстанавливается после каждого сражения. Можно начать следующий бой сразу, без ожидания и расхода энергии.</p></div></section></div></div></main>
+<main class="solo-view home-section" id="army-view" hidden><h1>Армия</h1><p>Текущие отряды ополчения. Расстановку можно менять непосредственно перед боем.</p><div id="army-detail" class="home-grid"></div><div style="margin-top:16px"><button class="home-cta" data-page="battle">Перейти к расстановке</button></div></main>
+<main class="solo-view home-section" id="inventory-view" hidden><h1>Снаряжение командира</h1><p id="inventory-note">Экипировка даёт бонусы к приказам и мане. Изменения вступают в силу с начала следующего боя.</p><div id="inventory-items" class="home-grid"></div></main>
+<main class="solo-view home-section" id="skills-view" hidden><h1>Книга командира</h1><p>Один приказ за раунд. Каждый приказ расходует ману.</p><div id="skill-detail" class="home-grid"></div></main>
+<main class="solo-view home-section" id="history-view" hidden><h1>Журнал похода</h1><p>Завершённые сражения и полученные награды.</p><div class="home-card solo-history-full"><div class="home-card-content" id="history-detail"></div></div></main>
+<div class="solo-toast" id="solo-toast" hidden role="status"></div>
+<main class="shell solo-view" id="battle-view" hidden><header class="head"><div><h1>⚔ Тактическое сражение</h1><small>Командование отрядами</small></div><button class="btn" id="restart">↻ Новый бой</button></header><div class="columns"><section class="panel"><div class="scenario-line"><label for="scenario">Поле</label><select id="scenario"><option value="meadow">Зелёное поле</option><option value="pass">Каменный перевал</option><option value="grove">Лесная засада</option></select><span id="scenario-note"></span></div><div><strong id="round">Расстановка</strong> <span class="badge">· восстановление после каждого боя · без энергии</span></div><div class="battle-toolbar"><div class="auto-controls"><button class="btn" id="start" type="button">⚔ Начать бой</button><button class="btn" id="auto" type="button" aria-pressed="false">▶ Автобой</button><button class="btn" id="speed" type="button" title="Скорость боя">1×</button><span id="auto-status">Ручное управление</span></div><div class="army-counts"><span id="allies-left"></span><span>—</span><span id="enemies-left"></span></div></div><div class="commanders"><div class="commander"><div class="commander-mark" aria-hidden="true">⚜</div><div class="commander-body"><strong>Твой командир</strong><div class="mana-line" id="hero-mana-bar"><i></i></div><small id="hero-mana"></small></div></div><div class="commander enemy-command"><div class="commander-mark" aria-hidden="true">⚔</div><div class="commander-body"><strong>Вражеский командир</strong><div class="mana-line" id="enemy-mana-bar"><i></i></div><small id="enemy-mana"></small></div></div></div><div id="queue" class="queue"></div><div id="board" class="board" aria-label="Квадратное тактическое поле боя"><div id="effects" class="effects"></div></div><div id="log" class="log" aria-live="polite"></div><details class="battle-journal"><summary>Журнал боя</summary><div id="history"></div></details></section><aside class="panel"><h2 id="who">Тактический бой</h2><p class="info" id="stats">Выбирай действия для своих отрядов.</p><div class="actions"><button class="btn" id="hero-book">⚜ Книга командира</button><button class="btn" id="move">↗ Ход</button><button class="btn" id="attack">⚔ Атака</button><button class="btn" id="spell">📖 Умения</button><button class="btn" id="guard">🛡 Защита</button><button class="btn" id="wait">⌛ Ждать</button><button class="btn" id="end">→ Конец хода</button></div><div id="target-preview"></div><button class="btn hero-cancel" id="hero-cancel" hidden>Отменить приказ</button><p class="info">Зелёные клетки — движение, красные — удар, золотые — сближение и удар одним действием. Наведи на врага, чтобы увидеть прогноз урона.</p><p class="info">Погибшие существа восстанавливаются перед следующим боем. Никаких таймеров.</p></aside></div><p class="foot">Одиночное сражение · войска восстанавливаются после боя. Прогресс командира сохраняется в этом браузере.</p></main><div class="bookbg" id="bookbg" hidden><section class="book" role="dialog" aria-modal="true"><div class="bookhead"><strong>📖 Книга умений</strong><button class="btn" id="close">✕</button></div><div class="pages"><div class="page"><h3 id="bookname"></h3><p id="booktext"></p></div><div class="page"><h3>Приёмы</h3><button class="spell" id="cast"></button><p>Выбери приём, затем укажи противника на поле.</p></div></div></section></div><div class="bookbg" id="hero-bg" hidden><section class="book" role="dialog" aria-modal="true" aria-labelledby="hero-title"><div class="bookhead"><strong id="hero-title">⚜ Книга командира</strong><button class="btn" id="hero-close">✕</button></div><div class="hero-choices" id="hero-options"></div></section></div><script>
 const $=id=>document.getElementById(id),W=16,H=10,obstacles=new Set(['6,2','7,2','8,7','10,7']),key=(x,y)=>x+','+y;
 const templates=[{name:'Крестьяне',icon:'🧑‍🌾',side:0,pos:[2,2],count:25,hp:9,atk:3,def:2,spd:6,step:2,range:1,skill:'Удар вилами',weapon:'fork'},{name:'Деревенское ополчение',icon:'🧑‍🌾',side:0,pos:[1,5],count:18,hp:12,atk:4,def:3,spd:7,step:2,range:1,skill:'Сильный удар',weapon:'club'},{name:'Пращники',icon:'🧑‍🌾',side:0,pos:[2,8],count:16,hp:8,atk:3,def:1,spd:9,step:2,range:3,skill:'Прицельный бросок',weapon:'sling'},{name:'Мятежные крестьяне',icon:'🧑‍🌾',side:1,pos:[13,2],count:22,hp:9,atk:3,def:2,spd:6,step:2,range:1,skill:'Удар вилами',weapon:'fork'},{name:'Разбойники с дубинами',icon:'🧑‍🌾',side:1,pos:[14,6],count:17,hp:12,atk:4,def:2,spd:8,step:2,range:1,skill:'Сильный удар',weapon:'club'},{name:'Вражеские пращники',icon:'🧑‍🌾',side:1,pos:[13,8],count:14,hp:8,atk:3,def:1,spd:7,step:2,range:3,skill:'Прицельный бросок',weapon:'sling'}];
 const scenarios={meadow:{note:'Равнина · 53 противника',rocks:['6,2','7,2','8,7','10,7'],positions:[[13,2],[14,6],[13,8]],counts:[22,17,14]},pass:{note:'Узкие проходы · 58 противников',rocks:['6,0','7,0','6,1','7,1','7,2','8,3','8,4','7,5','7,7','8,7','8,8','9,9','8,0'],positions:[[13,3],[13,6],[14,4]],counts:[24,20,14]},grove:{note:'Засада · 62 противника',rocks:['5,1','6,1','8,2','9,2','5,4','6,4','9,5','10,5','7,7','8,8','11,8','10,1'],positions:[[11,1],[12,7],[14,4]],counts:[24,18,20]}};
-let phase='deploy',scenario='meadow',deployId=0,heroTarget=null,heroes=[];
+let phase='deploy',scenario='meadow',deployId=0,heroTarget=null,heroes=[],page='home',battleLoadout=null;
 const heroSkills={rally:{name:'Боевой клич',cost:2,side:'ally',icon:'⚔',description:'Следующая атака или контратака выбранного отряда наносит на 30% больше урона.'},ward:{name:'Защитная печать',cost:2,side:'ally',icon:'🛡',description:'Снижает урон следующего попадания по выбранному отряду на 40%. Не складывается с обороной.'},bolt:{name:'Пепельный удар',cost:3,side:'enemy',icon:'✦',description:'Наносит 28 HP урона любому вражескому отряду, без контратаки.'}};
 let units=[],order=[],index=0,round=1,mode='move',busy=false,finished=false,autoBattle=false,battleSpeed=1,serial=0,combatFx=[],motion=new Map(),corpses=[];
 const live=u=>u&&u.total>0,qty=u=>Math.ceil(u.total/u.hp),current=()=>units.find(u=>u.id===order[index]),at=(x,y)=>units.find(u=>live(u)&&u.pos[0]===x&&u.pos[1]===y);
@@ -113,7 +225,7 @@ function describeTarget(u,v,special,plan){
  return v.name+' · '+(plan.path.length?'Сближение '+plan.path.length+' кл. · ':'')+'Урон '+Math.min(hit,v.total)+' HP · Потери '+lost+(u.weapon==='sling'&&coverBetween(plan.pos,v.pos)?' · Укрытие −25%':'')+(counter?' · Ответ −'+Math.min(counter,u.total)+' HP':' · Без ответа');
 }
 function setup(){
- serial++;heroes=[{mana:8,max:8,usedRound:0},{mana:8,max:8,usedRound:0}];heroTarget=null;$('hero-bg').hidden=true;$('history').replaceChildren();$('bookbg').hidden=true;combatFx=[];motion.clear();corpses=[];$('effects')?.replaceChildren();
+ serial++;battleLoadout=loadoutStats();heroes=[{mana:battleLoadout.mana,max:battleLoadout.mana,usedRound:0},{mana:8,max:8,usedRound:0}];heroTarget=null;$('hero-bg').hidden=true;$('history').replaceChildren();$('bookbg').hidden=true;combatFx=[];motion.clear();corpses=[];$('effects')?.replaceChildren();
  const map=scenarios[scenario];obstacles.clear();map.rocks.forEach(k=>obstacles.add(k));
  units=templates.map((t,id)=>{const u={...t,id,pos:[...t.pos]};if(u.side===1){u.pos=[...map.positions[id-3]];u.count=map.counts[id-3]}return {...u,total:u.count*u.hp,guard:false,retaliated:false,moved:false,waited:false,readyRound:1,rally:false,ward:false}});
  phase='deploy';deployId=0;order=[];round=1;index=0;mode='move';busy=false;finished=false;autoBattle=false;
@@ -121,7 +233,7 @@ function setup(){
 }
 function startBattle(automatic=false){
  if(phase!=='deploy')return;
- phase='battle';autoBattle=automatic;log('Сражение началось!');newRound();
+ battleLoadout=loadoutStats();heroes[0].mana=battleLoadout.mana;heroes[0].max=battleLoadout.mana;phase='battle';autoBattle=automatic;log('Сражение началось!');newRound();
 }
 function deployAt(x,y){
  if(x<0||x>=4||y<0||y>=H||obstacles.has(key(x,y)))return;
@@ -132,7 +244,7 @@ function deployAt(x,y){
  draw();
 }
 function newRound(){mode='move';order=units.filter(live).sort((a,b)=>b.spd-a.spd||a.id-b.id).map(u=>u.id);index=0;for(const u of units){u.retaliated=false;u.moved=false;u.waited=false}draw();runAI()}
-function endCheck(){const a=units.some(u=>live(u)&&u.side===0),e=units.some(u=>live(u)&&u.side===1);if(!a||!e){finished=true;busy=false;autoBattle=false;heroTarget=null;$('hero-bg').hidden=true;motion.clear();log(a?'Победа! Армия полностью восстановится в следующем бою.':'Поражение. Армия восстановится в следующем бою.');draw();return true}return false}
+function endCheck(){if(finished)return true;const a=units.some(u=>live(u)&&u.side===0),e=units.some(u=>live(u)&&u.side===1);if(!a||!e){finished=true;busy=false;autoBattle=false;heroTarget=null;$('hero-bg').hidden=true;motion.clear();const reward=finishCampaignBattle(a);log((a?'Победа!':'Поражение.')+' +'+reward.xp+' опыта, +'+reward.gold+' золота. Армия восстановится в следующем бою.');draw();if(page!=='battle')renderHub();return true}return false}
 function next(){if(endCheck())return;index++;while(index<order.length&&!live(current()))index++;if(index>=order.length){round++;newRound();return}mode='move';heroTarget=null;draw();runAI()}
 const duration=ms=>ms/battleSpeed;const sleep=ms=>new Promise(resolve=>setTimeout(resolve,duration(ms)));function fxAt(u,label,kind){const layer=$('effects');if(!layer)return;const node=document.createElement('span');node.className='battle-fx '+kind;node.textContent=label;node.style.left=((u.pos[0]+.5)*100/W)+'%';node.style.top=((u.pos[1]+.15)*100/H)+'%';layer.append(node);setTimeout(()=>node.remove(),duration(1100))}async function damage(a,b,special=false,retaliation=false){
 if(!live(a)||!live(b))return;
@@ -183,7 +295,7 @@ function openHeroBook(){
  for(const [id,skill] of Object.entries(heroSkills)){
   const button=document.createElement('button');button.className='hero-option';button.type='button';button.disabled=!units.some(v=>heroValid(0,id,v));
   const title=document.createElement('b');title.textContent=skill.icon+' '+skill.name+' · '+skill.cost+' маны';
-  const desc=document.createElement('small');desc.textContent=skill.description;button.append(title,desc);
+  const desc=document.createElement('small');desc.textContent=heroSkillDescription(id,battleLoadout);button.append(title,desc);
   button.onclick=()=>{if(!units.some(v=>heroValid(0,id,v))||busy||autoBattle)return;heroTarget=id;$('hero-bg').hidden=true;draw()};panel.append(button);
  }
  $('hero-bg').hidden=false;
@@ -192,7 +304,7 @@ function heroFlash(v,color){
  const node=document.createElement('div');node.className='hero-flash';node.style.left=((v.pos[0]+.5)*100/W)+'%';node.style.top=((v.pos[1]+.4)*100/H)+'%';node.style.setProperty('--flash',color);
  $('effects').append(node);setTimeout(()=>node.remove(),duration(600));
 }
-function boltDamage(v){return Math.min(v.total,Math.max(1,Math.round(28*(v.guard?.5:v.ward?.6:1))))}
+function boltDamage(v,side=1-v.side){return Math.min(v.total,Math.max(1,Math.round((side===0?battleLoadout.power:28)*(v.guard?.5:v.ward?1-v.ward:1))))}
 async function castHero(side,id,v){
  if(!heroValid(side,id,v))return false;
  const token=serial,h=heroes[side],skill=heroSkills[id];
@@ -201,9 +313,9 @@ async function castHero(side,id,v){
  heroFlash(v,id==='bolt'?'#ffbc71':id==='ward'?'#8cddff':'#ffdf8a');fxAt(v,skill.name,'retaliate');
  await sleep(220);if(token!==serial)return false;
  if(id==='rally')v.rally=true;
- else if(id==='ward')v.ward=true;
+ else if(id==='ward')v.ward=side===0?battleLoadout.ward:.4;
  else{
-  const amount=boltDamage(v),before=qty(v);v.total=Math.max(0,v.total-amount);v.guard=false;v.ward=false;
+  const amount=boltDamage(v,side),before=qty(v);v.total=Math.max(0,v.total-amount);v.guard=false;v.ward=false;
   if(!live(v)){corpses.push({id:v.id,pos:[...v.pos],side:v.side,weapon:v.weapon});motion.delete(v.id)}
   fxAt(v,'−'+amount+(qty(v)<before?' · ☠'+(before-qty(v)):''),'hit');
   log(who+' → '+v.name+' («'+skill.name+'»): −'+amount+' HP, потери '+(before-qty(v))+'.');
@@ -215,7 +327,7 @@ function chooseHero(u,enemies){
  if(!heroAvailable(u.side))return null;
  const options=[];
  for(const v of enemies)if(heroValid(u.side,'bolt',v)){
-  const d=boltDamage(v),lost=qty(v)-Math.ceil((v.total-d)/v.hp);
+  const d=boltDamage(v,u.side),lost=qty(v)-Math.ceil((v.total-d)/v.hp);
   const lethal=d>=v.total;
   if(lethal||lost>=3&&dist(u.pos,v.pos)<=u.step+u.range)options.push({id:'bolt',v,score:lethal?85+qty(v)*2:lost*v.atk*2+5});
  }
@@ -292,7 +404,7 @@ function estimateDamage(a,b,special,pos=a.pos,targetPos=b.pos){
  const defense=Math.max(0,b.def-(special&&a.weapon==='fork'?2:0));
  const penalty=a.weapon==='sling'?(distance===1?.5:distance>=3&&!special?.75:1)*(coverBetween(pos,targetPos)?.75:1):1;
  const base=Math.max(1,Math.round(qty(a)*a.atk*(special?1.5:1)*Math.pow(1.04,a.atk-defense)*penalty*(a.rally?1.3:1)));
- return Math.max(1,Math.round(base*(b.guard?.5:b.ward?.6:1)));
+ return Math.max(1,Math.round(base*(b.guard?.5:b.ward?1-b.ward:1)));
 }
 function chooseAITarget(u,enemies){
  const options=[],positions=[{pos:u.pos,path:[]}];
@@ -360,5 +472,128 @@ $('auto').onclick=()=>{
  draw();
  if(autoBattle)runAI();
 };
-$('move').onclick=()=>{mode='move';draw()};$('attack').onclick=()=>{mode='attack';draw()};$('spell').onclick=()=>{const u=current();if(!u||u.side!==0||busy||finished||autoBattle||!skillReady(u))return;$('bookname').textContent=u.name;$('booktext').textContent=skillDetails[u.weapon]+' Перезарядка: 1 следующий раунд.';$('cast').textContent='✦ '+u.skill+' — выбрать цель';$('bookbg').hidden=false};$('cast').onclick=()=>{if(busy||finished||autoBattle||current()?.side!==0||!skillReady(current()))return;$('bookbg').hidden=true;mode='skill';draw();log('Выбери красного врага для применения умения.')};$('close').onclick=()=>{$('bookbg').hidden=true};$('bookbg').onclick=e=>{if(e.target===$('bookbg'))$('bookbg').hidden=true};document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('bookbg').hidden=true;$('hero-bg').hidden=true;if(heroTarget){heroTarget=null;draw()}}});$('guard').onclick=()=>{current().guard=true;log(current().name+' защищаются.');next()};$('wait').onclick=()=>{const u=current();if(busy||finished||u.side||u.waited||u.moved)return;u.waited=true;order.push(u.id);log(u.name+' ждут.');next()};$('end').onclick=()=>{log('Ход завершён.');next()};$('restart').onclick=()=>{$('bookbg').hidden=true;setup()};setup();
+$('move').onclick=()=>{mode='move';draw()};$('attack').onclick=()=>{mode='attack';draw()};$('spell').onclick=()=>{const u=current();if(!u||u.side!==0||busy||finished||autoBattle||!skillReady(u))return;$('bookname').textContent=u.name;$('booktext').textContent=skillDetails[u.weapon]+' Перезарядка: 1 следующий раунд.';$('cast').textContent='✦ '+u.skill+' — выбрать цель';$('bookbg').hidden=false};$('cast').onclick=()=>{if(busy||finished||autoBattle||current()?.side!==0||!skillReady(current()))return;$('bookbg').hidden=true;mode='skill';draw();log('Выбери красного врага для применения умения.')};$('close').onclick=()=>{$('bookbg').hidden=true};$('bookbg').onclick=e=>{if(e.target===$('bookbg'))$('bookbg').hidden=true};document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('bookbg').hidden=true;$('hero-bg').hidden=true;if(heroTarget){heroTarget=null;draw()}}});$('guard').onclick=()=>{current().guard=true;log(current().name+' защищаются.');next()};$('wait').onclick=()=>{const u=current();if(busy||finished||u.side||u.waited||u.moved)return;u.waited=true;order.push(u.id);log(u.name+' ждут.');next()};$('end').onclick=()=>{log('Ход завершён.');next()};$('restart').onclick=()=>{$('bookbg').hidden=true;setup()};const SAVE_KEY='emberfall-solo-campaign-v1';
+const gearCatalog=[
+{id:'blade',slot:'weapon',name:'Походный клинок',icon:'⚔',power:3,mana:0,ward:0,description:'Пепельный удар: +3 HP урона.'},
+{id:'staff',slot:'weapon',name:'Посох тлеющего угля',icon:'🪄',power:1,mana:2,ward:0,description:'Пепельный удар: +1 HP урона. Мана: +2.'},
+{id:'coat',slot:'armor',name:'Кожаный доспех',icon:'🥋',power:0,mana:0,ward:.05,description:'Защитная печать: ещё 5 процентных пунктов защиты.'},
+{id:'mail',slot:'armor',name:'Кольчужный оберег',icon:'🛡',power:0,mana:0,ward:.1,description:'Защитная печать: ещё 10 процентных пунктов защиты.'},
+{id:'charm',slot:'charm',name:'Медный талисман',icon:'📿',power:0,mana:1,ward:0,description:'Запас маны: +1.'}
+];
+const slotNames={weapon:'Оружие',armor:'Доспех',charm:'Амулет',head:'Голова',shield:'Щит',boots:'Обувь'};
+const scenarioNames={meadow:'Зелёное поле',pass:'Каменный перевал',grove:'Лесная засада'};
+const defaultCampaign=()=>({gold:100,wood:10,ore:10,xp:0,wins:0,losses:0,defeated:0,casualties:0,mastery:{fork:0,club:0,sling:0},equipment:{weapon:'blade',armor:'coat',charm:'charm'},history:[]});
+let storageOK=true;
+function readCampaign(){
+ const fresh=defaultCampaign();try{
+  const raw=localStorage.getItem(SAVE_KEY);if(!raw)return fresh;const data=JSON.parse(raw);
+  if(!data||typeof data!=='object')return fresh;
+  for(const k of ['gold','wood','ore','xp','wins','losses','defeated','casualties'])if(Number.isFinite(data[k])&&data[k]>=0)fresh[k]=Math.floor(data[k]);
+  for(const k of Object.keys(fresh.mastery))if(Number.isFinite(data.mastery?.[k])&&data.mastery[k]>=0)fresh.mastery[k]=Math.floor(data.mastery[k]);
+  for(const k of ['weapon','armor','charm'])if(data.equipment?.[k]===null||gearCatalog.some(g=>g.id===data.equipment?.[k]&&g.slot===k))fresh.equipment[k]=data.equipment[k];
+  if(Array.isArray(data.history))fresh.history=data.history.filter(h=>h&&Object.hasOwn(scenarioNames,h.scenario)&&typeof h.win==='boolean'&&['xp','gold','wood','ore','round','defeated','casualties','time'].every(k=>Number.isFinite(h[k])&&h[k]>=0)).slice(0,30);
+ }catch(e){storageOK=false}
+ return fresh;
+}
+let campaign=readCampaign(),toastTimer=null;
+function saveCampaign(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(campaign))}catch(e){storageOK=false}}
+function commanderLevel(){return 1+Math.floor(campaign.xp/100)}
+function loadoutStats(){
+ const equipped=gearCatalog.filter(g=>campaign.equipment[g.slot]===g.id);
+ return {power:28+equipped.reduce((n,g)=>n+g.power,0),mana:8+equipped.reduce((n,g)=>n+g.mana,0),ward:Math.min(.75,.4+equipped.reduce((n,g)=>n+g.ward,0))};
+}
+function heroSkillDescription(id,stats=loadoutStats()){
+ if(id==='bolt')return 'Наносит '+stats.power+' HP урона любому вражескому отряду, без контратаки.';
+ if(id==='ward')return 'Снижает урон следующего попадания на '+Math.round(stats.ward*100)+'%. Не складывается с обороной.';
+ return heroSkills[id].description;
+}
+function finishCampaignBattle(win){
+ const ally=units.filter(v=>v.side===0),enemy=units.filter(v=>v.side===1);
+ const casualties=ally.reduce((n,v)=>n+v.count-qty(v),0),defeated=enemy.reduce((n,v)=>n+v.count-qty(v),0);
+ const tier={meadow:0,pass:1,grove:2}[scenario];
+ const reward={xp:(win?65+tier*10:15)+defeated,gold:win?85+defeated+tier*20:10+Math.floor(defeated/2),wood:win?3+tier:0,ore:win?2+tier:0};
+ campaign.wins+=win?1:0;campaign.losses+=win?0:1;campaign.defeated+=defeated;campaign.casualties+=casualties;
+ for(const k of Object.keys(reward))campaign[k]+=reward[k];
+ for(const v of ally)campaign.mastery[v.weapon]+=(win?15:5)+Math.floor(qty(v)/3);
+ campaign.history.unshift({scenario,win,round,defeated,casualties,time:Date.now(),...reward});campaign.history=campaign.history.slice(0,30);
+ saveCampaign();renderResourceBar();return reward;
+}
+const fmt=n=>Number(n).toLocaleString('ru-RU');
+function renderResourceBar(){for(const k of ['gold','wood','ore'])$('res-'+k).textContent=fmt(campaign[k]);$('res-level').textContent=commanderLevel()}
+function make(tag,cls,txt){
+ const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;
+}
+function statRow(label,value){const row=make('div','home-stat-row');row.append(make('span','',label),make('b','',String(value)));return row}
+function progressRow(label,value,max,color=''){
+ const row=make('div','profile-line'),bar=make('div','progress-track '+color),fill=make('i');
+ row.append(make('span','',label),make('b','',fmt(value)+' / '+fmt(max)));
+ bar.style.setProperty('--progress',Math.max(0,Math.min(100,value/max*100))+'%');bar.append(fill);row.append(bar);return row;
+}
+function renderSlots(el,slots){
+ el.replaceChildren();for(const slot of slots){
+  const gear=gearCatalog.find(g=>g.id===campaign.equipment[slot]);
+  const available=gearCatalog.some(g=>g.slot===slot),node=make(available?'button':'div','equip-slot'+(gear?' filled':''));
+  node.append(make('span','gear-symbol',gear?gear.icon:'◇'),make('small','',gear?gear.name:slotNames[slot]));
+  if(available){node.type='button';node.title=gear?gear.name+' · '+gear.description:'Выбрать экипировку';node.onclick=()=>showPage('inventory')}
+  else node.title='Свободное гнездо';el.append(node);
+ }
+}
+function renderHistory(el,limit){
+ el.replaceChildren();const h=campaign.history.slice(0,limit);
+ if(!h.length){el.append(make('p','home-empty','Сражений ещё не было. Отправляйся в первый бой!'));return}
+ for(const e of h){
+  const row=make('div','home-history-row'),badge=make('strong',e.win?'win':'loss',e.win?'✓':'✕'),details=make('div');
+  details.append(make('b','',scenarioNames[e.scenario]+' · '+(e.win?'Победа':'Поражение')),make('small','',e.round+' р. · потери '+e.casualties+' · побеждено '+e.defeated));
+  row.append(badge,details,make('span','','+'+e.xp+' XP · +'+e.gold+' 🪙'));el.append(row);
+ }
+}
+function gearChange(id){
+ const item=gearCatalog.find(g=>g.id===id);if(!item)return;
+ const equipped=campaign.equipment[item.slot]===id;campaign.equipment[item.slot]=equipped?null:id;if(phase==='deploy'){battleLoadout=loadoutStats();heroes[0].mana=battleLoadout.mana;heroes[0].max=battleLoadout.mana}saveCampaign();renderHub();
+ clearTimeout(toastTimer);$('solo-toast').textContent=(equipped?'Снято: ':'Надето: ')+item.name+(phase==='battle'&&!finished?' · в силу со следующего боя':'');$('solo-toast').hidden=false;
+ toastTimer=setTimeout(()=>$('solo-toast').hidden=true,2400);
+}
+function renderHub(){
+ renderResourceBar();const stats=loadoutStats(),level=commanderLevel();
+ $('profile-name').textContent='Deyxeno';
+ $('profile-level').textContent='Уровень '+level+' · Пепельный странник';
+ renderSlots($('equip-left'),['head','weapon','armor']);renderSlots($('equip-right'),['charm','shield','boots']);
+ const vitals=$('profile-vitals');vitals.replaceChildren(progressRow('Опыт до следующего уровня',campaign.xp%100,100),progressRow('Готовность к новому бою',100,100,'green'),progressRow('Мана в новом бою',stats.mana,stats.mana,'blue'));
+ const strip=$('hero-stat-strip');strip.replaceChildren();for(const [name,value] of [['Удар',stats.power],['Мана',stats.mana],['Печать',Math.round(stats.ward*100)+'%']]){const e=make('div');e.append(make('b','',String(value)),make('small','',name));strip.append(e)}
+ const army=$('home-army'),armyDetail=$('army-detail');army.replaceChildren();armyDetail.replaceChildren();
+ for(const v of templates.filter(v=>v.side===0)){
+  const card=make('button','home-army-card');card.type='button';card.innerHTML=peasantSVG(v);card.append(make('b','','×'+v.count),make('small','',v.name));card.onclick=()=>showPage('army');army.append(card);
+  const detail=make('div','army-detail');detail.innerHTML=peasantSVG(v);detail.append(make('h3','',v.name+' ×'+v.count),make('p','','Атака '+v.atk+' · Защита '+v.def+' · HP '+v.hp+' / боец'),make('p','','Инициатива '+v.spd+' · Ход '+v.step+' · Дальность '+v.range),make('p','',skillDetails[v.weapon]));armyDetail.append(detail);
+ }
+ const mastery=$('home-mastery');mastery.replaceChildren();for(const [weapon,name] of [['fork','Копейное дело'],['club','Рукопашный бой'],['sling','Меткость']]){
+  const xp=campaign.mastery[weapon];mastery.append(statRow(name,'Ур. '+(1+Math.floor(xp/100))),progressRow('Опыт',xp%100,100));
+ }
+ const statsEl=$('home-stats');statsEl.replaceChildren(statRow('Сражений',fmt(campaign.wins+campaign.losses)),statRow('Победы',fmt(campaign.wins)),statRow('Поражения',fmt(campaign.losses)),statRow('Побеждено бойцов',fmt(campaign.defeated)),statRow('Потери своих',fmt(campaign.casualties)));
+ $('home-supplies').replaceChildren(statRow('Золото',fmt(campaign.gold)),statRow('Дерево',fmt(campaign.wood)),statRow('Руда',fmt(campaign.ore)));
+ renderHistory($('home-history'),3);renderHistory($('history-detail'),30);
+ const items=$('inventory-items');items.replaceChildren();
+ for(const item of gearCatalog){
+  const equipped=campaign.equipment[item.slot]===item.id,card=make('article','inv-item'+(equipped?' equipped':''));
+  card.append(make('div','gear-symbol',item.icon),make('h3','',item.name),make('p','',slotNames[item.slot]+(equipped?' · Надето':'')),make('p','',item.description));
+  const btn=make('button','btn',equipped?'Снять':'Надеть');btn.type='button';btn.onclick=()=>gearChange(item.id);card.append(btn);items.append(card);
+ }
+ const skills=$('skill-detail');skills.replaceChildren();
+ for(const [id,skill] of Object.entries(heroSkills)){
+  const card=make('article','inv-item');card.append(make('div','gear-symbol',skill.icon),make('h3','',skill.name),make('p','',skill.cost+' маны · '+(skill.side==='ally'?'Свой отряд':'Вражеский отряд')),make('p','',heroSkillDescription(id,stats)));skills.append(card);
+ }
+ $('home-battle-cta').textContent=phase==='battle'&&!finished?'↪ Продолжить бой':'⚔ В бой';
+ $('inventory-note').textContent='Экипировка даёт бонусы к приказам и мане.'+(phase==='battle'&&!finished?' Изменения вступят в силу в следующем бою.':' Доступная стартовая экипировка не требует покупки.');
+ if(!storageOK)$('history-detail').append(make('p','home-empty','Хранилище браузера недоступно. Прогресс сохранится только до закрытия страницы.'));
+}
+function showPage(next){
+ if(!['home','battle','army','inventory','skills','history'].includes(next))return;
+ if(page==='battle'&&next!=='battle'){autoBattle=false;heroTarget=null;$('hero-bg').hidden=true;$('bookbg').hidden=true}
+ page=next;
+ for(const key of ['home','battle','army','inventory','skills','history'])$(key+'-view').hidden=key!==next;
+ document.querySelectorAll('.solo-nav [data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===next);b.setAttribute('aria-current',b.dataset.page===next?'page':'false')});
+ if(next==='battle'){if(finished)setup();else if(!busy)draw()}else renderHub();
+ window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+setup();showPage('home');
 </script></body></html>
