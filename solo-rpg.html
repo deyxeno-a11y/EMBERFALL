@@ -821,44 +821,27 @@ body{background:radial-gradient(ellipse at 50% 0%,#413239 0%,#27252c 45%,#171820
 @keyframes ash-creature-cast{0%{opacity:0;scale:.25;rotate:0deg}30%{opacity:1;scale:.8}75%{opacity:.85;scale:1.35;rotate:55deg}100%{opacity:0;scale:1.7;rotate:90deg}}
 @media(prefers-reduced-motion:reduce){#battle-view .ash-creature-cast{display:none}}
 
-/* Wing rig uses two masked copies of the creature's own artwork. No new
-   illustration or external asset; the original character remains intact. */
-#battle-view .ash-map-large .ash-wing-rig{
- position:absolute;inset:0;pointer-events:none;z-index:2;
- transform-origin:50% 70%;
+/* A single intact sprite per 2x2 creature: no duplicate wing layers,
+   no ghost images outside the footprint or blocked selection. */
+#battle-view .ash-map-large.ash-type-griffin img.peasant-art{
+ animation:ash-griffin-hover 2s ease-in-out infinite!important;
+ transform-origin:50% 78%;
 }
-#battle-view .ash-map-large .ash-wing-image{
- position:absolute!important;display:block!important;
- left:0!important;bottom:40%!important;top:auto!important;
- width:100%!important;height:125%!important;
- max-width:none!important;max-height:none!important;
- object-fit:contain!important;object-position:center bottom!important;
- pointer-events:none!important;margin:0!important;
- animation:none!important;
+#battle-view .ash-map-large.ash-type-angel img.peasant-art{
+ animation:ash-angel-hover 2.4s ease-in-out infinite!important;
+ transform-origin:50% 75%;
 }
-#battle-view .ash-map-large .ash-wing-left{
- clip-path:polygon(0 0,49% 0,45% 52%,24% 65%,0 75%);
- transform-origin:45% 54%;
- animation:ash-wingbeat-left 1.7s ease-in-out infinite!important;
+@keyframes ash-griffin-hover{
+ 0%,100%{transform:translateY(0) rotate(-1deg)}
+ 50%{transform:translateY(-5px) rotate(1deg)}
 }
-#battle-view .ash-map-large .ash-wing-right{
- clip-path:polygon(51% 0,100% 0,100% 75%,76% 65%,55% 52%);
- transform-origin:55% 54%;
- animation:ash-wingbeat-right 1.7s ease-in-out infinite!important;
-}
-#battle-view .ash-type-angel .ash-wing-image{animation-duration:2.25s!important}
-#battle-view .ash-motion-walking .ash-wing-image{animation-duration:.72s!important}
-#battle-view .ash-type-griffin .ash-wing-image{animation-duration:1.2s!important}
-@keyframes ash-wingbeat-left{
- 0%,100%{transform:rotate(-3deg) scaleX(1) translateY(0)}
- 50%{transform:rotate(10deg) scaleX(.92) translateY(-8px)}
-}
-@keyframes ash-wingbeat-right{
- 0%,100%{transform:rotate(3deg) scaleX(1) translateY(0)}
- 50%{transform:rotate(-10deg) scaleX(.92) translateY(-8px)}
+@keyframes ash-angel-hover{
+ 0%,100%{transform:translateY(0) scale(1)}
+ 50%{transform:translateY(-7px) scale(1.015)}
 }
 @media(prefers-reduced-motion:reduce){
- #battle-view .ash-wing-rig{display:none!important}
+ #battle-view .ash-map-large.ash-type-griffin img.peasant-art,
+ #battle-view .ash-map-large.ash-type-angel img.peasant-art{animation:none!important}
 }
 </style></head><body><header class="solo-top"><div class="solo-header-inner"><div class="solo-brand"><div class="solo-brand-mark" aria-hidden="true">✦</div><div><strong>EMBERFALL</strong><small>Хроники Пепельных земель</small></div></div><div class="solo-resources" aria-label="Ресурсы"><div class="solo-res"><i>🪙</i><small>Золото</small><b id="res-gold">0</b></div><div class="solo-res"><i>🪵</i><small>Дерево</small><b id="res-wood">0</b></div><div class="solo-res"><i>⛓</i><small>Руда</small><b id="res-ore">0</b></div><div class="solo-res" title="Ртуть"><i>⚗</i><small>Ртуть</small><b id="res-mercury">0</b></div><div class="solo-res" title="Сера"><i>🔶</i><small>Сера</small><b id="res-sulfur">0</b></div><div class="solo-res" title="Кристаллы"><i>🔴</i><small>Кристаллы</small><b id="res-crystals">0</b></div><div class="solo-res" title="Самоцветы"><i>💎</i><small>Самоцветы</small><b id="res-gems">0</b></div><button class="solo-res" id="res-level-btn" data-page="levels" title="Таблица боевых уровней"><i>✦</i><small>Уровень</small><b id="res-level">1</b></button></div></div><nav class="solo-nav" aria-label="Главное меню"><button data-page="home">⚜ Персонаж</button><button data-page="battle">⚔ Сражения</button><button data-page="atlas">🗺 Атлас</button><button data-page="castle">🏰 Замок</button><button data-page="army">♟ Армия</button><button data-page="inventory">▣ Инвентарь</button><button data-page="skills">✦ Умения</button><button data-page="history">☷ История</button><button data-page="levels">✦ Уровни</button></nav></header>
 <main class="solo-view solo-home" id="castle-view" hidden><div class="home-intro"><div><h1>🏰 Пепельный замок</h1><p>Строй военные здания, нанимай бойцов и отправляй их в армию.</p></div><button class="home-cta" data-page="army">♟ Управлять армией</button></div><div class="castle-banner"><div class="castle-fort">♜</div><div><strong>Цитадель Пепельных</strong><p>Твой оплот среди Пепельных земель. Постройки и нанятые бойцы сохраняются вместе с прогрессом.</p></div></div><div class="castle-buildings" id="castle-buildings"></div></main><main class="solo-view solo-home" id="atlas-view" hidden><div class="home-intro"><div><h1>Атлас Пепельных земель</h1><p>Выбирай район на карте и отправляй армию в сражение. Все районы доступны без энергии.</p></div></div><div class="atlas-layout"><div class="atlas-map" role="group" aria-label="Карта Пепельных земель"><svg viewBox="0 0 700 560" preserveAspectRatio="none" aria-hidden="true"><path d="M65 130Q160 180 235 130T385 200T600 120" stroke="#283f36" stroke-width="60" fill="none" opacity=".38"/><path d="M170 55Q270 130 320 210T410 360T540 520" stroke="#9dd0c1" stroke-width="25" fill="none" opacity=".65"/><path d="M170 55Q270 130 320 210T410 360T540 520" stroke="#3c8c9e" stroke-width="16" fill="none"/><path d="M105 420Q230 380 330 310T590 185" stroke="#ddc693" stroke-width="5" stroke-dasharray="10 9" fill="none"/><path d="M250 370L305 245L345 320L400 170L470 360L515 295L580 445" stroke="#4a4e45" stroke-width="34" stroke-linejoin="round" fill="none"/><path d="M250 370L305 245L345 320L400 170L470 360L515 295L580 445" stroke="#b3b19b" stroke-width="15" stroke-linejoin="round" fill="none"/><g fill="#2c573c" opacity=".8"><circle cx="130" cy="180" r="50"/><circle cx="190" cy="235" r="34"/><circle cx="140" cy="290" r="43"/><circle cx="525" cy="125" r="36"/><circle cx="570" cy="160" r="44"/><circle cx="520" cy="205" r="30"/></g></svg><span class="atlas-compass">✥</span><button class="atlas-pin active" data-region="meadow" style="left:24%;top:31%">🌾 Зелёное поле<small>Равнины</small></button><button class="atlas-pin" data-region="pass" style="left:60%;top:59%">⛰ Каменный перевал<small>Горные тропы</small></button><button class="atlas-pin" data-region="grove" style="left:77%;top:25%">🌲 Лесная засада<small>Тёмные леса</small></button><span class="atlas-watermark">Пепельные земли</span></div><aside class="atlas-side"><section class="home-card"><h2 id="atlas-title">Зелёное поле</h2><div class="home-card-content"><p id="atlas-description">Равнина с открытыми позициями для армии.</p><div id="atlas-enemies"></div><button class="btn" id="atlas-fight">⚔ Отправиться в бой</button></div></section><section class="home-card"><h2>Исследование мира</h2><div class="home-card-content"><p class="subtle">На карте отмечены три боевых района. Победы приносят опыт и ресурсы. Армия полностью восстанавливается после боя.</p></div></section></aside></div></main><main class="solo-view solo-home" id="home-view"><div class="home-intro"><div><h1>Лагерь командира</h1><p>Подготовь отряды и отправляйся в следующее сражение.</p></div><button class="home-cta" data-page="battle" id="home-battle-cta">⚔ В бой</button></div>
@@ -1169,19 +1152,7 @@ for(const v of units.filter(live)){
  if(art){
   art.loading='eager';art.style.scale=v.side===1?'-1 1':'1 1';
   if(v.weapon==='griffin'||v.weapon==='angel'){
-   // Two independently moving, masked portions of the existing original art.
-   // The hit area stays the same; only the wing layers animate.
-   const wings=document.createElement('div');
-   wings.className='ash-wing-rig';
-   wings.setAttribute('aria-hidden','true');
-   for(const side of ['left','right']){
-    const wing=art.cloneNode(false);
-    wing.removeAttribute('alt');
-    wing.className='ash-wing-image ash-wing-'+side;
-    wing.style.scale=art.style.scale;
-    wings.append(wing);
-   }
-   tile.insertBefore(wings,art.nextSibling);
+
   }
  }
  // Large units have a genuine 2x2 click target, including the visible wings.
