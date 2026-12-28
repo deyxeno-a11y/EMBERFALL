@@ -1453,6 +1453,10 @@ body{background:radial-gradient(ellipse at 50% 0%,#413239 0%,#27252c 45%,#171820
 #battle-view .ash-rigged-archer.archer-aiming .archer-nocked{transform:translateX(-8px)!important}
 #battle-view .ash-rigged-archer.archer-releasing .archer-string{transform:translateX(0)!important}
 #battle-view .ash-rigged-archer.archer-releasing .archer-nocked{opacity:0!important}
+
+/* Ashen archer silhouette: preserve the articulated bow, avoid artificial glow and blur. */
+#battle-view .ash-map-sprite.ash-type-bow .ash-rigged-archer{filter:drop-shadow(1px 3px 2px #151a1ac0) saturate(.88) contrast(1.06)}
+#battle-view .ash-map-sprite.ash-type-bow .ash-rigged-archer .archer-body{transform-origin:58px 93px}
 </style></head><body><header class="solo-top"><div class="solo-header-inner"><div class="solo-brand"><div class="solo-brand-mark" aria-hidden="true">✦</div><div><strong>EMBERFALL</strong><small>Хроники Пепельных земель</small></div></div><div class="solo-resources" aria-label="Ресурсы"><div class="solo-res"><i>🪙</i><small>Золото</small><b id="res-gold">0</b></div><div class="solo-res"><i>🪵</i><small>Дерево</small><b id="res-wood">0</b></div><div class="solo-res"><i>⛓</i><small>Руда</small><b id="res-ore">0</b></div><div class="solo-res" title="Ртуть"><i>⚗</i><small>Ртуть</small><b id="res-mercury">0</b></div><div class="solo-res" title="Сера"><i>🔶</i><small>Сера</small><b id="res-sulfur">0</b></div><div class="solo-res" title="Кристаллы"><i>🔴</i><small>Кристаллы</small><b id="res-crystals">0</b></div><div class="solo-res" title="Самоцветы"><i>💎</i><small>Самоцветы</small><b id="res-gems">0</b></div><button class="solo-res" id="res-level-btn" data-page="levels" title="Таблица боевых уровней"><i>✦</i><small>Уровень</small><b id="res-level">1</b></button></div></div><nav class="solo-nav" aria-label="Главное меню"><button data-page="home">⚜ Персонаж</button><button data-page="battle">⚔ Сражения</button><button data-page="atlas">🗺 Атлас</button><button data-page="castle">🏰 Замок</button><button data-page="army">♟ Армия</button><button data-page="inventory">▣ Инвентарь</button><button data-page="skills">✦ Умения</button><button data-page="history">☷ История</button><button data-page="levels">✦ Уровни</button></nav></header>
 <main class="solo-view solo-home" id="castle-view" hidden><div class="home-intro"><div><h1>🏰 Пепельный замок</h1><p>Строй военные здания, нанимай бойцов и отправляй их в армию.</p></div><button class="home-cta" data-page="army">♟ Управлять армией</button></div><div class="castle-banner"><div class="castle-fort">♜</div><div><strong>Цитадель Пепельных</strong><p>Твой оплот среди Пепельных земель. Постройки и нанятые бойцы сохраняются вместе с прогрессом.</p></div></div><div class="castle-buildings" id="castle-buildings"></div></main><main class="solo-view solo-home" id="atlas-view" hidden><div class="home-intro"><div><h1>Атлас Пепельных земель</h1><p>Выбирай район на карте и отправляй армию в сражение. Все районы доступны без энергии.</p></div></div><div class="atlas-layout"><div class="atlas-map" role="group" aria-label="Карта Пепельных земель"><svg viewBox="0 0 700 560" preserveAspectRatio="none" aria-hidden="true"><path d="M65 130Q160 180 235 130T385 200T600 120" stroke="#283f36" stroke-width="60" fill="none" opacity=".38"/><path d="M170 55Q270 130 320 210T410 360T540 520" stroke="#9dd0c1" stroke-width="25" fill="none" opacity=".65"/><path d="M170 55Q270 130 320 210T410 360T540 520" stroke="#3c8c9e" stroke-width="16" fill="none"/><path d="M105 420Q230 380 330 310T590 185" stroke="#ddc693" stroke-width="5" stroke-dasharray="10 9" fill="none"/><path d="M250 370L305 245L345 320L400 170L470 360L515 295L580 445" stroke="#4a4e45" stroke-width="34" stroke-linejoin="round" fill="none"/><path d="M250 370L305 245L345 320L400 170L470 360L515 295L580 445" stroke="#b3b19b" stroke-width="15" stroke-linejoin="round" fill="none"/><g fill="#2c573c" opacity=".8"><circle cx="130" cy="180" r="50"/><circle cx="190" cy="235" r="34"/><circle cx="140" cy="290" r="43"/><circle cx="525" cy="125" r="36"/><circle cx="570" cy="160" r="44"/><circle cx="520" cy="205" r="30"/></g></svg><span class="atlas-compass">✥</span><button class="atlas-pin active" data-region="meadow" style="left:24%;top:31%">🌾 Зелёное поле<small>Равнины</small></button><button class="atlas-pin" data-region="pass" style="left:60%;top:59%">⛰ Каменный перевал<small>Горные тропы</small></button><button class="atlas-pin" data-region="grove" style="left:77%;top:25%">🌲 Лесная засада<small>Тёмные леса</small></button><span class="atlas-watermark">Пепельные земли</span></div><aside class="atlas-side"><section class="home-card"><h2 id="atlas-title">Зелёное поле</h2><div class="home-card-content"><p id="atlas-description">Равнина с открытыми позициями для армии.</p><div id="atlas-enemies"></div><button class="btn" id="atlas-fight">⚔ Отправиться в бой</button></div></section><section class="home-card"><h2>Исследование мира</h2><div class="home-card-content"><p class="subtle">На карте отмечены три боевых района. Победы приносят опыт и ресурсы. Армия полностью восстанавливается после боя.</p></div></section></aside></div></main><main class="solo-view solo-home" id="home-view"><div class="home-intro"><div><h1>Лагерь командира</h1><p>Подготовь отряды и отправляйся в следующее сражение.</p></div><button class="home-cta" data-page="battle" id="home-battle-cta">⚔ В бой</button></div>
 <div class="home-layout"><div class="home-stack"><section class="home-card"><h2>Характеристики</h2><div class="home-card-content" id="hero-attributes"></div></section>
@@ -1743,28 +1747,50 @@ function ashRiggedArcher(){
  </defs>
  <ellipse cx="56" cy="151" rx="29" ry="4" fill="#101519" opacity=".32"/>
  <g class="archer-body">
+ <!-- Ash-scorched cloak and hood silhouette -->
+ <path d="M45 43Q29 46 24 75L18 105 29 101 22 125 39 112 35 133 53 107 73 55Z" fill="#252b30" stroke="#15191d" stroke-width="3"/>
+ <path d="M28 73L23 98 30 94 25 113 37 103" fill="none" stroke="#9c5740" stroke-width="2" opacity=".75"/>
+ <path d="M31 83L28 106 40 96" fill="none" stroke="#bc7a52" stroke-width="1.5" opacity=".5"/>
  <path d="M43 81L35 139 49 142 60 102 67 141 81 141 73 82Z" fill="#34393b" stroke="#171c21" stroke-width="3"/>
  <path d="M34 137L31 149 52 149 49 137M66 138L65 149 86 149 79 137" fill="#635344" stroke="#282625" stroke-width="3"/>
  <path d="M38 53Q32 68 29 111L48 103 79 111 77 56Z" fill="#493d3a" stroke="#262629" stroke-width="3"/>
  <path d="M45 52Q59 45 72 56L77 97 42 97 37 72Z" fill="url(#archer-coat)" stroke="#1d2528" stroke-width="3"/>
+ <!-- Burnished ash armor plates and stitched leather -->
+ <path d="M41 58L53 53 64 58 70 70 56 80 44 72Z" fill="#545b59" stroke="#242b2d" stroke-width="2"/>
+ <path d="M48 58L57 62 62 69 54 74 46 68Z" fill="#77766b" stroke="#a99b79" stroke-width="1.5"/>
+ <path d="M55 78L73 71 75 90 58 95Z" fill="#333c3d" stroke="#9c7653" stroke-width="2"/>
+ <path d="M60 83L71 79M61 88L72 84" stroke="#b08b5d" stroke-width="1.5"/>
  <path d="M43 57L70 91" stroke="#ae8657" stroke-width="6"/><path d="M42 94L77 94" stroke="#bd965e" stroke-width="5"/>
  <path d="M49 46L50 37 69 36 72 52" fill="#8d6c57" stroke="#322b27" stroke-width="3"/>
  <path d="M44 20Q47 7 62 9Q75 12 75 28L72 40 61 46 48 37Z" fill="#ab8065" stroke="#322a29" stroke-width="3"/>
+ <!-- Quiver, shoulder plate and tattered feather shafts -->
+ <path d="M30 47L25 90 38 94 44 54Z" fill="#503c31" stroke="#251f1d" stroke-width="2.5"/>
+ <path d="M29 55L23 30M33 55L32 24M37 55L40 28" stroke="#c2a176" stroke-width="2.5"/>
+ <path d="M22 28L17 20 25 22 27 30M31 23L27 16 35 18 36 25M40 28L38 20 45 24" fill="#c3c4b1" stroke="#655b4b" stroke-width="1"/>
  <path d="M43 23Q42 6 61 5Q79 7 80 25L72 23 65 17 48 27Z" fill="#44494a" stroke="#1d2529" stroke-width="3"/>
+ <!-- Narrow profile mask and amber ember eye -->
+ <path d="M53 34L65 39 72 38 73 43 63 48 50 41Z" fill="#34393b" stroke="#1d2327" stroke-width="2"/>
+ <path d="M67 26L73 27" stroke="#eaa05b" stroke-width="2.5" stroke-linecap="round"/>
  <path d="M70 27L81 31 71 34Z" fill="#b98d6f" stroke="#48372c" stroke-width="2"/>
  <path d="M69 26l4 1" stroke="#1b2021" stroke-width="2.5"/><path d="M62 39l10 1" stroke="#382b2a" stroke-width="2"/>
+ <path d="M46 19L45 27 49 35" fill="none" stroke="#c59a68" stroke-width="2"/>
+ <path d="M44 20L55 13 72 16 79 24" fill="none" stroke="#8d5940" stroke-width="2"/>
  <path d="M43 19L74 17" stroke="#9f9e89" stroke-width="4"/>
  <path d="M36 63L25 96 35 102" fill="none" stroke="#53413b" stroke-width="9"/>
  <path d="M31 70L23 99" stroke="#bb9160" stroke-width="4"/>
  </g>
  <g class="archer-draw-arm">
+ <path d="M65 57L74 53 81 62 72 70 63 67Z" fill="#505a58" stroke="#c19a68" stroke-width="2"/>
  <path d="M66 57Q55 60 51 74L61 81 74 70" fill="#5a6260" stroke="#283033" stroke-width="4"/>
  <path d="M57 77L69 74" stroke="#ac8568" stroke-width="8" stroke-linecap="round"/>
  </g>
  <g class="archer-bow-arm">
+ <path d="M73 57L83 55 92 67 85 73 76 67Z" fill="#4d5552" stroke="#b08c5c" stroke-width="2"/>
  <path d="M73 57Q83 61 88 73L82 82 66 72" fill="#68716c" stroke="#2b3233" stroke-width="4"/>
  <path d="M85 78L96 80" stroke="#b58c6b" stroke-width="8" stroke-linecap="round"/>
  <g class="archer-bow">
+ <path d="M95 25L99 18 103 25M95 132L99 140 103 132" fill="none" stroke="#b68c57" stroke-width="3"/>
+ <path d="M94 78L101 73 106 78 101 84Z" fill="#b08a56" stroke="#3c2b20" stroke-width="1.5"/>
  <path d="M97 26Q115 78 97 133" fill="none" stroke="#36251b" stroke-width="9" stroke-linecap="round"/>
  <path d="M97 26Q115 78 97 133" fill="none" stroke="url(#archer-leather)" stroke-width="5" stroke-linecap="round"/>
  <path class="archer-string" d="M97 26L97 133" stroke="#e5d6b4" stroke-width="1.7" fill="none"/>
