@@ -25,18 +25,41 @@
 .hit-sparks i{position:absolute;left:50%;top:50%;height:3px;width:10px;background:#ffe4a0;box-shadow:0 0 5px #ffb64c;border-radius:2px;transform:rotate(var(--angle)) translateX(3px);animation:spark-flight calc(.36s / var(--battle-speed,1)) ease-out forwards}
 @keyframes spark-flight{100%{transform:rotate(var(--angle)) translateX(22px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.hit-sparks{display:none}}
-</style></head><body><main class="shell"><header class="head"><div><h1>⚔ EMBERFALL SOLO</h1><small>Одиночная тактическая RPG · тестовые крестьяне</small></div><button class="btn" id="restart">↻ Новый бой</button></header><div class="columns"><section class="panel"><div><strong id="round">Раунд 1</strong> <span class="badge">· восстановление после каждого боя · без энергии</span></div><div class="battle-toolbar"><div class="auto-controls"><button class="btn" id="auto" type="button" aria-pressed="false">▶ Автобой</button><button class="btn" id="speed" type="button" title="Скорость боя">1×</button><span id="auto-status">Ручное управление</span></div><div class="army-counts"><span id="allies-left"></span><span>—</span><span id="enemies-left"></span></div></div><div id="queue" class="queue"></div><div id="board" class="board" aria-label="Квадратное тактическое поле боя"><div id="effects" class="effects"></div></div><div id="log" class="log" aria-live="polite"></div><details class="battle-journal"><summary>Журнал боя</summary><div id="history"></div></details></section><aside class="panel"><h2 id="who">Тактический бой</h2><p class="info" id="stats">Выбирай действия для своих отрядов.</p><div class="actions"><button class="btn" id="move">↗ Ход</button><button class="btn" id="attack">⚔ Атака</button><button class="btn" id="spell">📖 Умения</button><button class="btn" id="guard">🛡 Защита</button><button class="btn" id="wait">⌛ Ждать</button><button class="btn" id="end">→ Конец хода</button></div><div id="target-preview"></div><p class="info">Зелёные клетки — движение, красные — удар, золотые — сближение и удар одним действием. Наведи на врага, чтобы увидеть прогноз урона.</p><p class="info">Погибшие существа восстанавливаются перед следующим боем. Никаких таймеров.</p></aside></div><p class="foot">Новый независимый прототип. Прежние карточки, изображения и tactical-demo.html не изменены. Прогресс пока не сохраняется.</p></main><div class="bookbg" id="bookbg" hidden><section class="book" role="dialog" aria-modal="true"><div class="bookhead"><strong>📖 Книга умений</strong><button class="btn" id="close">✕</button></div><div class="pages"><div class="page"><h3 id="bookname"></h3><p id="booktext"></p></div><div class="page"><h3>Приёмы</h3><button class="spell" id="cast"></button><p>Выбери приём, затем укажи противника на поле.</p></div></div></section></div><script>
+
+.scenario-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0 8px}
+.scenario-line select{font:inherit;color:#f5dfbb;background:#28252c;border:1px solid #92795b;border-radius:6px;padding:7px;max-width:100%}
+#scenario-note{font-size:12px;color:#c0ad92}
+#start{background:linear-gradient(#765d30,#4d3a23);font-weight:700}
+#start[hidden]{display:none}
+.hex.deploy-cell{background:#447fbd46!important;box-shadow:inset 0 0 0 1px #9ad3f04d;cursor:pointer}
+.hex.deploy-picked{background:#c3a35a88!important;box-shadow:inset 0 0 0 2px #ffe7a4,0 0 8px #f4c66d77}
+.hex.route-preview{box-shadow:inset 0 0 0 2px #ffd58a!important}
+.hex.route-preview:after{content:'•';color:#fff8cc;font-size:18px;text-shadow:0 0 5px #574021;position:absolute;left:42%;top:18%;pointer-events:none}
+.queue .chip{position:relative;gap:3px}
+.queue .chip.own{border-bottom:3px solid #6fbae4}
+.queue .chip.foe{border-bottom:3px solid #d47765}
+.queue .chip.now{border-color:#ffdb8e;box-shadow:0 0 9px #ffd58460}
+.queue .chip .chip-number{font-size:10px;opacity:.8;align-self:flex-start}
+.queue .chip .chip-wait{font-size:11px;color:#f1dca9}
+.queue .chip[role="button"]{cursor:pointer}
+.board[data-map="pass"]{background:radial-gradient(ellipse at 40% 45%,#a59c763b,transparent 60%),repeating-linear-gradient(135deg,#b8a17622 0 3px,transparent 3px 16px),linear-gradient(150deg,#6c6456,#9b875c 50%,#676951)!important}
+.board[data-map="grove"]{background:radial-gradient(ellipse at 30% 20%,#b4c6823f,transparent 50%),repeating-linear-gradient(115deg,#263f2b22 0 3px,transparent 3px 17px),linear-gradient(140deg,#34533c,#607b43 50%,#36513a)!important}
+.board[data-map="grove"] .hex.rock{background:radial-gradient(ellipse at 40% 35%,#789a50,#3e592e 60%,#243c28)!important}
+@media(max-width:620px){.scenario-line{gap:5px}.scenario-line select{font-size:12px}.queue .chip{gap:1px}}
+</style></head><body><main class="shell"><header class="head"><div><h1>⚔ EMBERFALL SOLO</h1><small>Одиночная тактическая RPG · тестовые крестьяне</small></div><button class="btn" id="restart">↻ Новый бой</button></header><div class="columns"><section class="panel"><div class="scenario-line"><label for="scenario">Поле</label><select id="scenario"><option value="meadow">Зелёное поле</option><option value="pass">Каменный перевал</option><option value="grove">Лесная засада</option></select><span id="scenario-note"></span></div><div><strong id="round">Расстановка</strong> <span class="badge">· восстановление после каждого боя · без энергии</span></div><div class="battle-toolbar"><div class="auto-controls"><button class="btn" id="start" type="button">⚔ Начать бой</button><button class="btn" id="auto" type="button" aria-pressed="false">▶ Автобой</button><button class="btn" id="speed" type="button" title="Скорость боя">1×</button><span id="auto-status">Ручное управление</span></div><div class="army-counts"><span id="allies-left"></span><span>—</span><span id="enemies-left"></span></div></div><div id="queue" class="queue"></div><div id="board" class="board" aria-label="Квадратное тактическое поле боя"><div id="effects" class="effects"></div></div><div id="log" class="log" aria-live="polite"></div><details class="battle-journal"><summary>Журнал боя</summary><div id="history"></div></details></section><aside class="panel"><h2 id="who">Тактический бой</h2><p class="info" id="stats">Выбирай действия для своих отрядов.</p><div class="actions"><button class="btn" id="move">↗ Ход</button><button class="btn" id="attack">⚔ Атака</button><button class="btn" id="spell">📖 Умения</button><button class="btn" id="guard">🛡 Защита</button><button class="btn" id="wait">⌛ Ждать</button><button class="btn" id="end">→ Конец хода</button></div><div id="target-preview"></div><p class="info">Зелёные клетки — движение, красные — удар, золотые — сближение и удар одним действием. Наведи на врага, чтобы увидеть прогноз урона.</p><p class="info">Погибшие существа восстанавливаются перед следующим боем. Никаких таймеров.</p></aside></div><p class="foot">Новый независимый прототип. Прежние карточки, изображения и tactical-demo.html не изменены. Прогресс пока не сохраняется.</p></main><div class="bookbg" id="bookbg" hidden><section class="book" role="dialog" aria-modal="true"><div class="bookhead"><strong>📖 Книга умений</strong><button class="btn" id="close">✕</button></div><div class="pages"><div class="page"><h3 id="bookname"></h3><p id="booktext"></p></div><div class="page"><h3>Приёмы</h3><button class="spell" id="cast"></button><p>Выбери приём, затем укажи противника на поле.</p></div></div></section></div><script>
 const $=id=>document.getElementById(id),W=16,H=10,obstacles=new Set(['6,2','7,2','8,7','10,7']),key=(x,y)=>x+','+y;
 const templates=[{name:'Крестьяне',icon:'🧑‍🌾',side:0,pos:[2,2],count:25,hp:9,atk:3,def:2,spd:6,step:2,range:1,skill:'Удар вилами',weapon:'fork'},{name:'Деревенское ополчение',icon:'🧑‍🌾',side:0,pos:[1,5],count:18,hp:12,atk:4,def:3,spd:7,step:2,range:1,skill:'Сильный удар',weapon:'club'},{name:'Пращники',icon:'🧑‍🌾',side:0,pos:[2,8],count:16,hp:8,atk:3,def:1,spd:9,step:2,range:3,skill:'Прицельный бросок',weapon:'sling'},{name:'Мятежные крестьяне',icon:'🧑‍🌾',side:1,pos:[13,2],count:22,hp:9,atk:3,def:2,spd:6,step:2,range:1,skill:'Удар вилами',weapon:'fork'},{name:'Разбойники с дубинами',icon:'🧑‍🌾',side:1,pos:[14,6],count:17,hp:12,atk:4,def:2,spd:8,step:2,range:1,skill:'Сильный удар',weapon:'club'},{name:'Вражеские пращники',icon:'🧑‍🌾',side:1,pos:[13,8],count:14,hp:8,atk:3,def:1,spd:7,step:2,range:3,skill:'Прицельный бросок',weapon:'sling'}];
+const scenarios={meadow:{note:'Равнина · 53 противника',rocks:['6,2','7,2','8,7','10,7'],positions:[[13,2],[14,6],[13,8]],counts:[22,17,14]},pass:{note:'Узкие проходы · 58 противников',rocks:['6,0','7,0','6,1','7,1','7,2','8,3','8,4','7,5','7,7','8,7','8,8','9,9','8,0'],positions:[[13,3],[13,6],[14,4]],counts:[24,20,14]},grove:{note:'Засада · 62 противника',rocks:['5,1','6,1','8,2','9,2','5,4','6,4','9,5','10,5','7,7','8,8','11,8','10,1'],positions:[[11,1],[12,7],[14,4]],counts:[24,18,20]}};
+let phase='deploy',scenario='meadow',deployId=0;
 let units=[],order=[],index=0,round=1,mode='move',busy=false,finished=false,autoBattle=false,battleSpeed=1,serial=0,combatFx=[],motion=new Map(),corpses=[];
 const live=u=>u&&u.total>0,qty=u=>Math.ceil(u.total/u.hp),current=()=>units.find(u=>u.id===order[index]),at=(x,y)=>units.find(u=>live(u)&&u.pos[0]===x&&u.pos[1]===y);
-function neigh(x,y){return [[1,0],[-1,0],[0,-1],[0,1],[1,-1],[-1,1],[1,1],[-1,-1]].map(([dx,dy])=>[x+dx,y+dy]).filter(([a,b])=>a>=0&&a<W&&b>=0&&b<H)}
+function neigh(x,y){return [[1,0],[-1,0],[0,-1],[0,1],[1,-1],[-1,1],[1,1],[-1,-1]].map(([dx,dy])=>[x+dx,y+dy]).filter(([a,b])=>a>=0&&a<W&&b>=0&&b<H&&!(a!==x&&b!==y&&obstacles.has(key(a,y))&&obstacles.has(key(x,b))))}
 function dist(a,b){return Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))}
 function reach(u){const seen=new Map([[key(...u.pos),0]]),q=[u.pos];for(let i=0;i<q.length;i++){const [x,y]=q[i],n=seen.get(key(x,y));if(n>=u.step)continue;for(const [a,b] of neigh(x,y)){let k=key(a,b);if(!seen.has(k)&&!obstacles.has(k)&&!at(a,b)){seen.set(k,n+1);q.push([a,b])}}}return seen}
 const skillDetails={
  fork:'Пробивающий удар: +50% урона, игнорирует 2 защиты цели.',
  club:'Тяжёлый удар: +50% урона, цель не может контратаковать этот удар.',
- sling:'Прицельный бросок: +50% урона, дальность 4 клетки, без штрафа за дальнюю дистанцию.'
+ sling:'Прицельный бросок: +50% урона, дальность 4 клетки, без штрафа за дальнюю дистанцию. Камни защищают цель на 25%.'
 };
 function skillReady(u){return round>=(u.readyRound||1)}
 function attackRange(u,special){return u.range+(special&&u.weapon==='sling'?1:0)}
@@ -54,13 +77,34 @@ function strikePlan(u,v,special=false){
  const pos=options[0].pos,path=findPath(u,pos);
  return path?{path,pos}:null;
 }
+function clearRoute(){document.querySelectorAll('.route-preview').forEach(el=>el.classList.remove('route-preview'))}
+function showRoute(plan){clearRoute();if(!plan)return;for(const p of plan.path)document.querySelector('[data-cell="'+key(...p)+'"]')?.classList.add('route-preview')}
+function coverBetween(from,to){const steps=Math.max(Math.abs(to[0]-from[0]),Math.abs(to[1]-from[1]));for(let i=1;i<steps;i++){const x=Math.round(from[0]+(to[0]-from[0])*i/steps),y=Math.round(from[1]+(to[1]-from[1])*i/steps);if(obstacles.has(key(x,y)))return true}return false}
 function describeTarget(u,v,special,plan){
  if(!plan)return v.name+' · Вне досягаемости';
  const hit=estimateDamage(u,v,special,plan.pos),remain=Math.max(0,v.total-hit),lost=qty(v)-Math.ceil(remain/v.hp);
  const counter=remain>0&&isCounter(u,v,special,plan.pos)?estimateDamage({...v,total:remain},u,false,v.pos,plan.pos):0;
- return v.name+' · '+(plan.path.length?'Сближение '+plan.path.length+' кл. · ':'')+'Урон '+Math.min(hit,v.total)+' HP · Потери '+lost+(counter?' · Ответ −'+Math.min(counter,u.total)+' HP':' · Без ответа');
+ return v.name+' · '+(plan.path.length?'Сближение '+plan.path.length+' кл. · ':'')+'Урон '+Math.min(hit,v.total)+' HP · Потери '+lost+(u.weapon==='sling'&&coverBetween(plan.pos,v.pos)?' · Укрытие −25%':'')+(counter?' · Ответ −'+Math.min(counter,u.total)+' HP':' · Без ответа');
 }
-function setup(){serial++;$('history').replaceChildren();combatFx=[];motion.clear();corpses=[];$('effects')?.replaceChildren();units=templates.map((u,id)=>({...u,id,pos:[...u.pos],total:u.count*u.hp,guard:false,retaliated:false,moved:false,waited:false,readyRound:1}));round=1;index=0;mode='move';busy=false;finished=false;newRound();if(!autoBattle)log('Новый бой. Выбери зелёную клетку или атакуй врага.')}
+function setup(){
+ serial++;$('history').replaceChildren();$('bookbg').hidden=true;combatFx=[];motion.clear();corpses=[];$('effects')?.replaceChildren();
+ const map=scenarios[scenario];obstacles.clear();map.rocks.forEach(k=>obstacles.add(k));
+ units=templates.map((t,id)=>{const u={...t,id,pos:[...t.pos]};if(u.side===1){u.pos=[...map.positions[id-3]];u.count=map.counts[id-3]}return {...u,total:u.count*u.hp,guard:false,retaliated:false,moved:false,waited:false,readyRound:1}});
+ phase='deploy';deployId=0;order=[];round=1;index=0;mode='move';busy=false;finished=false;autoBattle=false;
+ draw();log('Расставь свои отряды в синей зоне или сразу начни бой.');
+}
+function startBattle(automatic=false){
+ if(phase!=='deploy')return;
+ phase='battle';autoBattle=automatic;log('Сражение началось!');newRound();
+}
+function deployAt(x,y){
+ if(x<0||x>=4||y<0||y>=H||obstacles.has(key(x,y)))return;
+ const selected=units[deployId],v=at(x,y);
+ if(!selected||v?.side===1)return;
+ if(v===selected)return;
+ if(v){v.pos=[...selected.pos];selected.pos=[x,y]}else selected.pos=[x,y];
+ draw();
+}
 function newRound(){mode='move';order=units.filter(live).sort((a,b)=>b.spd-a.spd||a.id-b.id).map(u=>u.id);index=0;for(const u of units){u.retaliated=false;u.moved=false;u.waited=false}draw();runAI()}
 function endCheck(){const a=units.some(u=>live(u)&&u.side===0),e=units.some(u=>live(u)&&u.side===1);if(!a||!e){finished=true;busy=false;autoBattle=false;motion.clear();log(a?'Победа! Армия полностью восстановится в следующем бою.':'Поражение. Армия восстановится в следующем бою.');draw();return true}return false}
 function next(){if(endCheck())return;index++;while(index<order.length&&!live(current()))index++;if(index>=order.length){round++;newRound();return}mode='move';draw();runAI()}
@@ -91,14 +135,24 @@ log(a.name+' → '+b.name+(retaliation?' (ответ)':special?' («'+a.skill+'�
 await sleep(440);if(token!==serial)return;
 if(!retaliation&&live(a)&&live(b)&&isCounter(a,b,special)){b.retaliated=true;fxAt(b,'↩ Контратака','retaliate');await damage(b,a,false,true)}
 }
-function peasantSVG(u){const enemy=u.side===1,coat=enemy?'#765348':'#647764',shadow=enemy?'#46332e':'#394c3c',highlight=enemy?'#a47c64':'#96a17a',hat=enemy?'#5b4939':'#746044';const tool=u.weapon==='fork'?'<g stroke-linecap="round"><path d="M73 96L88 21" stroke="#4e3525" stroke-width="6"/><path d="M72 96L87 22" stroke="#b28a56" stroke-width="2.2"/><path d="M88 23L91 8M88 23L82 8M88 23L97 9M82 8L81 23Q88 29 95 22L97 9" stroke="#adb0a7" stroke-width="3.5" fill="none"/><path d="M82 13L96 14" stroke="#e2ded0" stroke-width="1.5"/></g>':u.weapon==='club'?'<g><path d="M76 94L86 31" stroke="#62422a" stroke-width="7" stroke-linecap="round"/><path d="M83 34Q76 19 85 10Q97 7 100 20L92 38Z" fill="#735034" stroke="#39291e" stroke-width="2"/><path d="M86 14L92 30" stroke="#b38c58" stroke-width="2"/></g>':'<g><path d="M74 89L90 33" stroke="#6c492d" stroke-width="3" fill="none"/><path d="M89 35Q106 31 105 16" stroke="#b5a080" stroke-width="3" fill="none"/><path d="M90 34Q103 39 109 26" stroke="#b5a080" stroke-width="2" fill="none"/><circle cx="101" cy="28" r="4" fill="#6e6b62"/></g>';return '<svg class="peasant-art" viewBox="0 0 120 156" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="tunic'+u.id+'" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="'+highlight+'"/><stop offset=".5" stop-color="'+coat+'"/><stop offset="1" stop-color="'+shadow+'"/></linearGradient><linearGradient id="skin'+u.id+'" x1="0" x2="1" y1=".2" y2=".9"><stop stop-color="#f2c99c"/><stop offset=".55" stop-color="#c3926e"/><stop offset="1" stop-color="#875a47"/></linearGradient><linearGradient id="pants'+u.id+'" x1="0" y1="0" x2="1" y2=".7"><stop stop-color="#6c6555"/><stop offset="1" stop-color="#302d2b"/></linearGradient></defs><ellipse cx="59" cy="147" rx="36" ry="7" fill="#171b13" opacity=".38"/><path d="M38 99L34 137L50 139L59 106L66 139L81 137L76 96Z" fill="url(#pants'+u.id+')" stroke="#2e2925" stroke-width="2.5"/><path d="M35 132L50 134L49 148L27 148L29 140ZM66 134L81 133L88 148L64 148Z" fill="#433125" stroke="#261f1c" stroke-width="2"/><path d="M31 144L49 145M65 145L86 145" stroke="#a27d53" stroke-width="1.5"/><path d="M42 102L38 127M73 102L77 126" stroke="#a19a7c" stroke-width="2" opacity=".5"/><path d="M37 56Q57 48 76 56L84 104Q59 115 30 103Z" fill="url(#tunic'+u.id+')" stroke="#302d27" stroke-width="2.5"/><path d="M40 62L32 99L44 106L50 69M67 67L73 106L84 100L75 61" fill="#293a2d" opacity=".3"/><path d="M35 59Q26 67 22 86L16 101L28 107L40 78M74 59Q85 68 89 88L82 103L72 99L66 77" fill="url(#tunic'+u.id+')" stroke="#3b352e" stroke-width="2.5"/><path d="M17 98L27 102L25 115Q19 120 14 111Z" fill="url(#skin'+u.id+')" stroke="#865e49" stroke-width="1.5"/><path d="M77 98L86 101L88 115Q82 121 76 112Z" fill="url(#skin'+u.id+')" stroke="#865e49" stroke-width="1.5"/><path d="M34 58Q58 52 77 58" stroke="#c3ad80" stroke-width="5" opacity=".7"/><path d="M30 94Q57 103 83 94L84 103Q56 114 30 103Z" fill="#5d4632"/><path d="M52 98L62 98L62 108L52 108Z" fill="#b8a27c" stroke="#554331" stroke-width="1.5"/><path d="M46 51L46 62L66 62L66 49" fill="url(#skin'+u.id+')" stroke="#7f5944" stroke-width="2"/><path d="M35 23Q34 5 55 6Q79 5 79 26L76 44Q70 56 56 58Q41 55 36 43Z" fill="url(#skin'+u.id+')" stroke="#795541" stroke-width="2.5"/><path d="M37 32Q29 25 32 37Q33 43 39 43M77 32Q84 25 81 37Q80 43 76 43" fill="#b58566" stroke="#795541" stroke-width="1.5"/><path d="M40 36L50 35M63 35L72 36" stroke="#614534" stroke-width="2.8"/><ellipse cx="46" cy="39" rx="2.2" ry="1.7" fill="#2f2a23"/><ellipse cx="67" cy="39" rx="2.2" ry="1.7" fill="#2f2a23"/><path d="M57 39L54 47L60 48" fill="none" stroke="#875b45" stroke-width="2"/><path d="M48 51Q57 55 65 50" stroke="#704936" stroke-width="2" fill="none"/><path d="M35 31Q36 12 56 12Q77 12 79 30L72 22L39 25Z" fill="#4c3a2d"/><path d="M29 25Q28 10 44 5Q61 -1 76 9L83 24Q58 19 29 25Z" fill="'+hat+'" stroke="#3d3328" stroke-width="2"/><path d="M27 24Q57 16 85 23L83 29Q58 25 28 30Z" fill="#9a8156" stroke="#55442f" stroke-width="1.4"/><path d="M34 14L73 13" stroke="#d0b37b" stroke-width="1.4" opacity=".65"/><path d="M39 65L42 87M73 65L70 88" stroke="#d2c1a0" stroke-width="1.5" opacity=".55"/><path d="M49 64L48 91M63 63L64 90" stroke="#263329" stroke-width="1.2" opacity=".5"/><g class="sprite-weapon">'+tool+'</g><path d="M77 103Q86 102 87 111" fill="none" stroke="#c9a381" stroke-width="5" stroke-linecap="round"/></svg>'}function draw(){const u=current(),board=$('board');const manual=!finished&&!autoBattle&&!busy&&u?.side===0;const special=mode==='skill';const plans=new Map();if(manual)for(const v of units.filter(v=>live(v)&&v.side!==u.side)){const plan=strikePlan(u,v,special);if(plan)plans.set(v.id,plan)}$('target-preview').textContent=manual?(special?'Выбери цель умения.':'Выбери клетку или врага.') : '';board.querySelectorAll('.hex,.fallen-unit').forEach(c=>c.remove());const reachable=!finished&&!autoBattle&&u?.side===0&&!busy&&mode==='move'&&!u.moved?reach(u):new Map();for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=document.createElement('button');c.className='hex';c.type='button';c.dataset.ground=(x*13+y*29)%9;c.dataset.vegetation=(x*31+y*17)%13;c.style.left=(x*100/W)+'%';c.style.top=(y*100/H)+'%';const k=key(x,y),v=at(x,y);if(obstacles.has(k)){c.classList.add('rock');c.innerHTML='<span class="battle-stone" aria-hidden="true">▰</span>';c.disabled=true}else{if(!finished&&v===u)c.classList.add('current');if(!v&&reachable.has(k)&&reachable.get(k)>0)c.classList.add('move');if(v&&plans.has(v.id))c.classList.add(plans.get(v.id).path.length?'approach':'target');if(v){c.dataset.unitId=v.id;if(motion.has(v.id))c.classList.add('motion-'+motion.get(v.id));const face=document.createElement('span');face.className='unit'+(v.side?' enemy':'');face.innerHTML=peasantSVG(v);c.append(face);const n=document.createElement('span');n.className='qty';n.textContent=(v.guard?'🛡':'')+'×'+qty(v);c.append(n);const hpbar=document.createElement('span');hpbar.className='unit-health';hpbar.style.setProperty('--hp',Math.max(0,v.total/(v.count*v.hp)*100)+'%');c.append(hpbar);c.title=v.name+' · '+qty(v)+' существ · '+v.total+' HP';if(manual&&v.side!==u.side){const description=describeTarget(u,v,special,plans.get(v.id));c.title=description;c.onpointerenter=c.onfocus=()=>{$('target-preview').textContent=description}}}c.onclick=()=>choose(x,y)}board.append(c)}board.querySelectorAll('.fallen-unit').forEach(el=>el.remove());for(const dead of corpses){const mark=document.createElement('div');mark.className='fallen-unit';mark.style.left=((dead.pos[0]+.5)*100/W)+'%';mark.style.top=((dead.pos[1]+.6)*100/H)+'%';mark.innerHTML='<span class="fallen-figure">'+peasantSVG(dead)+'</span>';board.append(mark)}
-const q=$('queue');q.replaceChildren();for(let i=index;i<order.length;i++){const v=units[order[i]];if(!live(v))continue;const ch=document.createElement('span');ch.className='chip'+(i===index?' now':'');ch.innerHTML='<span class="queue-figure">'+peasantSVG(v)+'</span><span>×'+qty(v)+'</span>';q.append(ch)}
-$('round').textContent='Раунд '+round; $('who').textContent=!finished&&u?u.icon+' '+u.name+' ×'+qty(u):'Бой окончен';$('stats').textContent=!finished&&u?'⚡ '+u.spd+' · Атака '+u.atk+' · Защита '+u.def+' · Ход '+u.step+' · Дальность '+u.range+' · HP '+u.total:'';
-for(const id of ['move','attack','spell','guard','wait','end'])$(id).disabled=finished||busy||autoBattle||u?.side!==0||(id==='wait'&&(u.waited||u.moved))||(id==='move'&&u.moved)||(id==='spell'&&!skillReady(u));$('spell').textContent=u&&!skillReady(u)&&!finished?'📖 КД '+(u.readyRound-round)+' р.':'📖 Умения';$('speed').textContent=battleSpeed+'×';board.style.setProperty('--battle-speed',battleSpeed);for(const id of ['move','attack'])$(id).classList.toggle('sel',!autoBattle&&mode===id);
+function peasantSVG(u){const enemy=u.side===1,coat=enemy?'#765348':'#647764',shadow=enemy?'#46332e':'#394c3c',highlight=enemy?'#a47c64':'#96a17a',hat=enemy?'#5b4939':'#746044';const tool=u.weapon==='fork'?'<g stroke-linecap="round"><path d="M73 96L88 21" stroke="#4e3525" stroke-width="6"/><path d="M72 96L87 22" stroke="#b28a56" stroke-width="2.2"/><path d="M88 23L91 8M88 23L82 8M88 23L97 9M82 8L81 23Q88 29 95 22L97 9" stroke="#adb0a7" stroke-width="3.5" fill="none"/><path d="M82 13L96 14" stroke="#e2ded0" stroke-width="1.5"/></g>':u.weapon==='club'?'<g><path d="M76 94L86 31" stroke="#62422a" stroke-width="7" stroke-linecap="round"/><path d="M83 34Q76 19 85 10Q97 7 100 20L92 38Z" fill="#735034" stroke="#39291e" stroke-width="2"/><path d="M86 14L92 30" stroke="#b38c58" stroke-width="2"/></g>':'<g><path d="M74 89L90 33" stroke="#6c492d" stroke-width="3" fill="none"/><path d="M89 35Q106 31 105 16" stroke="#b5a080" stroke-width="3" fill="none"/><path d="M90 34Q103 39 109 26" stroke="#b5a080" stroke-width="2" fill="none"/><circle cx="101" cy="28" r="4" fill="#6e6b62"/></g>';return '<svg class="peasant-art" viewBox="0 0 120 156" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="tunic'+u.id+'" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="'+highlight+'"/><stop offset=".5" stop-color="'+coat+'"/><stop offset="1" stop-color="'+shadow+'"/></linearGradient><linearGradient id="skin'+u.id+'" x1="0" x2="1" y1=".2" y2=".9"><stop stop-color="#f2c99c"/><stop offset=".55" stop-color="#c3926e"/><stop offset="1" stop-color="#875a47"/></linearGradient><linearGradient id="pants'+u.id+'" x1="0" y1="0" x2="1" y2=".7"><stop stop-color="#6c6555"/><stop offset="1" stop-color="#302d2b"/></linearGradient></defs><ellipse cx="59" cy="147" rx="36" ry="7" fill="#171b13" opacity=".38"/><path d="M38 99L34 137L50 139L59 106L66 139L81 137L76 96Z" fill="url(#pants'+u.id+')" stroke="#2e2925" stroke-width="2.5"/><path d="M35 132L50 134L49 148L27 148L29 140ZM66 134L81 133L88 148L64 148Z" fill="#433125" stroke="#261f1c" stroke-width="2"/><path d="M31 144L49 145M65 145L86 145" stroke="#a27d53" stroke-width="1.5"/><path d="M42 102L38 127M73 102L77 126" stroke="#a19a7c" stroke-width="2" opacity=".5"/><path d="M37 56Q57 48 76 56L84 104Q59 115 30 103Z" fill="url(#tunic'+u.id+')" stroke="#302d27" stroke-width="2.5"/><path d="M40 62L32 99L44 106L50 69M67 67L73 106L84 100L75 61" fill="#293a2d" opacity=".3"/><path d="M35 59Q26 67 22 86L16 101L28 107L40 78M74 59Q85 68 89 88L82 103L72 99L66 77" fill="url(#tunic'+u.id+')" stroke="#3b352e" stroke-width="2.5"/><path d="M17 98L27 102L25 115Q19 120 14 111Z" fill="url(#skin'+u.id+')" stroke="#865e49" stroke-width="1.5"/><path d="M77 98L86 101L88 115Q82 121 76 112Z" fill="url(#skin'+u.id+')" stroke="#865e49" stroke-width="1.5"/><path d="M34 58Q58 52 77 58" stroke="#c3ad80" stroke-width="5" opacity=".7"/><path d="M30 94Q57 103 83 94L84 103Q56 114 30 103Z" fill="#5d4632"/><path d="M52 98L62 98L62 108L52 108Z" fill="#b8a27c" stroke="#554331" stroke-width="1.5"/><path d="M46 51L46 62L66 62L66 49" fill="url(#skin'+u.id+')" stroke="#7f5944" stroke-width="2"/><path d="M35 23Q34 5 55 6Q79 5 79 26L76 44Q70 56 56 58Q41 55 36 43Z" fill="url(#skin'+u.id+')" stroke="#795541" stroke-width="2.5"/><path d="M37 32Q29 25 32 37Q33 43 39 43M77 32Q84 25 81 37Q80 43 76 43" fill="#b58566" stroke="#795541" stroke-width="1.5"/><path d="M40 36L50 35M63 35L72 36" stroke="#614534" stroke-width="2.8"/><ellipse cx="46" cy="39" rx="2.2" ry="1.7" fill="#2f2a23"/><ellipse cx="67" cy="39" rx="2.2" ry="1.7" fill="#2f2a23"/><path d="M57 39L54 47L60 48" fill="none" stroke="#875b45" stroke-width="2"/><path d="M48 51Q57 55 65 50" stroke="#704936" stroke-width="2" fill="none"/><path d="M35 31Q36 12 56 12Q77 12 79 30L72 22L39 25Z" fill="#4c3a2d"/><path d="M29 25Q28 10 44 5Q61 -1 76 9L83 24Q58 19 29 25Z" fill="'+hat+'" stroke="#3d3328" stroke-width="2"/><path d="M27 24Q57 16 85 23L83 29Q58 25 28 30Z" fill="#9a8156" stroke="#55442f" stroke-width="1.4"/><path d="M34 14L73 13" stroke="#d0b37b" stroke-width="1.4" opacity=".65"/><path d="M39 65L42 87M73 65L70 88" stroke="#d2c1a0" stroke-width="1.5" opacity=".55"/><path d="M49 64L48 91M63 63L64 90" stroke="#263329" stroke-width="1.2" opacity=".5"/><g class="sprite-weapon">'+tool+'</g><path d="M77 103Q86 102 87 111" fill="none" stroke="#c9a381" stroke-width="5" stroke-linecap="round"/></svg>'}function draw(){const deploying=phase==='deploy',u=deploying?units[deployId]:current(),board=$('board');board.dataset.map=scenario;const manual=!deploying&&!finished&&!autoBattle&&!busy&&u?.side===0;const special=mode==='skill';const plans=new Map();if(manual)for(const v of units.filter(v=>live(v)&&v.side!==u.side)){const plan=strikePlan(u,v,special);if(plan)plans.set(v.id,plan)}$('target-preview').textContent=deploying?'Выбери отряд в панели над полем, затем свободную клетку в синей зоне. Нажми занятый союзником квадрат для обмена местами.':manual?(special?'Выбери цель умения.':'Выбери клетку или врага.') : '';board.querySelectorAll('.hex,.fallen-unit').forEach(c=>c.remove());const reachable=!deploying&&!finished&&!autoBattle&&u?.side===0&&!busy&&mode==='move'&&!u.moved?reach(u):new Map();for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=document.createElement('button');c.className='hex';c.type='button';c.dataset.cell=key(x,y);c.dataset.ground=(x*13+y*29)%9;c.dataset.vegetation=(x*31+y*17)%13;c.style.left=(x*100/W)+'%';c.style.top=(y*100/H)+'%';const k=key(x,y),v=at(x,y);if(obstacles.has(k)){c.classList.add('rock');c.innerHTML='<span class="battle-stone" aria-hidden="true">▰</span>';c.disabled=true}else{if(deploying&&x<4)c.classList.add('deploy-cell');if(deploying&&v===u)c.classList.add('deploy-picked');else if(!deploying&&!finished&&v===u)c.classList.add('current');if(!v&&reachable.has(k)&&reachable.get(k)>0)c.classList.add('move');if(v&&plans.has(v.id))c.classList.add(plans.get(v.id).path.length?'approach':'target');if(v){c.dataset.unitId=v.id;if(motion.has(v.id))c.classList.add('motion-'+motion.get(v.id));const face=document.createElement('span');face.className='unit'+(v.side?' enemy':'');face.innerHTML=peasantSVG(v);c.append(face);const n=document.createElement('span');n.className='qty';n.textContent=(v.guard?'🛡':'')+'×'+qty(v);c.append(n);const hpbar=document.createElement('span');hpbar.className='unit-health';hpbar.style.setProperty('--hp',Math.max(0,v.total/(v.count*v.hp)*100)+'%');c.append(hpbar);c.title=v.name+' · '+qty(v)+' существ · '+v.total+' HP';if(manual&&v.side!==u.side){const description=describeTarget(u,v,special,plans.get(v.id));c.title=description;c.onpointerenter=c.onfocus=()=>{$('target-preview').textContent=description;showRoute(plans.get(v.id))};c.onpointerleave=clearRoute;c.onblur=clearRoute;}}c.onclick=()=>choose(x,y)}board.append(c)}board.querySelectorAll('.fallen-unit').forEach(el=>el.remove());for(const dead of corpses){const mark=document.createElement('div');mark.className='fallen-unit';mark.style.left=((dead.pos[0]+.5)*100/W)+'%';mark.style.top=((dead.pos[1]+.6)*100/H)+'%';mark.innerHTML='<span class="fallen-figure">'+peasantSVG(dead)+'</span>';board.append(mark)}
+const q=$('queue');q.replaceChildren();const shown=deploying?units.filter(v=>v.side===0).map(v=>v.id):order.slice(index);
+for(let i=0;i<shown.length;i++){const v=units[shown[i]];if(!live(v)||finished)continue;
+ const ch=document.createElement(deploying?'button':'span');ch.className='chip '+(v.side?'foe':'own')+((deploying?v.id===deployId:i===0)?' now':'');
+ ch.innerHTML='<span class="chip-number">'+(deploying?'':i+1)+'</span><span class="queue-figure">'+peasantSVG(v)+'</span><span>×'+qty(v)+'</span>'+(v.waited?'<span class="chip-wait">⌛</span>':'');
+ ch.title=v.name+' · Инициатива '+v.spd+' · '+v.total+' HP';
+ if(deploying){ch.type='button';ch.setAttribute('role','button');ch.setAttribute('aria-pressed',String(v.id===deployId));ch.onclick=()=>{deployId=v.id;draw()}}
+ q.append(ch);
+}
+$('scenario-note').textContent=scenarios[scenario].note;
+$('scenario').value=scenario;$('scenario').disabled=!deploying&&!finished;
+$('start').hidden=!deploying;
+$('round').textContent=deploying?'Расстановка войск':'Раунд '+round; $('who').textContent=!finished&&u?u.icon+' '+u.name+' ×'+qty(u):'Бой окончен';$('stats').textContent=!finished&&u?'⚡ '+u.spd+' · Атака '+u.atk+' · Защита '+u.def+' · Ход '+u.step+' · Дальность '+u.range+' · HP '+u.total:'';
+for(const id of ['move','attack','spell','guard','wait','end'])$(id).disabled=deploying||finished||busy||autoBattle||u?.side!==0||(id==='wait'&&(u.waited||u.moved))||(id==='move'&&u.moved)||(id==='spell'&&!skillReady(u));$('spell').textContent=u&&!skillReady(u)&&!finished?'📖 КД '+(u.readyRound-round)+' р.':'📖 Умения';$('speed').textContent=battleSpeed+'×';board.style.setProperty('--battle-speed',battleSpeed);for(const id of ['move','attack'])$(id).classList.toggle('sel',!autoBattle&&mode===id);
 $('auto').setAttribute('aria-pressed',String(autoBattle));
 $('auto').disabled=finished;
 $('auto').textContent=autoBattle?'■ Остановить':'▶ Автобой';
-$('auto-status').textContent=finished?'Бой завершён':autoBattle?'ИИ управляет армией':busy?'Выполняется действие':u?.side===1?'Ход противника':'Ручное управление';
+$('auto-status').textContent=deploying?'Подготовка к бою':finished?'Бой завершён':autoBattle?'ИИ управляет армией':busy?'Выполняется действие':u?.side===1?'Ход противника':'Ручное управление';
 $('allies-left').textContent='Твои: '+units.filter(v=>v.side===0).reduce((n,v)=>n+qty(v),0);
 $('enemies-left').textContent='Враги: '+units.filter(v=>v.side===1).reduce((n,v)=>n+qty(v),0);
 }
@@ -110,6 +164,7 @@ async function moveAlong(u,path,token){
  motion.delete(u.id);if(path.length)u.moved=true;return true;
 }
 async function choose(x,y){
+ if(phase==='deploy'){deployAt(x,y);return}
  const u=current();if(finished||busy||autoBattle||u?.side!==0)return;
  const v=at(x,y),k=key(x,y),special=mode==='skill';
  if(v&&v.side!==u.side){
@@ -133,29 +188,28 @@ async function choose(x,y){
 function findPath(u,goal){const seen=new Set([key(...u.pos)]),queue=[[...u.pos,[]]];for(let i=0;i<queue.length;i++){const [x,y,p]=queue[i];if(x===goal[0]&&y===goal[1])return p;for(const [a,b] of neigh(x,y)){const k=key(a,b);if(!seen.has(k)&&!obstacles.has(k)&&(!at(a,b)||(a===goal[0]&&b===goal[1]))){seen.add(k);queue.push([a,b,[...p,[a,b]]])}}}return null}
 // Both armies use the same movement, damage, abilities and retaliation rules.
 function runAI(){
- if(!finished&&!busy&&live(current())&&(current().side===1||autoBattle))return ai();
+ if(phase==='battle'&&!finished&&!busy&&live(current())&&(current().side===1||autoBattle))return ai();
 }
 function aiStillControls(u){return u.side===1||autoBattle}
 function estimateDamage(a,b,special,pos=a.pos,targetPos=b.pos){
  const distance=dist(pos,targetPos);
  const defense=Math.max(0,b.def-(special&&a.weapon==='fork'?2:0));
- const penalty=a.weapon==='sling'?(distance===1?.5:distance>=3&&!special?.75:1):1;
+ const penalty=a.weapon==='sling'?(distance===1?.5:distance>=3&&!special?.75:1)*(coverBetween(pos,targetPos)?.75:1):1;
  const base=Math.max(1,Math.round(qty(a)*a.atk*(special?1.5:1)*Math.pow(1.04,a.atk-defense)*penalty));
  return b.guard?Math.max(1,Math.round(base/2)):base;
 }
 function chooseAITarget(u,enemies){
- const options=[];
- for(const v of enemies)for(const special of [false,true]){
-  const plan=strikePlan(u,v,special);if(!plan)continue;
-  const damage=estimateDamage(u,v,special,plan.pos);
-  const remain=Math.max(0,v.total-damage);
-  const kills=qty(v)-Math.ceil(remain/v.hp);
-  const counter=remain>0&&isCounter(u,v,special,plan.pos)
-   ?estimateDamage({...v,total:remain},u,false,v.pos,plan.pos):0;
-  const score=Math.min(damage,v.total)+kills*v.atk*3+(remain===0?35:0)-counter*.8-plan.path.length*2-(special?9:0);
+ const options=[],positions=[{pos:u.pos,path:[]}];
+ if(!u.moved)for(const [k,n] of reach(u)){if(n){const pos=k.split(',').map(Number),path=findPath(u,pos);if(path)positions.push({pos,path})}}
+ for(const v of enemies)for(const special of [false,true])for(const plan of positions){
+  if(!canHitFrom(u,v,plan.pos,special))continue;
+  const damage=estimateDamage(u,v,special,plan.pos),remain=Math.max(0,v.total-damage),kills=qty(v)-Math.ceil(remain/v.hp);
+  const counter=remain>0&&isCounter(u,v,special,plan.pos)?estimateDamage({...v,total:remain},u,false,v.pos,plan.pos):0;
+  const threat=u.weapon==='sling'?enemies.filter(e=>e.range===1&&!(e===v&&remain===0)).reduce((n,e)=>n+Math.max(0,e.step+2-dist(plan.pos,e.pos))*4,0):0;
+  const score=Math.min(damage,v.total)+kills*v.atk*3+(remain===0?35:0)-counter*.8-plan.path.length*3-(special?9:0)-threat;
   options.push({v,special,plan,score});
  }
- options.sort((a,b)=>b.score-a.score||a.v.total-b.v.total||a.v.id-b.v.id);
+ options.sort((a,b)=>b.score-a.score||a.plan.path.length-b.plan.path.length||a.v.total-b.v.total||a.v.id-b.v.id);
  return options[0];
 }
 function aiRoute(u,enemies){
@@ -173,7 +227,7 @@ function aiRoute(u,enemies){
  return [];
 }
 async function ai(){
- if(busy||finished)return;
+ if(phase!=='battle'||busy||finished)return;
  const u=current();
  if(!live(u)||!aiStillControls(u))return;
  busy=true;const token=serial;draw();
@@ -197,9 +251,12 @@ async function ai(){
  }else{u.guard=true;log(u.name+' заняли оборону.');await sleep(240);if(token!==serial)return;}
  busy=false;next();
 }
+$('start').onclick=()=>startBattle(false);
+$('scenario').onchange=()=>{if(phase==='deploy'||finished){scenario=$('scenario').value;setup()}};
 $('speed').onclick=()=>{battleSpeed=battleSpeed%3+1;$('speed').textContent=battleSpeed+'×';$('board').style.setProperty('--battle-speed',battleSpeed)};
 $('auto').onclick=()=>{
  if(finished)return;
+ if(phase==='deploy'){startBattle(true);return}
  autoBattle=!autoBattle;
  $('bookbg').hidden=true;
  draw();
