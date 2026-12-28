@@ -1038,6 +1038,37 @@ body{background:radial-gradient(ellipse at 50% 0%,#413239 0%,#27252c 45%,#171820
  }
  #battle-view .board .battle-hero-stand span{display:none!important}
 }
+
+/* GvD-inspired bottom deployment portraits: original art, not replacement assets. */
+@media(min-width:1100px){
+ #battle-view .columns>section.panel{display:flex!important;flex-direction:column!important}
+ #battle-view .board{order:10!important}
+ #battle-view #atb-heading{order:11!important;text-align:center!important;font-size:12px!important;margin:4px 0 0!important}
+ #battle-view #queue{order:12!important;display:flex!important;justify-content:center!important;
+  flex-wrap:nowrap!important;overflow-x:auto!important;gap:5px!important;
+  margin:0!important;padding:7px 9px!important;min-height:0!important;
+  background:linear-gradient(180deg,#14161b,#29252a)!important;border:2px solid #6e5d4b!important}
+ #battle-view #queue .chip{position:relative!important;display:flex!important;flex:0 0 auto!important;
+  width:clamp(74px,6.4vw,116px)!important;height:clamp(74px,6.4vw,116px)!important;
+  min-height:0!important;min-width:0!important;padding:3px!important;border-radius:2px!important;
+  border:3px solid #716d65!important;background:linear-gradient(145deg,#555354,#1d2025)!important;
+  box-shadow:inset 0 0 0 2px #171719,0 2px 6px #0009!important;overflow:hidden!important}
+ #battle-view #queue .chip.now{border-color:#f3d28b!important;box-shadow:inset 0 0 0 2px #362714,0 0 9px #e3b86577!important}
+ #battle-view #queue .chip.foe{border-color:#a35e62!important}
+ #battle-view #queue .chip .queue-figure{display:block!important;position:absolute!important;inset:3px!important;
+  width:auto!important;height:auto!important;margin:0!important;overflow:hidden!important}
+ #battle-view #queue .chip .queue-figure img{width:100%!important;height:100%!important;
+  object-fit:contain!important;object-position:center center!important}
+ #battle-view #queue .chip>span:not(.queue-figure):not(.chip-number){position:absolute!important;right:3px!important;
+  bottom:2px!important;z-index:3!important;font-size:clamp(16px,1.5vw,27px)!important;
+  line-height:1!important;color:#ffe9b4!important;font-weight:900!important;
+  text-shadow:-2px -2px 2px #000,2px 2px 2px #000,0 0 5px #000!important}
+ #battle-view #queue .chip .chip-number{display:none!important}
+ #battle-view #queue .chip .atb-percent,#battle-view #queue .chip .atb-meter,#battle-view #queue .chip .chip-wait{display:none!important}
+ #battle-view .log{order:13!important}
+ #battle-view .battle-journal{order:14!important}
+ #battle-view .board{height:clamp(360px,calc(100dvh - 355px),900px)!important}
+}
 </style></head><body><header class="solo-top"><div class="solo-header-inner"><div class="solo-brand"><div class="solo-brand-mark" aria-hidden="true">✦</div><div><strong>EMBERFALL</strong><small>Хроники Пепельных земель</small></div></div><div class="solo-resources" aria-label="Ресурсы"><div class="solo-res"><i>🪙</i><small>Золото</small><b id="res-gold">0</b></div><div class="solo-res"><i>🪵</i><small>Дерево</small><b id="res-wood">0</b></div><div class="solo-res"><i>⛓</i><small>Руда</small><b id="res-ore">0</b></div><div class="solo-res" title="Ртуть"><i>⚗</i><small>Ртуть</small><b id="res-mercury">0</b></div><div class="solo-res" title="Сера"><i>🔶</i><small>Сера</small><b id="res-sulfur">0</b></div><div class="solo-res" title="Кристаллы"><i>🔴</i><small>Кристаллы</small><b id="res-crystals">0</b></div><div class="solo-res" title="Самоцветы"><i>💎</i><small>Самоцветы</small><b id="res-gems">0</b></div><button class="solo-res" id="res-level-btn" data-page="levels" title="Таблица боевых уровней"><i>✦</i><small>Уровень</small><b id="res-level">1</b></button></div></div><nav class="solo-nav" aria-label="Главное меню"><button data-page="home">⚜ Персонаж</button><button data-page="battle">⚔ Сражения</button><button data-page="atlas">🗺 Атлас</button><button data-page="castle">🏰 Замок</button><button data-page="army">♟ Армия</button><button data-page="inventory">▣ Инвентарь</button><button data-page="skills">✦ Умения</button><button data-page="history">☷ История</button><button data-page="levels">✦ Уровни</button></nav></header>
 <main class="solo-view solo-home" id="castle-view" hidden><div class="home-intro"><div><h1>🏰 Пепельный замок</h1><p>Строй военные здания, нанимай бойцов и отправляй их в армию.</p></div><button class="home-cta" data-page="army">♟ Управлять армией</button></div><div class="castle-banner"><div class="castle-fort">♜</div><div><strong>Цитадель Пепельных</strong><p>Твой оплот среди Пепельных земель. Постройки и нанятые бойцы сохраняются вместе с прогрессом.</p></div></div><div class="castle-buildings" id="castle-buildings"></div></main><main class="solo-view solo-home" id="atlas-view" hidden><div class="home-intro"><div><h1>Атлас Пепельных земель</h1><p>Выбирай район на карте и отправляй армию в сражение. Все районы доступны без энергии.</p></div></div><div class="atlas-layout"><div class="atlas-map" role="group" aria-label="Карта Пепельных земель"><svg viewBox="0 0 700 560" preserveAspectRatio="none" aria-hidden="true"><path d="M65 130Q160 180 235 130T385 200T600 120" stroke="#283f36" stroke-width="60" fill="none" opacity=".38"/><path d="M170 55Q270 130 320 210T410 360T540 520" stroke="#9dd0c1" stroke-width="25" fill="none" opacity=".65"/><path d="M170 55Q270 130 320 210T410 360T540 520" stroke="#3c8c9e" stroke-width="16" fill="none"/><path d="M105 420Q230 380 330 310T590 185" stroke="#ddc693" stroke-width="5" stroke-dasharray="10 9" fill="none"/><path d="M250 370L305 245L345 320L400 170L470 360L515 295L580 445" stroke="#4a4e45" stroke-width="34" stroke-linejoin="round" fill="none"/><path d="M250 370L305 245L345 320L400 170L470 360L515 295L580 445" stroke="#b3b19b" stroke-width="15" stroke-linejoin="round" fill="none"/><g fill="#2c573c" opacity=".8"><circle cx="130" cy="180" r="50"/><circle cx="190" cy="235" r="34"/><circle cx="140" cy="290" r="43"/><circle cx="525" cy="125" r="36"/><circle cx="570" cy="160" r="44"/><circle cx="520" cy="205" r="30"/></g></svg><span class="atlas-compass">✥</span><button class="atlas-pin active" data-region="meadow" style="left:24%;top:31%">🌾 Зелёное поле<small>Равнины</small></button><button class="atlas-pin" data-region="pass" style="left:60%;top:59%">⛰ Каменный перевал<small>Горные тропы</small></button><button class="atlas-pin" data-region="grove" style="left:77%;top:25%">🌲 Лесная засада<small>Тёмные леса</small></button><span class="atlas-watermark">Пепельные земли</span></div><aside class="atlas-side"><section class="home-card"><h2 id="atlas-title">Зелёное поле</h2><div class="home-card-content"><p id="atlas-description">Равнина с открытыми позициями для армии.</p><div id="atlas-enemies"></div><button class="btn" id="atlas-fight">⚔ Отправиться в бой</button></div></section><section class="home-card"><h2>Исследование мира</h2><div class="home-card-content"><p class="subtle">На карте отмечены три боевых района. Победы приносят опыт и ресурсы. Армия полностью восстанавливается после боя.</p></div></section></aside></div></main><main class="solo-view solo-home" id="home-view"><div class="home-intro"><div><h1>Лагерь командира</h1><p>Подготовь отряды и отправляйся в следующее сражение.</p></div><button class="home-cta" data-page="battle" id="home-battle-cta">⚔ В бой</button></div>
 <div class="home-layout"><div class="home-stack"><section class="home-card"><h2>Характеристики</h2><div class="home-card-content" id="hero-attributes"></div></section>
