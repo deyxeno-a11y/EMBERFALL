@@ -2135,8 +2135,8 @@ async function ashInit3D(){
       const aspect=w/h;
       ash3D.camera.left=-viewHeight*aspect/2;ash3D.camera.right=viewHeight*aspect/2;
       ash3D.camera.top=viewHeight/2;ash3D.camera.bottom=-viewHeight/2;
-      ash3D.camera.position.x=(centerX-w/2)*viewHeight/h;
-      ash3D.camera.position.y=.8+(h/2-centerY)*viewHeight/h;
+      ash3D.camera.position.x=(w/2-centerX)*viewHeight/h;
+      ash3D.camera.position.y=.8+(centerY-h/2)*viewHeight/h;
       ash3D.camera.updateProjectionMatrix();
       ash3D.model.visible=true;
       ash3D.model.rotation.y=tile.dataset.facing==='left'?-Math.PI/2:Math.PI/2;
