@@ -49,7 +49,7 @@ function rollCard(boss){
 }
 function start(){
  if(active||current()>Number(extra.cleared))return;
- launch({stage:current(),name:regions[selectedRegion].stages[selectedStage],boss:selectedStage===5});
+ try{launch({stage:current(),name:regions[selectedRegion].stages[selectedStage],boss:selectedStage===5});}catch(e){console.error('Battle launch',e);active=null;try{EmberBattleUI.abort()}catch{}atlas();$('stage-info').textContent='Ошибка запуска: '+e.message;log('Ошибка запуска: '+e.message);}
 }
 function startDungeon(set,floor){
  if(active||!EmberGear.canDungeon(extra.gear,extra.cleared,set,floor))return;
@@ -69,7 +69,7 @@ function launch({stage,name,boss,dungeon=null}){
  else if(stage===Number(extra.cleared)){const reward=EmberGear.atlasReward(stage);if(reward.unlock){items.push({item:{atlas:reward},sold:0});log('Открыта экипировка: '+reward.name);}else{const stones=reward.rank*3;extra.gear.stones+=stones;items.push({item:{atlas:reward,stones},sold:0});}extra.cleared=Math.min(36,stage+1);s.wave=Math.max(s.wave,extra.cleared+1);}
  log('«'+name+'» пройдено! +'+gold+' золота · '+items.length+' предм.');persist();render();return {gold,xp,drop,items};},
  onClose(){active=null;render();}});
- if(!opened)active=null;atlas();
+ if(!opened){active=null;EmberBattleUI.abort();$('stage-info').textContent='Бой сброшен. Нажмите повторно.';}atlas();
 }
 $('start-stage').onclick=start;render();log('Атлас открыт. Постоянный автобой отключён. Выбирай этап самостоятельно.');persistLocal();setInterval(persist,5000)})();
 
