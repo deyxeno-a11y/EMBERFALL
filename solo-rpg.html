@@ -847,7 +847,7 @@ function showPage(next){
  if(!['home','battle','atlas','castle','army','inventory','skills','history','levels'].includes(next))return;
  if(page==='battle'&&next!=='battle'){autoBattle=false;heroTarget=null;$('hero-bg').hidden=true;$('bookbg').hidden=true}
  page=next;
- for(const key of ['home','battle','atlas','army','inventory','skills','history','levels'])$(key+'-view').hidden=key!==next;
+ for(const key of ['home','battle','atlas','castle','army','inventory','skills','history','levels'])$(key+'-view').hidden=key!==next;
  document.querySelectorAll('.solo-nav [data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===next);b.setAttribute('aria-current',b.dataset.page===next?'page':'false')});
  if(next==='battle'){if((finished||phase==='deploy')&&!plannedArmy().length){showPage('army');notifyArmy('Добавь хотя бы один отряд.');return}if(finished||phase==='deploy'&&armyDirty)setup();else if(!busy)draw()}else {renderHub();if(next==='castle')renderCastle()}
  window.scrollTo(0,0);
