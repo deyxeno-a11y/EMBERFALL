@@ -1569,9 +1569,9 @@ body{background:radial-gradient(ellipse at 50% 0%,#413239 0%,#27252c 45%,#171820
 /* Retire every legacy character artwork, including non-peasant hero overlays. */
 #battle-view img:not(.ash-3d-status),#battle-view .unit svg,#battle-view .queue-figure svg,#battle-view .queue-figure img,#battle-view .ash-unit-info-art svg,#battle-view .ash-unit-info-art img{visibility:hidden!important}
 
-/* Only new 3D archer prototype is active. Hide old army selection panels in battle. */
+/* Render procedural 3D units for both sides, keep legacy 2D art hidden. */
 #battle-view .ash-battle-stage>.battle-hero-stand{display:none!important}
-#ash-3d-status{cursor:pointer;max-width:min(85vw,650px);white-space:normal;text-align:center}#ash-3d-status:hover{filter:brightness(1.2)}
+#battle-view .ash-map-sprite{pointer-events:auto}#battle-view .ash-map-sprite canvas{pointer-events:none}#ash-3d-status{cursor:pointer;max-width:min(85vw,650px);white-space:normal;text-align:center}#ash-3d-status:hover{filter:brightness(1.2)}
 </style></head><body><header class="solo-top"><div class="solo-header-inner"><div class="solo-brand"><div class="solo-brand-mark" aria-hidden="true">✦</div><div><strong>EMBERFALL</strong><small>Хроники Пепельных земель</small></div></div><div class="solo-resources" aria-label="Ресурсы"><div class="solo-res"><i>🪙</i><small>Золото</small><b id="res-gold">0</b></div><div class="solo-res"><i>🪵</i><small>Дерево</small><b id="res-wood">0</b></div><div class="solo-res"><i>⛓</i><small>Руда</small><b id="res-ore">0</b></div><div class="solo-res" title="Ртуть"><i>⚗</i><small>Ртуть</small><b id="res-mercury">0</b></div><div class="solo-res" title="Сера"><i>🔶</i><small>Сера</small><b id="res-sulfur">0</b></div><div class="solo-res" title="Кристаллы"><i>🔴</i><small>Кристаллы</small><b id="res-crystals">0</b></div><div class="solo-res" title="Самоцветы"><i>💎</i><small>Самоцветы</small><b id="res-gems">0</b></div><button class="solo-res" id="res-level-btn" data-page="levels" title="Таблица боевых уровней"><i>✦</i><small>Уровень</small><b id="res-level">1</b></button></div></div><nav class="solo-nav" aria-label="Главное меню"><button data-page="home">⚜ Персонаж</button><button data-page="battle">⚔ Сражения</button><button data-page="atlas">🗺 Атлас</button><button data-page="castle">🏰 Замок</button><button data-page="army">♟ Армия</button><button data-page="inventory">▣ Инвентарь</button><button data-page="skills">✦ Умения</button><button data-page="history">☷ История</button><button data-page="levels">✦ Уровни</button></nav></header>
 <main class="solo-view solo-home" id="castle-view" hidden><div class="home-intro"><div><h1>🏰 Пепельный замок</h1><p>Строй военные здания, нанимай бойцов и отправляй их в армию.</p></div><button class="home-cta" data-page="army">♟ Управлять армией</button></div><div class="castle-banner"><div class="castle-fort">♜</div><div><strong>Цитадель Пепельных</strong><p>Твой оплот среди Пепельных земель. Постройки и нанятые бойцы сохраняются вместе с прогрессом.</p></div></div><div class="castle-buildings" id="castle-buildings"></div></main><main class="solo-view solo-home" id="atlas-view" hidden><div class="home-intro"><div><h1>Атлас Пепельных земель</h1><p>Выбирай район на карте и отправляй армию в сражение. Все районы доступны без энергии.</p></div></div><div class="atlas-layout"><div class="atlas-map" role="group" aria-label="Карта Пепельных земель"><svg viewBox="0 0 700 560" preserveAspectRatio="none" aria-hidden="true"><path d="M65 130Q160 180 235 130T385 200T600 120" stroke="#283f36" stroke-width="60" fill="none" opacity=".38"/><path d="M170 55Q270 130 320 210T410 360T540 520" stroke="#9dd0c1" stroke-width="25" fill="none" opacity=".65"/><path d="M170 55Q270 130 320 210T410 360T540 520" stroke="#3c8c9e" stroke-width="16" fill="none"/><path d="M105 420Q230 380 330 310T590 185" stroke="#ddc693" stroke-width="5" stroke-dasharray="10 9" fill="none"/><path d="M250 370L305 245L345 320L400 170L470 360L515 295L580 445" stroke="#4a4e45" stroke-width="34" stroke-linejoin="round" fill="none"/><path d="M250 370L305 245L345 320L400 170L470 360L515 295L580 445" stroke="#b3b19b" stroke-width="15" stroke-linejoin="round" fill="none"/><g fill="#2c573c" opacity=".8"><circle cx="130" cy="180" r="50"/><circle cx="190" cy="235" r="34"/><circle cx="140" cy="290" r="43"/><circle cx="525" cy="125" r="36"/><circle cx="570" cy="160" r="44"/><circle cx="520" cy="205" r="30"/></g></svg><span class="atlas-compass">✥</span><button class="atlas-pin active" data-region="meadow" style="left:24%;top:31%">🌾 Зелёное поле<small>Равнины</small></button><button class="atlas-pin" data-region="pass" style="left:60%;top:59%">⛰ Каменный перевал<small>Горные тропы</small></button><button class="atlas-pin" data-region="grove" style="left:77%;top:25%">🌲 Лесная засада<small>Тёмные леса</small></button><span class="atlas-watermark">Пепельные земли</span></div><aside class="atlas-side"><section class="home-card"><h2 id="atlas-title">Зелёное поле</h2><div class="home-card-content"><p id="atlas-description">Равнина с открытыми позициями для армии.</p><div id="atlas-enemies"></div><button class="btn" id="atlas-fight">⚔ Отправиться в бой</button></div></section><section class="home-card"><h2>Исследование мира</h2><div class="home-card-content"><p class="subtle">На карте отмечены три боевых района. Победы приносят опыт и ресурсы. Армия полностью восстанавливается после боя.</p></div></section></aside></div></main><main class="solo-view solo-home" id="home-view"><div class="home-intro"><div><h1>Лагерь командира</h1><p>Подготовь отряды и отправляйся в следующее сражение.</p></div><button class="home-cta" data-page="battle" id="home-battle-cta">⚔ В бой</button></div>
 <div class="home-layout"><div class="home-stack"><section class="home-card"><h2>Характеристики</h2><div class="home-card-content" id="hero-attributes"></div></section>
@@ -2094,73 +2094,121 @@ function ashArcherBowCue(sprite,phase){
 /* 3D archer pilot: one shared WebGL canvas for the whole battle. */
 const ash3D={source:null,objectUrl:null,ready:false,loading:false,failed:false,scene:null,renderer:null,camera:null,model:null,mixer:null,actions:{},host:null,last:0,phase:'idle',size:0};
 async function ashInit3D(){
- if(ash3D.ready||ash3D.loading||ash3D.failed||!ash3D.source)return;
+ if(ash3D.ready||ash3D.loading)return;
  ash3D.loading=true;
  try{
-  const THREE=await import('https://esm.sh/three@0.170.0');
-  const {GLTFLoader}=await import('https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js');
-  const url=ash3D.source;
-  const gltf=await new GLTFLoader().loadAsync(url);
-  const clips=gltf.animations||[];const names=clips.map(c=>c.name);if(!clips.some(c=>/bow|shoot|ranged|archer|attack/i.test(c.name)))throw new Error('В GLB нет анимации выстрела: '+names.join(', '));
-  const scene=new THREE.Scene();
-  document.getElementById('ash-3d-status')?.replaceChildren(document.createTextNode('3D: ЛУЧНИК — '+names.join(', ')));
-  scene.add(new THREE.HemisphereLight(0xddeaff,0x483523,2.5));
-  const sun=new THREE.DirectionalLight(0xffe5b7,3);sun.position.set(-3,7,5);scene.add(sun);
-  const model=gltf.scene;const bounds=new THREE.Box3().setFromObject(model);
-  const height=Math.max(.01,bounds.max.y-bounds.min.y);
-  model.scale.setScalar(1.5/height);
-  const scaled=new THREE.Box3().setFromObject(model);
-  model.position.y=-scaled.min.y;
-  scene.add(model);
-  const camera=new THREE.OrthographicCamera(-2,2,2,-2,.1,100);
-  camera.position.set(0,2.3,5);camera.lookAt(0,.8,0);
-  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
-  renderer.setClearColor(0,0);
-  const mixer=new THREE.AnimationMixer(model),actions={};
-  for(const clip of gltf.animations){actions[clip.name.toLowerCase()]=mixer.clipAction(clip)}
-  const idle=Object.entries(actions).find(([k])=>/idle/.test(k))?.[1]||Object.values(actions)[0];
-  if(idle)idle.play();
-  Object.assign(ash3D,{ready:true,loading:false,THREE,scene,camera,renderer,model,mixer,actions,idle,last:performance.now()});
-  function tick(now){
-   if(!ash3D.ready)return;
-   const dt=Math.min(.05,(now-ash3D.last)/1000);ash3D.last=now;
-   ash3D.mixer.update(dt);
-   const host=ash3D.host;
-   if(host?.isConnected){
-    const tile=host.querySelector('.ash-type-bow');
-    const canvas=ash3D.renderer.domElement;
-    if(!canvas.isConnected)host.append(canvas);
-    const rect=host.getBoundingClientRect();
-    if(rect.width&&rect.height){
-     const w=Math.round(rect.width),h=Math.round(rect.height);
-     if(canvas.width!==Math.round(w*ash3D.renderer.getPixelRatio())||canvas.height!==Math.round(h*ash3D.renderer.getPixelRatio()))ash3D.renderer.setSize(w,h,false);
-     canvas.style.width='100%';canvas.style.height='100%';
-     if(tile){
-      const tr=tile.getBoundingClientRect();
-      const centerX=tr.left-rect.left+tr.width*.5,centerY=tr.top-rect.top+tr.height*.52;
-      const unitHeight=Math.max(24,tr.height*1.6);
-      const viewHeight=h*1.5/unitHeight;
-      const aspect=w/h;
-      ash3D.camera.left=-viewHeight*aspect/2;ash3D.camera.right=viewHeight*aspect/2;
-      ash3D.camera.top=viewHeight/2;ash3D.camera.bottom=-viewHeight/2;
-      ash3D.camera.position.x=(w/2-centerX)*viewHeight/h;
-      ash3D.camera.position.y=.8+(centerY-h/2)*viewHeight/h;
-      ash3D.camera.updateProjectionMatrix();
-      ash3D.model.visible=true;
-      ash3D.model.rotation.y=tile.dataset.facing==='left'?-Math.PI/2:Math.PI/2;
-      tile.classList.add('ash-3d-loaded');
-     }else ash3D.model.visible=false;
-     ash3D.renderer.render(ash3D.scene,ash3D.camera);
-    }
+ const T=await import('https://esm.sh/three@0.170.0');
+ const scene=new T.Scene();scene.add(new T.HemisphereLight(0xe6e9d8,0x423528,2.4));
+ const light=new T.DirectionalLight(0xffdfac,2.8);light.position.set(-3,8,5);scene.add(light);
+ const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setClearColor(0,0);
+ const camera=new T.OrthographicCamera(-5,5,5,-5,.1,100);camera.position.set(0,0,20);camera.lookAt(0,0,0);
+ const material=(color,roughness=1)=>new T.MeshStandardMaterial({color,roughness,metalness:.05,side:T.DoubleSide});
+ const cloth=material(0x333d34),cloak=material(0x252e2b),leather=material(0x594537),skin=material(0xb9a08a),metal=material(0x7c7d75,.45),wood=material(0x6c4830),hair=material(0x302920),boots=material(0x30251f);
+ const geo=(type,...args)=>type==='box'?new T.BoxGeometry(...args):type==='cone'?new T.ConeGeometry(...args):type==='cylinder'?new T.CylinderGeometry(...args):new T.SphereGeometry(...args);
+ const mesh=(parent,g,m,x,y,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o};
+ const limb=(parent,m,x,y,z,dx,dy,dz,r1,r2)=>{const len=Math.hypot(dx,dy,dz);const o=mesh(parent,geo('cylinder',r1,r2,len,8),m,x+dx/2,y+dy/2,z+dz/2);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(dx,dy,dz).normalize());return o};
+ const make=(type)=>{
+  const root=new T.Group(),body=new T.Group();root.add(body);
+  const monster=type==='griffin'||type==='angel';
+  const main=type==='bow'?cloth:type==='monk'?cloak:type==='infantry'?metal:type==='fork'?leather:monster?metal:cloth;
+  const torso=mesh(body,geo('cylinder',.26,.33,.66,9),main,0,1.18,0);
+  const skirt=mesh(body,geo('cone',.40,.62,9),main,0,.78,0);skirt.rotation.z=Math.PI;
+  mesh(body,geo('sphere',.18,.23,.18,12,10),skin,0,1.75,.025);
+  const hood=mesh(body,geo('cone',.30,.42,9),cloak,0,1.95,-.04);
+  mesh(body,geo('box',.46,.07,.06),leather,0,1.16,.29);
+  const legs=[];
+  for(const side of [-1,1]){
+   const pivot=new T.Group();pivot.position.set(side*.16,.68,0);body.add(pivot);
+   limb(pivot,cloth,0,0,0,side*.015,-.37,0,.11,.12);
+   limb(pivot,boots,side*.015,-.38,0,0,-.35,.02,.12,.13);
+   mesh(pivot,geo('box',.19,.11,.31),boots,side*.015,-.69,.1);
+   legs.push(pivot);
+  }
+  const arms=[];
+  for(const side of [-1,1]){
+   const pivot=new T.Group();pivot.position.set(side*.29,1.52,0);body.add(pivot);
+   limb(pivot,main,0,0,0,side*.13,-.38,.04,.13,.105);
+   limb(pivot,leather,side*.13,-.39,.04,side*.02,-.25,.12,.095,.08);
+   mesh(pivot,geo('sphere',.085,.10,.08,10,8),skin,side*.15,-.65,.16);
+   arms.push(pivot);
+  }
+  const cape=mesh(body,geo('cone',.41,1.13,10),cloak,0,1.05,-.22);cape.rotation.z=Math.PI;
+  let bow=null,string=null,arrow=null;
+  if(type==='bow'){
+   bow=new T.Group();arms[1].add(bow);bow.position.set(.15,-.61,.16);
+   const curve=new T.CatmullRomCurve3([new T.Vector3(0,-.52,0),new T.Vector3(.12,-.26,0),new T.Vector3(.02,0,0),new T.Vector3(.12,.28,0),new T.Vector3(0,.53,0)]);
+   bow.add(new T.Mesh(new T.TubeGeometry(curve,20,.029,6,false),wood));
+   string=limb(bow,metal,0,-.52,.005,0,1.05,0,.009,.009);
+   arrow=limb(bow,wood,-.18,.02,.09,.50,0,0,.013,.013);arrow.visible=false;
+   arms[0].rotation.z=-.25;
+  }else if(type==='fork'){
+   limb(arms[1],wood,.15,-.65,.12,0,1.55,0,.035,.035);
+   for(const dx of [-.12,0,.12])limb(arms[1],metal,.15+dx,.84,.12,0,.3,0,.018,.018);
+  }else if(type==='infantry'||type==='angel'){
+   limb(arms[1],metal,.15,-.65,.13,.02,-.75,0,.065,.025);
+   mesh(arms[0],geo('cylinder',.24,.24,.08,12),metal,-.16,-.53,.22).rotation.x=Math.PI/2;
+  }else if(type==='monk'){
+   limb(arms[1],wood,.15,-.65,.13,0,1.5,0,.045,.04);
+   mesh(arms[1],geo('sphere',.13,.13,.13,10,8),metal,.15,.88,.13);
+  }
+  if(monster){
+   for(const side of [-1,1]){
+    const wing=mesh(body,geo('cone',.37,1.25,8),type==='angel'?cloak:leather,side*.43,1.38,-.27);
+    wing.rotation.z=side*.80;wing.rotation.x=-.30;
    }
-   requestAnimationFrame(tick);
+   root.scale.setScalar(1.17);
+  }
+  return {root,body,arms,legs,bow,string,arrow,phase:'idle',start:performance.now(),type};
+ };
+ const figures=new Map();
+ Object.assign(ash3D,{ready:true,loading:false,T,scene,camera,renderer,figures,make,last:performance.now()});
+ const label=document.getElementById('ash-3d-status');if(label)label.textContent='3D: ПЕРСОНАЖИ АКТИВНЫ';
+ function tick(now){
+  if(!ash3D.ready||ash3D.renderer!==renderer)return;
+  const host=ash3D.host;
+  if(host?.isConnected){
+   if(!renderer.domElement.isConnected)host.append(renderer.domElement);
+   const rect=host.getBoundingClientRect(),w=Math.round(rect.width),h=Math.round(rect.height);
+   if(w>0&&h>0){
+    if(renderer.domElement.width!==Math.round(w*renderer.getPixelRatio())||renderer.domElement.height!==Math.round(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);
+    renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';
+    camera.left=-w/90;camera.right=w/90;camera.top=h/90;camera.bottom=-h/90;camera.updateProjectionMatrix();
+    const active=new Set();
+    for(const tile of host.querySelectorAll('.ash-map-sprite')){
+     const id=tile.dataset.unitId||tile.dataset.id||tile.dataset.uid||String(Array.prototype.indexOf.call(host.children,tile));
+     active.add(id);
+     let figure=figures.get(id);
+     if(!figure){
+      const cls=tile.className;
+      const type=['bow','angel','griffin','monk','infantry','fork'].find(x=>cls.includes('ash-type-'+x))||'bow';
+      figure=make(type);figures.set(id,figure);scene.add(figure.root);
+     }
+     const box=tile.getBoundingClientRect();
+     figure.root.position.set((box.left-rect.left+box.width*.5-w/2)/45,(h/2-(box.top-rect.top+box.height*.83))/45,0);
+     const scale=Math.max(.35,Math.min(1.25,box.height/88));figure.root.scale.setScalar(scale*(figure.type==='griffin'||figure.type==='angel'?1.13:1));
+     figure.root.rotation.y=tile.dataset.facing==='left'?-0.4:0.4;
+     const phase=tile.dataset.shotPhase||'idle',t=now*.001;
+     if(phase!==figure.phase){figure.phase=phase;figure.start=now}
+     const p=Math.min(1,(now-figure.start)/260);
+     figure.body.position.y=.015*Math.sin(t*2+Number(id.length));
+     figure.arms[0].rotation.z=phase==='draw'?-.9*p:phase==='ready'?-.25:phase==='release'?.20:0;
+     figure.arms[1].rotation.z=phase==='draw'?.4*p:phase==='release'?-.28:0;
+     if(figure.arrow)figure.arrow.visible=phase==='draw';
+     if(figure.string)figure.string.position.x=phase==='draw'?-.13*p:0;
+     figure.legs[0].rotation.z=figure.legs[1].rotation.z=0;
+    }
+    for(const [id,fig] of figures){if(!active.has(id)){scene.remove(fig.root);figures.delete(id)}}
+    renderer.render(scene,camera);
+   }
   }
   requestAnimationFrame(tick);
- }catch(e){ash3D.failed=true;ash3D.loading=false;const label=document.getElementById('ash-3d-status');if(label)label.textContent='3D: '+(e.message||'Ошибка загрузки');console.warn('3D model unavailable, keeping 2D fallback',e)}
+ }
+ requestAnimationFrame(tick);
+ }catch(e){ash3D.loading=false;ash3D.failed=true;const label=document.getElementById('ash-3d-status');if(label)label.textContent='3D: ошибка '+e.message;console.error(e)}
 }
 function ash3DPose(phase){
- if(!ash3D.ready)return;
+ if(!ash3D.ready||!ash3D.actions||!Object.keys(ash3D.actions).length)return;
  const actions=ash3D.actions;
  const action=phase==='draw'||phase==='release'
   ?Object.entries(actions).find(([k])=>/bow|attack|shoot/.test(k))?.[1]
@@ -2346,7 +2394,7 @@ for(const v of units.filter(live)){
 }
 board.append(spriteLayer);
 ash3D.host=spriteLayer;
-if(!document.getElementById('ash-3d-status')){const badge=document.createElement('button');badge.type='button';badge.id='ash-3d-status';badge.textContent='3D: выбрать анимированного лучника (.GLB)';badge.title='Проверка модели и анимации стрельбы — файл остаётся на устройстве';badge.addEventListener('click',ashPickArcherGLB);board.append(badge)}
+if(!document.getElementById('ash-3d-status')){const badge=document.createElement('button');badge.type='button';badge.id='ash-3d-status';badge.textContent='3D: ПЕРСОНАЖИ ЗАГРУЖАЮТСЯ';badge.title='Проверка модели и анимации стрельбы — файл остаётся на устройстве';badge.addEventListener('click',ashPickArcherGLB);board.append(badge)}
 ashInit3D();
 board.querySelectorAll('.fallen-unit').forEach(el=>el.remove());
 const pill=$('ash-round-pill');if(pill)pill.textContent=deploying?'Расстановка войск':finished?'Бой завершён':'Раунд '+(typeof round!=='undefined'?round:'');const speedRail=$('ash-rail-speed');if(speedRail)speedRail.textContent=$('speed')?.textContent?.trim()||'×1';const q=$('queue');q.replaceChildren();const shown=deploying?units.filter(v=>v.side===0).map(v=>v.id):units.filter(live).slice().sort((a,b)=>a.atbReady-b.atbReady||b.spd-a.spd||a.id-b.id).map(v=>v.id);$('atb-heading').textContent=deploying?'Расстановка отрядов':'АТБ · готовность к следующему ходу';
