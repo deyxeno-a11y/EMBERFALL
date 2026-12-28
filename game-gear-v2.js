@@ -68,7 +68,7 @@ function launch({stage,name,boss,dungeon=null}){
  if(dungeon){extra.gear.dungeons[dungeon.id]=Math.max(extra.gear.dungeons[dungeon.id]||0,dungeon.floor);}
  else if(stage===Number(extra.cleared)){const reward=EmberGear.atlasReward(stage);if(reward.unlock){items.push({item:{atlas:reward},sold:0});log('Открыта экипировка: '+reward.name);}else{const stones=reward.rank*3;extra.gear.stones+=stones;items.push({item:{atlas:reward,stones},sold:0});}extra.cleared=Math.min(36,stage+1);s.wave=Math.max(s.wave,extra.cleared+1);}
  log('«'+name+'» пройдено! +'+gold+' золота · '+items.length+' предм.');persist();render();return {gold,xp,drop,items};},
- onClose(){active=null;render();}});
+ onClose(){active=null;if(!dungeon&&run.finished&&extra.cleared>stage){selectedRegion=Math.min(5,Math.floor(extra.cleared/6));selectedStage=Math.min(5,extra.cleared-selectedRegion*6);}render();window.scrollTo(0,0);}});
  if(!opened){active=null;EmberBattleUI.abort();$('stage-info').textContent='Бой сброшен. Нажмите повторно.';}atlas();
 }
 $('start-stage').onclick=start;render();log('Атлас открыт. Постоянный автобой отключён. Выбирай этап самостоятельно.');persistLocal();setInterval(persist,5000)})();
