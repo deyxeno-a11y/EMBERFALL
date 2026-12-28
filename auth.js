@@ -19,7 +19,7 @@ async function refresh(){if(refreshing)return refreshing;const old=session,versi
  refreshing=(navigator.locks?navigator.locks.request('emberfall-refresh',task):task()).finally(()=>{refreshing=null});return refreshing}
 async function ensure(){if(!session?.access_token||recovery)throw Error('Войдите в аккаунт');if(session.expires_at&&session.expires_at*1000<Date.now()+30000&&!await refresh())throw Error('Сессия недоступна')}
 const edge=(action,args={},more={})=>api('/functions/v1/ember-online',{method:'POST',body:JSON.stringify({action,args,...more})});
-function accept(d){revision=d.revision;ready=true;lastSync=Date.now();ui();window.emberfallApplyOnline?.(d.state)}
+function accept(d){revision=d.revision;ready=true;lastSync=Date.now();ui();window.emberfallApplyOnline?.(d.state,d.winterStoryStatus)}
 async function load(force=false){if(!session||recovery||busy||window.emberfallOnlineBusy?.())return false;if(loadInFlight)return loadInFlight;
  const t=epoch;loadInFlight=(async()=>{try{await ensure();const d=await edge('load');if(t!==epoch)return false;accept(d);say('Прогресс загружен с сервера');return true}catch(e){if(t===epoch){ready=false;ui();$('auth-panel').hidden=false;say('Ошибка загрузки: '+e.message)}return false}finally{if(t===epoch)loadInFlight=null}})();return loadInFlight}
 async function command(action,args){if(!ready||busy)throw Error('Дождитесь ответа сервера');busy=true;const t=epoch;try{if(loadInFlight)await loadInFlight;if(t!==epoch||!ready)throw Error('Аккаунт или соединение изменились');await ensure();const request={revision,requestId:crypto.randomUUID()};let d;

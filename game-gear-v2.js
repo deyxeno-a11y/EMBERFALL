@@ -30,10 +30,12 @@ window.emberfallRenderCollection=()=>EmberBattleUI.collection({owned:extra.owned
 function render(){for(const k of Object.keys(base))$(k).textContent=Math.floor(s[k]);const hero=EmberBattle.allyStats(EmberBattle.ROSTER[0],s.lvl,Math.max(0,(s.dmg-12)*2),1,gearBonuses().hero);$('hp').textContent=hero.hp;$('dmg').textContent=hero.atk;atlas();if(!$('team-view').hidden)window.emberfallRenderTeam();if(!$('collection-view').hidden)window.emberfallRenderCollection();if(!$('gear-view').hidden)window.emberfallRenderGear();if(!$('bag-view').hidden)window.emberfallRenderBag();if(!$('dungeons-view').hidden)window.emberfallRenderDungeons();}
 function persistLocal(){} // Legacy storage is a read-only backup.
 function seeded(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}}
-let pending=null,requesting=false;
-window.emberfallApplyOnline=(state)=>{s=normalize(state.s);extra=structuredClone(state.extra);pending=state.pending;extra.gear=EmberGear.normalize(extra.gear);render();window.emberfallRenderWinter?.()};
-window.emberfallClearOnline=()=>{EmberBattleUI.abort();active=null;pending=null;s={...base};extra={owned:[...EmberBattle.STARTERS],cards:Object.fromEntries(EmberBattle.STARTERS.map(id=>[id,{lvl:1,xp:0,rank:1,shards:0}])),formation:[...EmberBattle.STARTERS],gear:EmberGear.normalize(),cleared:0,cardDrops:0,dropMisses:0,winterProgress:0};render();window.emberfallRenderWinter?.()};
+let pending=null,requesting=false,storyStatus=null;
+window.emberfallApplyOnline=(state,status)=>{storyStatus=status||null;s=normalize(state.s);extra=structuredClone(state.extra);pending=state.pending;extra.gear=EmberGear.normalize(extra.gear);render();window.emberfallRenderWinter?.();window.emberfallRenderStory?.()};
+window.emberfallClearOnline=()=>{EmberBattleUI.abort();active=null;pending=null;storyStatus=null;s={...base};extra={owned:[...EmberBattle.STARTERS],cards:Object.fromEntries(EmberBattle.STARTERS.map(id=>[id,{lvl:1,xp:0,rank:1,shards:0}])),formation:[...EmberBattle.STARTERS],gear:EmberGear.normalize(),cleared:0,cardDrops:0,dropMisses:0,winterProgress:0};render();window.emberfallRenderWinter?.();window.emberfallRenderStory?.()};
 window.emberfallGetCollection=()=>structuredClone(extra);
+window.emberfallGetStory=()=>({status:storyStatus?structuredClone(storyStatus):null,pending:pending?{story:pending.opts.story?.id||null}:null,busy:!!active||requesting});
+window.emberfallStartStory=async chapter=>{if(active||requesting||!window.emberOnline?.ready())throw Error("Войдите и дождитесь синхронизации");if(pending){if(!pending.opts.story)throw Error("Сначала завершите текущий бой в Атласе");launchOnline(pending);return;}requesting=true;atlas();try{const r=await window.emberOnline.command("story_begin",{chapter});if(r?.battle)launchOnline(r.battle);else throw Error("Сервер не подтвердил бой");}finally{requesting=false;atlas();window.emberfallRenderStory?.();}};
 window.emberfallOnlineBusy=()=>!!active||requesting;
 window.emberfallFinalWinterEntitlement=()=>{}; // Server grants this from verified daily claims.
 async function onlineCommand(action,args){
@@ -63,7 +65,7 @@ function launchOnline(p){
   if(!r)throw Error('Сервер не подтвердил награду');
   run.finished=true;return {...r.reward,serverResult:r.result};
  },
- onClose(){active=null;if(!opts.dungeon&&run.finished&&extra.cleared>opts.stage){selectedRegion=Math.min(5,Math.floor(extra.cleared/6));selectedStage=Math.min(5,extra.cleared-selectedRegion*6)}render();window.scrollTo(0,0);}
+ onClose(){active=null;if(!opts.story&&!opts.dungeon&&run.finished&&extra.cleared>opts.stage){selectedRegion=Math.min(5,Math.floor(extra.cleared/6));selectedStage=Math.min(5,extra.cleared-selectedRegion*6)}render();if(opts.story){window.emberfallOpenStory?.();window.emberfallRenderStory?.();}window.scrollTo(0,0);}
  });
  if(!opened)active=null;atlas();
 }

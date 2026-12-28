@@ -9,7 +9,7 @@ function showView(view){
  for(const [name,id] of [['atlas','nav-atlas'],['team','nav-team'],['collection','nav-collection'],['gear','nav-gear'],['bag','nav-bag'],['dungeons','nav-dungeons'],['winter','nav-winter']]){$(id).setAttribute('aria-pressed',String(name===view));$(id).disabled=view==='battle';}
 }
 function makeCard(c,combat){
- const el=node('article','ef-card '+(c.side||'ally')+(c.type==='boss'?' is-boss':'')+(c.id==='hero'?' is-hero':''));el.style.setProperty('--accent',c.color);if(c.side!=='enemy'&&c.id!=='hero')el.dataset.rarity=c.rarity||'common';if(c.collection==='winter')el.dataset.collection='winter';
+ const el=node('article','ef-card '+(c.side||'ally')+(c.type==='boss'||c.storyBoss?' is-boss':'')+(c.id==='hero'?' is-hero':''));el.style.setProperty('--accent',c.color);if(c.side!=='enemy'&&c.id!=='hero')el.dataset.rarity=c.rarity||'common';if(c.collection==='winter')el.dataset.collection='winter';
  const portrait=node('div','ef-portrait');
  const portraitSlots={hero:[0,0],tank:[50,0],mage:[100,0],rogue:[0,100],heal:[50,100],buff:[100,100],necro:[0,0,2],berserk:[50,0,2],frost:[100,0,2],ranger:[0,100,2],ward:[50,100,2],venom:[100,100,2],storm:[0,0,3],sand:[50,0,3],duelist:[100,0,3],alch:[0,100,3],moon:[50,100,3],voidknight:[100,100,3],phoenix:[0,0,4],inquisitor:[50,0,4],druid:[100,0,4],runesmith:[0,100,4],specter:[50,100,4],oracle:[100,100,4],squire:[0,0,5],sentinel:[50,0,5],ember:[100,0,5],scout:[0,100,5],medic:[50,100,5],bard:[100,100,5],blade:[0,0,6],hunter:[50,0,6],ice:[100,0,6],monk:[0,100,6],raider:[50,100,6],herbalist:[100,100,6],smith:[0,0,7],witch:[100,0,7],winter_frostfather:[0,0,8],winter_maiden:[50,0,8],winter_nutcracker:[100,0,8],winter_stag:[0,100,8],winter_ginger:[50,100,8],winter_fairy:[100,100,8],winter_grimm:[0,0,9]};
  const slot=portraitSlots[c.id];
@@ -20,7 +20,7 @@ function makeCard(c,combat){
   const aura=node('div','ef-aura');aura.setAttribute('aria-hidden','true');
   const motes=node('div','ef-motes');motes.setAttribute('aria-hidden','true');for(let i=0;i<4;i++)motes.append(node('i'));
   portrait.append(art,aura,motes);if(c.collection==='winter'){const mark=node('span','ef-winter-mark','❄');mark.setAttribute('aria-label','Новогодняя карта');portrait.append(mark);}
- }else portrait.append(node('i','ef-emblem',c.icon));
+ }else if(c.storyArt!==undefined){portrait.classList.add('has-art','story-enemy-portrait');const art=node('div','ef-art story-boss-art');art.style.setProperty('--story-x',(c.storyArt%3)*50+'%');art.style.setProperty('--story-y',Math.floor(c.storyArt/3)*100+'%');art.style.setProperty('--accent',c.color);art.setAttribute('role','img');art.setAttribute('aria-label',c.name);portrait.append(art,node('span','story-enemy-sigil',c.icon));}else portrait.append(node('i','ef-emblem',c.icon));
  if(c.id==='hero')portrait.append(node('span','ef-hero-label','Главный герой'));portrait.append(node('small','ef-role',c.role));el.append(portrait,node('strong','ef-name',c.name));
  if(combat){
   const hp=node('div','ef-hp'),fill=node('span'),shieldFill=node('i','ef-shield-fill');hp.append(fill,shieldFill);
@@ -58,7 +58,7 @@ function addLog(str){
  const e=node('div','',str);$('ef-log').prepend(e);while($('ef-log').children.length>30)$('ef-log').lastChild.remove();
 }
 const motionReduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SKILL_COLORS={sweep:'#ffbc63',guard:'#a8d9ff',fire:'#ff7138',assassin:'#c69aff',heal:'#9cffb9',buff:'#75eaff',revive:'#61e8a2',berserk:'#ff465c',frost:'#a8eaff',volley:'#b8ef79',ward:'#ffe49a',venom:'#bc72f5',boss:'#ff6550',storm:'#8ceeff',sand:'#ffcc83',duelist:'#ff567a',alch:'#7dffad',moon:'#d5b6ff',voidknight:'#9168ff',phoenix:'#ffab42',inquisitor:'#d7b9ff',druid:'#86f9a3',runesmith:'#70d8ff',specter:'#cbb0ff',oracle:'#ffe38d'};
+const SKILL_COLORS={sweep:'#ffbc63',guard:'#a8d9ff',fire:'#ff7138',assassin:'#c69aff',heal:'#9cffb9',buff:'#75eaff',revive:'#61e8a2',berserk:'#ff465c',frost:'#a8eaff',volley:'#b8ef79',ward:'#ffe49a',venom:'#bc72f5',boss:'#ff6550',storm:'#8ceeff',sand:'#ffcc83',duelist:'#ff567a',alch:'#7dffad',moon:'#d5b6ff',voidknight:'#9168ff',phoenix:'#ffab42',inquisitor:'#d7b9ff',druid:'#86f9a3',runesmith:'#70d8ff',specter:'#cbb0ff',oracle:'#ffe38d',winter_guardian:'#9ce1ff',winter_witch:'#c6a4ff',winter_knight:'#8cacc7',winter_dragon:'#6ae5ff',winter_queen:'#e1f5ff'};
 const EFFECT_COLORS={damage:'#ff694f',crit:'#ffcf63',heal:'#6cff9b',shield:'#75d9ff',buff:'#f7d576',debuff:'#c68aff'};
 const MELEE=new Set(['sweep','guard','assassin','berserk','boss','duelist','sand','voidknight','phoenix','inquisitor','runesmith','specter']);
 function clearFX(){clearTimeout(impactTimer);impactTimer=0;const a=$('battle-view');a.querySelectorAll('.ef-fx-layer,.ef-contact').forEach(n=>n.remove());}
@@ -138,25 +138,26 @@ async function finish(result,reason=''){
  const token=animToken;let reward={};
  $('ef-pause').disabled=true;$('ef-retreat').disabled=true;$('ef-action').textContent='Сервер проверяет бой…';
  try{reward=await ui.onFinish?.(result)||{};if(token!==animToken||!ui.fight)return;result=reward.serverResult||result;ui.result=result;}
- catch(e){if(token!==animToken||!ui.fight)return;result='error';ui.result=result;reason=e.message+' · вернитесь в Атлас и продолжите бой.';}
+ catch(e){if(token!==animToken||!ui.fight)return;result='error';ui.result=result;reason=e.message+' · вернитесь в предыдущий раздел и продолжите бой.';}
 
  $('ef-pause').disabled=true;$('ef-retreat').disabled=true;
  $('ef-result').hidden=false;$('ef-result-title').textContent=result==='win'?'Победа':result==='retreat'?'Отступление':result==='error'?'Связь с сервером':'Поражение';
  $('ef-result-title').className=result==='win'?'win':'loss';
- $('ef-result-text').textContent=result==='win'?'+'+fmt(reward.gold||0)+' золота · +'+fmt(reward.xp||0)+' опыта герою и картам':reason||'Награды не получены. Можно повторить этап.';
+ $('ef-result-text').textContent=result==='win'?(reward.story?'❄ +'+fmt(reward.story.snow)+' снежинок · '+(reward.story.first?'Глава пройдена впервые':'Повторная победа'):'+'+fmt(reward.gold||0)+' золота · +'+fmt(reward.xp||0)+' опыта герою и картам'):reason||'Награды не получены. Можно повторить этап.';
  const loot=$('ef-drop');loot.replaceChildren();loot.hidden=!(result==='win'&&reward.drop);
  if(!loot.hidden){const d=reward.drop;loot.append(node('strong','ef-drop-title',d.isNew?'Новая карточка!':'Осколок карточки +1'),node('span','ef-drop-name',d.name));if(d.isNew){const t=window.EmberBattle.ROSTER.find(x=>x.id===d.id);if(t)loot.append(makeCard(window.EmberBattle.allyStats(t,1,0,1),false));}const go=node('button','btn','Открыть коллекцию');go.onclick=()=>{close();window.emberfallRenderCollection?.();showView('collection')};loot.append(go);}
  const seasonal=$('ef-winter-drop');if(seasonal){seasonal.replaceChildren();seasonal.hidden=!(result==='win'&&reward.winter);if(!seasonal.hidden){const w=reward.winter;seasonal.append(node('strong','ef-drop-title',w.drop?(w.drop.isNew?'❄ Новогодняя карта!':'❄ Новогодний осколок +1'):'❄ Зимняя коллекция'));if(w.drop){const t=window.EmberBattle.ROSTER.find(x=>x.id===w.drop.id);seasonal.append(node('span','ef-drop-name',w.drop.name));if(w.drop.isNew&&t)seasonal.append(makeCard(window.EmberBattle.allyStats(t,1,0,1),false));}seasonal.append(node('small','ef-winter-progress-text',w.done?'Все карты улучшены':'Победы: '+w.progress+' / 3'));const go=node('button','btn','Новогодняя коллекция');go.type='button';go.onclick=()=>{close();collectionFilter='winter';window.emberfallRenderCollection?.();showView('collection')};seasonal.append(go);}}
+ const storyLoot=$('ef-story-drop');if(storyLoot){storyLoot.replaceChildren();storyLoot.hidden=!(result==='win'&&reward.story);if(!storyLoot.hidden){const r=reward.story,c=window.EmberWinterStory?.chapters[r.chapter-1];if(c){storyLoot.append(node('strong','ef-drop-title',r.first?(r.cleared===5?'Проклятие снято!':'Глава завершена'): 'Повторная победа'));if(r.first){for(const [speaker,line] of c.after){const item=node('div','story-battle-dialogue');item.append(node('b','',speaker),node('p','',line));storyLoot.append(item)}}else storyLoot.append(node('p','','Снежинки начислены в событийный кошелёк.'));}}}
  const gearLoot=$('ef-gear-drop');gearLoot.replaceChildren();gearLoot.hidden=!(result==='win'&&reward.items?.length);
  if(!gearLoot.hidden){gearLoot.append(node('strong','ef-drop-title','Добыча'));for(const entry of reward.items){gearLoot.append(EmberGearUI.itemTile(entry.item));if(entry.sold)gearLoot.append(node('small','sub','Рюкзак полон · продано за '+entry.sold+' зол.'));}const go=node('button','btn','В рюкзак');go.onclick=()=>{close();window.emberfallRenderBag?.(true);showView('bag')};gearLoot.append(go);}
  $('ef-action').textContent=result==='win'?'Враг разгромлен!':'Бой завершён';
  addLog($('ef-result-title').textContent);
  $('ef-return').focus({preventScroll:true});
 }
-function close(){clearTimeout(ui.timer);clearFX();animToken++;ui.fight=null;ui.result=null;showView(ui.returnView);ui.onClose?.();$(ui.returnView==='dungeons'?'nav-dungeons':'start-stage').focus({preventScroll:true});}
+function close(){clearTimeout(ui.timer);clearFX();animToken++;ui.fight=null;ui.result=null;showView(ui.returnView);ui.onClose?.();$(ui.returnView==='winter'?'story-start':ui.returnView==='dungeons'?'nav-dungeons':'start-stage').focus({preventScroll:true});}
 function start(opts){
  if(ui.fight)return false;
- ui.fight=window.EmberBattle.makeBattle(opts);ui.onFinish=opts.onFinish;ui.onClose=opts.onClose;ui.returnView=opts.dungeon?'dungeons':'atlas';$('ef-return').textContent=opts.dungeon?'В подземелья':'В Атлас';
+ ui.fight=window.EmberBattle.makeBattle(opts);ui.onFinish=opts.onFinish;ui.onClose=opts.onClose;ui.returnView=opts.story?'winter':opts.dungeon?'dungeons':'atlas';$('battle-view').classList.toggle('winter-story-battle',!!opts.story);$('ef-return').textContent=opts.story?'К сюжету':opts.dungeon?'В подземелья':'В Атлас';
  ui.result=null;ui.paused=false;animToken++;$('ef-title').textContent=opts.name;$('ef-result').hidden=true;
  $('ef-log').replaceChildren();$('ef-action').textContent='Бой начинается';$('ef-pause').disabled=false;$('ef-pause').textContent='Пауза';$('ef-retreat').disabled=false;$('ef-retreat').textContent='Отступить';$('ef-speed').textContent='×'+ui.speed;showView('battle');mount();window.scrollTo(0,0);schedule(650);return true;
 }

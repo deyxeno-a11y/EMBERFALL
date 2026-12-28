@@ -69,22 +69,25 @@ function allyStats(template,level=1,bonus=0,rank=1,gear={}){
 function unit(t,side){
  return {...t,side,maxHp:t.hp,meter:0,shield:0,buff:0,cd:1,turns:0,phase:0,poison:0,poisonDamage:0,revived:false,taunt:0,armorBreak:0,regen:0,fortify:0,slow:0,focus:0,weaken:0};
 }
-function makeBattle({stage=0,name='',levels={},ranks={},formation=STARTERS,heroBonus=0,gear={},dungeon=null,rng=Math.random}={}){
+function makeBattle({stage=0,name='',levels={},ranks={},formation=STARTERS,heroBonus=0,gear={},dungeon=null,story=null,rng=Math.random}={}){
  stage=clamp(Math.floor(stage),0,35);
- const boss=!!dungeon||stage%6===5, maxWaves=boss?3:2;
+ const boss=!!story||!!dungeon||stage%6===5, maxWaves=boss?3:2;
  const allies=['hero',...validFormation(formation)].map(id=>{const t=ROSTER.find(x=>x.id===id);return unit(allyStats(t,levels[id]||1,id==='hero'?Math.max(0,heroBonus):0,ranks[id]||1,gear[id]),'ally')});
  let wave=0,enemies=[],turn=0,done=null,round=1;
  const region=FOES[dungeon?.region??Math.floor(stage/6)];
  function nextWave(){
   wave++;
-  const scale=(1+stage*.105+(wave-1)*.15)*(dungeon?[1,1.10,1.20,1.28][dungeon.floor]||1:1), final=boss&&wave===maxWaves;
+  const scale=story?story.scale*(1+stage*.075+(wave-1)*.12):(1+stage*.105+(wave-1)*.15)*(dungeon?[1,1.10,1.20,1.28][dungeon.floor]||1:1), final=boss&&wave===maxWaves;
   const types=[
    {hp:510,atk:77,def:55,speed:80,role:'Страж',type:'guard'},
    {hp:400,atk:95,def:35,speed:104,role:'Хищник',type:'assassin'},
    {hp:350,atk:93,def:30,speed:92,role:'Маг',type:'fire'}
   ];
   enemies=types.map((t,i)=>unit({...t,id:'e'+wave+'-'+i,name:region[i],icon:region[3+i],color:region[6],hp:Math.round(t.hp*scale),atk:Math.round(t.atk*scale),def:Math.round(t.def*scale),basic:'Удар',special:i===0?'Каменная броня':i===1?'Раздирание':'Тёмная вспышка'},'enemy'));
-  if(final){
+  if(story){
+   enemies=types.map((t,i)=>unit({...t,id:'e'+wave+'-'+i,name:story.enemies[i],icon:story.avatars[i],color:story.color,collection:'winter',storyMinion:i,storyArt:i===0?5:undefined,hp:Math.round(t.hp*scale),atk:Math.round(t.atk*scale),def:Math.round(t.def*scale),basic:'Ледяной удар',special:['Морозный щит','Леденящий разрез','Снежный вихрь'][i],type:i===2?'frost':t.type},'enemy'));
+   if(final){const b=story.stats;enemies=[enemies[0],unit({id:'boss'+wave,name:story.boss,role:'Босс',icon:story.icon,color:story.color,collection:'winter',storyBoss:true,storyArt:story.art,hp:Math.round(b.hp*scale),atk:Math.round(b.atk*scale),def:Math.round(b.def*scale),speed:b.speed,basic:'Удар инея',special:story.skill,type:story.type},'enemy'),enemies[2]];}
+  }else if(final){
    const t={id:'boss'+wave,name:dungeon?.boss||name||'Владыка',role:'Босс',icon:'♜',color:'#f2a26d',hp:Math.round(1850*scale),atk:Math.round(130*scale),def:Math.round(75*scale),speed:105,basic:'Сокрушение',special:'Гнев владыки',type:'boss'};
    enemies=[enemies[0],unit(t,'enemy'),enemies[2]];
   }
@@ -129,9 +132,9 @@ function makeBattle({stage=0,name='',levels={},ranks={},formation=STARTERS,heroB
   if(a.poison>0){const damage=Math.min(a.hp,a.poisonDamage);a.hp-=damage;a.poison--;effects.push({id:a.id,kind:'damage',tag:'poison',text:'Яд −'+damage,amount:damage,dead:a.hp===0});if(a.hp<=0)return {kind:'action',actor:a.id,side:a.side,skill:'Яд',special:false,effects,round,turn};}
   if(a.type==='druid'&&!team.some(t=>t.hp<t.maxHp*.9))special=false;
   if(a.type==='heal'&&!team.some(t=>t.hp<t.maxHp*.8))special=false;
-  if(a.type==='boss'&&a.hp<a.maxHp*.5&&!a.phase){a.phase=1;a.atk=Math.round(a.atk*1.25);a.speed+=15;special=true;}
+  if((a.type==='boss'||a.storyBoss)&&a.hp<a.maxHp*.5&&!a.phase){a.phase=1;a.atk=Math.round(a.atk*1.25);a.speed+=15;special=true;}
   if(special){
-   skill=a.special;a.cd=a.type==='boss'?2:3;
+   skill=a.special;a.cd=a.type==='boss'||a.storyBoss?2:3;
    switch(a.type){
     case 'sweep':case 'fire': effects.push(...targets.map(t=>hit(a,t,a.type==='fire'?1.55:1.35)));break;
     case 'guard':effects.push(...team.map(t=>shield(t,t.maxHp*(a.side==='ally'?.16:.08)+a.def*(a.side==='ally'?.22:.1))));break;
@@ -139,6 +142,12 @@ function makeBattle({stage=0,name='',levels={},ranks={},formation=STARTERS,heroB
     case 'heal':effects.push(...team.filter(t=>t.hp>0&&t.hp<t.maxHp).map(t=>heal(t,t.maxHp*.22+a.atk*.65)));break;
     case 'buff':effects.push(...team.filter(t=>t.hp>0).map(t=>{t.buff=Math.max(t.buff,3);return {id:t.id,kind:'buff',text:'АТК ↑'}}));break;
     case 'boss':effects.push(...targets.map(t=>hit(a,t,1.45)));break;
+    case 'winter_guardian':{for(const t of team)effects.push(shield(t,t.maxHp*.10+a.def*.12));const t=pick(a,targets);effects.push(hit(a,t,1.4));if(t.hp>0){t.armorBreak=2;effects.push({id:t.id,kind:'debuff',tag:'armor',text:'ЛЁД: ЗАЩ ↓'});}break;}
+    case 'winter_witch':for(const t of targets){effects.push(hit(a,t,1.10));if(t.hp>0){t.meter=Math.max(0,t.meter-32);effects.push({id:t.id,kind:'debuff',tag:'slow',text:'ЗАМОРОЗКА'});}}break;
+    case 'winter_knight':{const t=pick(a,targets,true),h=hit(a,t,1.85,.15);if(h){effects.push(h,heal(a,h.amount*.7));}break;}
+    case 'winter_dragon':for(const t of targets){effects.push(hit(a,t,a.phase?1.4:1.15));if(t.hp>0){t.slow=2;effects.push({id:t.id,kind:'debuff',tag:'slow',text:'СНЕЖНАЯ БУРЯ'});}}break;
+    case 'winter_queen':{for(const t of targets){if(t.shield||t.buff||t.fortify||t.focus){t.shield=t.buff=t.fortify=t.focus=0;effects.push({id:t.id,kind:'debuff',tag:'dispel',text:'ЛЁД: БАФЫ СНЯТЫ'});}effects.push(hit(a,t,a.phase?1.25:1.05));}effects.push(heal(a,a.maxHp*.035));break;}
+
     case 'revive':{const fallen=sideUnits.find(t=>t.hp===0);if(fallen&&!a.revived){a.revived=true;fallen.hp=Math.ceil(fallen.maxHp*.32);fallen.shield=0;fallen.meter=0;fallen.poison=0;fallen.armorBreak=0;fallen.taunt=0;fallen.regen=0;fallen.fortify=0;fallen.slow=0;fallen.focus=0;fallen.weaken=0;effects.push({id:fallen.id,kind:'heal',tag:'revive',text:'ВОЗРОЖДЕНИЕ',amount:fallen.hp});}else{const t=pick(a,targets);effects.push(hit(a,t,1.6));effects.push(heal(a,a.atk*.9));}break;}
     case 'berserk':effects.push(hit(a,pick(a,targets),1.6+(1-a.hp/a.maxHp)*1.25,.1));break;
     case 'frost':for(const t of targets){effects.push(hit(a,t,1.05));if(t.hp>0){t.meter=Math.max(0,t.meter-45);effects.push({id:t.id,kind:'debuff',tag:'slow',text:'ХОД ↓'});}}break;

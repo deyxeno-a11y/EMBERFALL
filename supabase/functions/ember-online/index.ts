@@ -1,4 +1,4 @@
-import {createState,apply} from './rules.js';
+import {createState,apply,winterStoryView} from './rules.js';
 const url=Deno.env.get('SUPABASE_URL')!;
 const secret=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const origin='https://emberfall.deyxeno.workers.dev';
@@ -20,7 +20,7 @@ async function load(id:string){
  await db('ember_online_state?on_conflict=user_id','POST',{user_id:id,state},'resolution=ignore-duplicates,return=minimal');
  rows=await db('ember_online_state?'+filter+'&select=*');return rows[0];
 }
-const view=(r:any)=>({revision:r.revision,state:r.state});
+const view=(r:any)=>({revision:r.revision,state:r.state,winterStoryStatus:winterStoryView(r.state)});
 Deno.serve(async(req:Request)=>{
  if(req.method==='OPTIONS')return new Response(null,{headers});
  if(req.method!=='POST')return reply({error:'Method not allowed'},405);
@@ -51,6 +51,6 @@ Deno.serve(async(req:Request)=>{
  const state=structuredClone(row.state);let result;
  try{result=apply(state,action,args)}catch(e){return reply({error:e instanceof Error?e.message:'Недопустимое действие'},400)}
  const saved=await db('rpc/ember_commit','POST',{p_user:user.id,p_version:revision,p_request:requestId,p_state:state,p_response:result});
- return reply(saved,saved.conflict?409:200);
+ return reply({...saved,winterStoryStatus:winterStoryView(saved.state)},saved.conflict?409:200);
  }catch(e){console.error('Online request failed',e instanceof Error?e.message:'unknown');return reply({error:'Сервер временно недоступен'},503)}
 });
