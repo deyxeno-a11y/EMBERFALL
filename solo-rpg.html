@@ -209,15 +209,39 @@ body{background:radial-gradient(ellipse at 50% 0%,#413239 0%,#27252c 45%,#171820
 .home-army-card{min-height:90px}
 @media(max-width:900px){.recruit-layout{grid-template-columns:minmax(0,1fr)}.recruit-slots{grid-template-columns:repeat(7,minmax(0,1fr))}.recruit-detail{grid-template-columns:160px 1fr}.recruit-detail .recruit-preview{grid-row:span 3}.recruit-detail .recruit-controls{grid-column:1/-1}}
 @media(max-width:620px){.recruit-head{gap:8px}.recruit-meter{width:100%;min-width:0}.recruit-slots{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.recruit-slot{min-height:112px}.recruit-slot .slot-art{height:55px}.recruit-slot .slot-art .peasant-art{height:54px}.recruit-reserve{grid-template-columns:1fr;gap:6px}.reserve-card{grid-template-columns:44px 1fr;padding:5px 7px}.reserve-card .peasant-art{height:53px;width:44px}.reserve-info{grid-template-columns:1fr auto;align-items:center}.reserve-info small{grid-column:1/-1}.recruit-detail{grid-template-columns:1fr}.recruit-detail .recruit-preview{grid-row:auto;min-height:100px}.recruit-preview .peasant-art{height:100px;width:90px}.recruit-foot .home-cta{width:100%}}
-</style></head><body><header class="solo-top"><div class="solo-header-inner"><div class="solo-brand"><div class="solo-brand-mark" aria-hidden="true">✦</div><div><strong>EMBERFALL</strong><small>Хроники Пепельных земель</small></div></div><div class="solo-resources" aria-label="Ресурсы"><div class="solo-res"><i>🪙</i><small>Золото</small><b id="res-gold">0</b></div><div class="solo-res"><i>🪵</i><small>Дерево</small><b id="res-wood">0</b></div><div class="solo-res"><i>⛓</i><small>Руда</small><b id="res-ore">0</b></div><div class="solo-res"><i>✦</i><small>Уровень</small><b id="res-level">1</b></div></div></div><nav class="solo-nav" aria-label="Главное меню"><button data-page="home">⚜ Персонаж</button><button data-page="battle">⚔ Сражения</button><button data-page="army">♟ Армия</button><button data-page="inventory">▣ Инвентарь</button><button data-page="skills">✦ Умения</button><button data-page="history">☷ История</button></nav></header>
+
+.levels-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.level-overview-stat{padding:13px;border:1px solid #8b7053;background:linear-gradient(135deg,#41372f,#292630);border-radius:8px}
+.level-overview-stat small{display:block;color:#bfb099;font-size:12px}
+.level-overview-stat b{display:block;font:700 clamp(19px,3vw,27px) Georgia,serif;color:#ffdb9b;margin-top:5px;overflow-wrap:anywhere}
+.level-table-wrap{overflow-x:auto}.level-table{width:100%;border-collapse:collapse;font-size:13px;min-width:550px}
+.level-table th{background:#453831;color:#efce9d;font-weight:700;text-align:left;padding:10px 12px;border-bottom:1px solid #8a6e51}
+.level-table td{padding:9px 12px;border-bottom:1px solid #51463d;color:#ddceb8;line-height:1.45;vertical-align:middle}
+.level-table td:nth-child(1){width:100px;font-weight:700;color:#f4d39e}.level-table td:nth-child(2){width:150px;font-variant-numeric:tabular-nums}
+.level-table tr:nth-child(even){background:#2a282f}.level-table tr.current-level{background:#58422e;box-shadow:inset 3px 0 #e3b671}.level-table tr.next-level{background:#353348}
+.level-table tr.reached-level td:first-child{color:#a9d2a0}.level-state{font-size:10px;color:#bfae93;display:block;font-weight:400;margin-top:2px}
+.level-table .current-level .level-state{color:#ffe2ab}.level-table .next-level .level-state{color:#c9c8fa}
+.level-rewards{display:flex;gap:5px;flex-wrap:wrap}.level-token{display:inline-flex;align-items:center;gap:4px;border:1px solid #69543f;background:#2a2525;border-radius:5px;padding:3px 6px;font-size:12px;white-space:nowrap;color:#f3d8a5;font-variant-numeric:tabular-nums}.level-token i{font-style:normal}
+.level-progress-card{padding:11px 14px;margin-bottom:14px}.level-progress-card .profile-line{margin-bottom:7px}.level-progress-card .level-next-note{font-size:12px;color:#c6b59a;margin:0}
+.level-link{color:#eed09a;text-decoration:underline;background:none;border:0;padding:0;font-size:12px;cursor:pointer}
+.level-banner{position:fixed;inset:auto 14px 16px auto;z-index:90;max-width:360px;width:calc(100% - 28px);background:linear-gradient(135deg,#6c4b2e,#342830);border:1px solid #e0b777;border-radius:11px;box-shadow:0 6px 30px #0009;padding:15px;color:#ffebc5}
+.level-banner[hidden]{display:none}.level-banner strong{display:block;font:700 20px Georgia,serif;margin-bottom:6px}.level-banner p{font-size:13px;margin:5px 0 8px;color:#f3d9b3}.level-banner .btn{margin-top:8px}
+.solo-resources .solo-res{padding:6px 8px}.solo-resources .solo-res small{font-size:10px}#res-level-btn{cursor:pointer;font:inherit}#res-level-btn:hover{border-color:#d3ab74}
+.stat-points{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1px solid #67513c;color:#efd8ac;font-size:13px}.stat-points b{color:#ffdb90;font:700 20px Georgia,serif}
+.stat-alloc-row{display:grid;grid-template-columns:25px 1fr auto 29px;align-items:center;gap:5px;padding:8px 0;border-bottom:1px solid #4b4039;font-size:12px}
+.stat-alloc-row .stat-icon{font-size:16px;text-align:center}.stat-alloc-name{display:block;color:#e7d5b9}.stat-alloc-text{display:block;color:#b2a28e;font-size:10px;margin-top:3px;line-height:1.3}.stat-alloc-value{font-weight:700;color:#f6d298;white-space:nowrap}
+.stat-add{width:28px;height:29px;padding:0;border:1px solid #aa895e;border-radius:5px;background:linear-gradient(#75583d,#433229);color:#ffe4b2;font-size:18px}.stat-add:disabled{opacity:.28}
+.stat-reset{margin-top:10px;width:100%;font-size:12px}.stat-alloc-note{color:#b9a892;font-size:11px;margin:8px 0 0}
+@media(max-width:650px){.levels-overview{gap:5px}.level-overview-stat{padding:8px}.level-overview-stat small{font-size:10px}.level-overview-stat b{font-size:17px}.level-table th,.level-table td{padding:7px 8px}.level-table{min-width:500px}.level-token{font-size:11px;padding:2px 5px}.solo-resources .solo-res{padding:5px 6px}}
+</style></head><body><header class="solo-top"><div class="solo-header-inner"><div class="solo-brand"><div class="solo-brand-mark" aria-hidden="true">✦</div><div><strong>EMBERFALL</strong><small>Хроники Пепельных земель</small></div></div><div class="solo-resources" aria-label="Ресурсы"><div class="solo-res"><i>🪙</i><small>Золото</small><b id="res-gold">0</b></div><div class="solo-res"><i>🪵</i><small>Дерево</small><b id="res-wood">0</b></div><div class="solo-res"><i>⛓</i><small>Руда</small><b id="res-ore">0</b></div><div class="solo-res" title="Ртуть"><i>⚗</i><small>Ртуть</small><b id="res-mercury">0</b></div><div class="solo-res" title="Сера"><i>🔶</i><small>Сера</small><b id="res-sulfur">0</b></div><div class="solo-res" title="Кристаллы"><i>🔴</i><small>Кристаллы</small><b id="res-crystals">0</b></div><div class="solo-res" title="Самоцветы"><i>💎</i><small>Самоцветы</small><b id="res-gems">0</b></div><button class="solo-res" id="res-level-btn" data-page="levels" title="Таблица боевых уровней"><i>✦</i><small>Уровень</small><b id="res-level">1</b></button></div></div><nav class="solo-nav" aria-label="Главное меню"><button data-page="home">⚜ Персонаж</button><button data-page="battle">⚔ Сражения</button><button data-page="army">♟ Армия</button><button data-page="inventory">▣ Инвентарь</button><button data-page="skills">✦ Умения</button><button data-page="history">☷ История</button><button data-page="levels">✦ Уровни</button></nav></header>
 <main class="solo-view solo-home" id="home-view"><div class="home-intro"><div><h1>Лагерь командира</h1><p>Подготовь отряды и отправляйся в следующее сражение.</p></div><button class="home-cta" data-page="battle" id="home-battle-cta">⚔ В бой</button></div>
-<div class="home-layout"><div class="home-stack">
+<div class="home-layout"><div class="home-stack"><section class="home-card"><h2>Характеристики</h2><div class="home-card-content" id="hero-attributes"></div></section>
 <section class="home-card"><h2>Воинский опыт</h2><div class="home-card-content" id="home-mastery"></div></section>
 <section class="home-card"><h2>Статистика</h2><div class="home-card-content" id="home-stats"></div></section>
 <section class="home-card"><h2>Запасы</h2><div class="home-card-content" id="home-supplies"></div></section></div>
 <div class="home-stack home-center"><section class="home-card"><h2>Командир</h2><div class="hero-name"><strong id="profile-name">Пепельный странник</strong><small id="profile-level">Уровень 1 · Командир ополчения</small></div>
 <div class="hero-doll"><div class="equip-rail" id="equip-left"></div><div class="hero-portrait"><div class="hero-portrait-art" role="img" aria-label="Пепельный странник"></div></div><div class="equip-rail" id="equip-right"></div></div>
-<div class="profile-vitals" id="profile-vitals"></div><div class="hero-stat-strip" id="hero-stat-strip"></div><h2>Твой отряд</h2><div class="home-army" id="home-army"></div></section>
+<div class="profile-vitals" id="profile-vitals"></div><div style="padding:0 14px 10px"><button class="level-link" data-page="levels">Таблица боевого опыта и наград →</button></div><div class="hero-stat-strip" id="hero-stat-strip"></div><h2>Твой отряд</h2><div class="home-army" id="home-army"></div></section>
 <section class="home-card"><h2>Недавние сражения</h2><div class="home-card-content" id="home-history"></div></section></div>
 <div class="home-stack home-services"><section class="home-card"><h2>Действия</h2><div class="home-card-content" style="padding:0">
 <button class="home-action primary" data-page="battle"><i>⚔</i><span><strong>Сражения</strong><small>Три тактических поля против ИИ</small></span><i class="arrow">›</i></button>
@@ -232,7 +256,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#413239 0%,#27252c 45%,#171820
 <main class="solo-view home-section" id="inventory-view" hidden><h1>Снаряжение командира</h1><p id="inventory-note">Экипировка даёт бонусы к приказам и мане. Изменения вступают в силу с начала следующего боя.</p><div id="inventory-items" class="home-grid"></div></main>
 <main class="solo-view home-section" id="skills-view" hidden><h1>Книга командира</h1><p>Один приказ за раунд. Каждый приказ расходует ману.</p><div id="skill-detail" class="home-grid"></div></main>
 <main class="solo-view home-section" id="history-view" hidden><h1>Журнал похода</h1><p>Завершённые сражения и полученные награды.</p><div class="home-card solo-history-full"><div class="home-card-content" id="history-detail"></div></div></main>
-<div class="solo-toast" id="solo-toast" hidden role="status"></div>
+<main class="solo-view home-section" id="levels-view" hidden><h1>Боевой опыт</h1><p>25 уровней командира. Премия и одно свободное очко характеристик начисляются при повышении.</p><div class="levels-overview"><div class="level-overview-stat"><small>Боевой уровень</small><b id="level-now">1</b></div><div class="level-overview-stat"><small>Всего опыта</small><b id="level-total-xp">0</b></div><div class="level-overview-stat"><small>До следующего</small><b id="level-xp-left">1 500</b></div></div><section class="home-card level-progress-card" id="level-progress"></section><section class="home-card"><h2>Таблица боевых уровней</h2><div class="level-table-wrap"><table class="level-table"><thead><tr><th>Уровень</th><th>Всего опыта</th><th>Премия</th></tr></thead><tbody id="level-rows"></tbody></table></div></section></main><div class="level-banner" id="level-banner" hidden role="status"><strong id="level-banner-title"></strong><p id="level-banner-text"></p><div class="level-rewards" id="level-banner-rewards"></div><button class="btn" id="level-banner-close">Закрыть</button></div><div class="solo-toast" id="solo-toast" hidden role="status"></div>
 <main class="shell solo-view" id="battle-view" hidden><header class="head"><div><h1>⚔ Тактическое сражение</h1><small>Командование отрядами</small></div><button class="btn" id="restart">↻ Новый бой</button></header><div class="columns"><section class="panel"><div class="scenario-line"><label for="scenario">Поле</label><select id="scenario"><option value="meadow">Зелёное поле</option><option value="pass">Каменный перевал</option><option value="grove">Лесная засада</option></select><span id="scenario-note"></span></div><div><strong id="round">Расстановка</strong> <span class="badge">· восстановление после каждого боя · без энергии</span></div><div class="battle-toolbar"><div class="auto-controls"><button class="btn" id="start" type="button">⚔ Начать бой</button><button class="btn" id="auto" type="button" aria-pressed="false">▶ Автобой</button><button class="btn" id="speed" type="button" title="Скорость боя">1×</button><span id="auto-status">Ручное управление</span></div><div class="army-counts"><span id="allies-left"></span><span>—</span><span id="enemies-left"></span></div></div><div class="commanders"><div class="commander"><div class="commander-mark" aria-hidden="true">⚜</div><div class="commander-body"><strong>Твой командир</strong><div class="mana-line" id="hero-mana-bar"><i></i></div><small id="hero-mana"></small></div></div><div class="commander enemy-command"><div class="commander-mark" aria-hidden="true">⚔</div><div class="commander-body"><strong>Вражеский командир</strong><div class="mana-line" id="enemy-mana-bar"><i></i></div><small id="enemy-mana"></small></div></div></div><div id="queue" class="queue"></div><div id="board" class="board" aria-label="Квадратное тактическое поле боя"><div id="effects" class="effects"></div></div><div id="log" class="log" aria-live="polite"></div><details class="battle-journal"><summary>Журнал боя</summary><div id="history"></div></details></section><aside class="panel"><h2 id="who">Тактический бой</h2><p class="info" id="stats">Выбирай действия для своих отрядов.</p><div class="actions"><button class="btn" id="hero-book">⚜ Книга командира</button><button class="btn" id="move">↗ Ход</button><button class="btn" id="attack">⚔ Атака</button><button class="btn" id="spell">📖 Умения</button><button class="btn" id="guard">🛡 Защита</button><button class="btn" id="wait">⌛ Ждать</button><button class="btn" id="end">→ Конец хода</button></div><div id="target-preview"></div><button class="btn hero-cancel" id="hero-cancel" hidden>Отменить приказ</button><p class="info">Зелёные клетки — движение, красные — удар, золотые — сближение и удар одним действием. Наведи на врага, чтобы увидеть прогноз урона.</p><p class="info">Погибшие существа восстанавливаются перед следующим боем. Никаких таймеров.</p></aside></div><p class="foot">Одиночное сражение · войска восстанавливаются после боя. Прогресс командира сохраняется в этом браузере.</p></main><div class="bookbg" id="bookbg" hidden><section class="book" role="dialog" aria-modal="true"><div class="bookhead"><strong>📖 Книга умений</strong><button class="btn" id="close">✕</button></div><div class="pages"><div class="page"><h3 id="bookname"></h3><p id="booktext"></p></div><div class="page"><h3>Приёмы</h3><button class="spell" id="cast"></button><p>Выбери приём, затем укажи противника на поле.</p></div></div></section></div><div class="bookbg" id="hero-bg" hidden><section class="book" role="dialog" aria-modal="true" aria-labelledby="hero-title"><div class="bookhead"><strong id="hero-title">⚜ Книга командира</strong><button class="btn" id="hero-close">✕</button></div><div class="hero-choices" id="hero-options"></div></section></div><script>
 const $=id=>document.getElementById(id),W=16,H=10,obstacles=new Set(['6,2','7,2','8,7','10,7']),key=(x,y)=>x+','+y;
 const templates=[{name:'Крестьяне',icon:'🧑‍🌾',side:0,pos:[2,2],count:25,hp:9,atk:3,def:2,spd:6,step:2,range:1,skill:'Удар вилами',weapon:'fork'},{name:'Деревенское ополчение',icon:'🧑‍🌾',side:0,pos:[1,5],count:18,hp:12,atk:4,def:3,spd:7,step:2,range:1,skill:'Сильный удар',weapon:'club'},{name:'Пращники',icon:'🧑‍🌾',side:0,pos:[2,8],count:16,hp:8,atk:3,def:1,spd:9,step:2,range:3,skill:'Прицельный бросок',weapon:'sling'},{name:'Мятежные крестьяне',icon:'🧑‍🌾',side:1,pos:[13,2],count:22,hp:9,atk:3,def:2,spd:6,step:2,range:1,skill:'Удар вилами',weapon:'fork'},{name:'Разбойники с дубинами',icon:'🧑‍🌾',side:1,pos:[14,6],count:17,hp:12,atk:4,def:2,spd:8,step:2,range:1,skill:'Сильный удар',weapon:'club'},{name:'Вражеские пращники',icon:'🧑‍🌾',side:1,pos:[13,8],count:14,hp:8,atk:3,def:1,spd:7,step:2,range:3,skill:'Прицельный бросок',weapon:'sling'}];
@@ -272,12 +296,12 @@ function describeTarget(u,v,special,plan){
  if(!plan)return v.name+' · Вне досягаемости';
  const hit=estimateDamage(u,v,special,plan.pos),remain=Math.max(0,v.total-hit),lost=qty(v)-Math.ceil(remain/v.hp);
  const counter=remain>0&&isCounter(u,v,special,plan.pos)?estimateDamage({...v,total:remain},u,false,v.pos,plan.pos):0;
- return v.name+' · '+(plan.path.length?'Сближение '+plan.path.length+' кл. · ':'')+'Урон '+Math.min(hit,v.total)+' HP · Потери '+lost+(u.weapon==='sling'&&coverBetween(plan.pos,v.pos)?' · Укрытие −25%':'')+(counter?' · Ответ −'+Math.min(counter,u.total)+' HP':' · Без ответа');
+ return v.name+' · '+(u.luck?'Базовый прогноз · ':'')+(plan.path.length?'Сближение '+plan.path.length+' кл. · ':'')+'Урон '+Math.min(hit,v.total)+' HP · Потери '+lost+(u.weapon==='sling'&&coverBetween(plan.pos,v.pos)?' · Укрытие −25%':'')+(counter?' · Ответ −'+Math.min(counter,u.total)+' HP':' · Без ответа');
 }
 function setup(){
  serial++;battleLoadout=loadoutStats();heroes=[{mana:battleLoadout.mana,max:battleLoadout.mana,usedRound:0},{mana:8,max:8,usedRound:0}];heroTarget=null;$('hero-bg').hidden=true;$('history').replaceChildren();$('bookbg').hidden=true;combatFx=[];motion.clear();corpses=[];$('effects')?.replaceChildren();
  const map=scenarios[scenario];obstacles.clear();map.rocks.forEach(k=>obstacles.add(k));
- const allies=plannedArmy(),enemies=templates.filter(t=>t.side===1).map((t,i)=>({...t,pos:[...map.positions[i]],count:map.counts[i]}));
+ const allies=plannedArmy().map(v=>applyBattleAttributes(v,battleLoadout.attr)),enemies=templates.filter(t=>t.side===1).map((t,i)=>({...t,pos:[...map.positions[i]],count:map.counts[i]}));
  units=[...allies,...enemies].map((u,id)=>({...u,id,pos:[...u.pos],total:u.count*u.hp,guard:false,retaliated:false,moved:false,waited:false,readyRound:1,rally:false,ward:false}));armyDirty=false;
  phase='deploy';deployId=allies.length?0:-1;order=[];round=1;index=0;mode='move';busy=false;finished=false;autoBattle=false;
  draw();log('Расставь свои отряды в синей зоне или сразу начни бой.');
@@ -285,7 +309,7 @@ function setup(){
 function startBattle(automatic=false){
  if(phase!=='deploy')return;
  if(!plannedArmy().length){showPage('army');notifyArmy('Добавь хотя бы один отряд в армию.');return}if(armyDirty)setup();
- battleLoadout=loadoutStats();heroes[0].mana=battleLoadout.mana;heroes[0].max=battleLoadout.mana;phase='battle';autoBattle=automatic;log('Сражение началось!');newRound();
+ battleLoadout=loadoutStats();heroes[0].mana=battleLoadout.mana;heroes[0].max=battleLoadout.mana;for(const u of units.filter(v=>v.side===0))Object.assign(u,applyBattleAttributes(u,battleLoadout.attr));phase='battle';autoBattle=automatic;log('Сражение началось!');newRound();
 }
 function deployAt(x,y){
  if(x<0||x>=4||y<0||y>=H||obstacles.has(key(x,y)))return;
@@ -296,7 +320,7 @@ function deployAt(x,y){
  draw();
 }
 function newRound(){mode='move';order=units.filter(live).sort((a,b)=>b.spd-a.spd||a.id-b.id).map(u=>u.id);index=0;for(const u of units){u.retaliated=false;u.moved=false;u.waited=false}draw();runAI()}
-function endCheck(){if(finished)return true;const a=units.some(u=>live(u)&&u.side===0),e=units.some(u=>live(u)&&u.side===1);if(!a||!e){finished=true;busy=false;autoBattle=false;heroTarget=null;$('hero-bg').hidden=true;motion.clear();const reward=finishCampaignBattle(a);log((a?'Победа!':'Поражение.')+' +'+reward.xp+' опыта, +'+reward.gold+' золота. Армия восстановится в следующем бою.');draw();if(page!=='battle')renderHub();return true}return false}
+function endCheck(){if(finished)return true;const a=units.some(u=>live(u)&&u.side===0),e=units.some(u=>live(u)&&u.side===1);if(!a||!e){finished=true;busy=false;autoBattle=false;heroTarget=null;$('hero-bg').hidden=true;motion.clear();const reward=finishCampaignBattle(a);log((a?'Победа!':'Поражение.')+' +'+fmt(reward.xp)+' опыта, +'+fmt(reward.gold)+' золота.'+(reward.levels.length?' Новый боевой уровень '+commanderLevel()+'! Премия начислена.':'')+' Армия восстановится в следующем бою.');draw();if(page!=='battle')renderHub();return true}return false}
 function next(){if(endCheck())return;index++;while(index<order.length&&!live(current()))index++;if(index>=order.length){round++;newRound();return}mode='move';heroTarget=null;draw();runAI()}
 const duration=ms=>ms/battleSpeed;const sleep=ms=>new Promise(resolve=>setTimeout(resolve,duration(ms)));function fxAt(u,label,kind){const layer=$('effects');if(!layer)return;const node=document.createElement('span');node.className='battle-fx '+kind;node.textContent=label;node.style.left=((u.pos[0]+.5)*100/W)+'%';node.style.top=((u.pos[1]+.15)*100/H)+'%';layer.append(node);setTimeout(()=>node.remove(),duration(1100))}async function damage(a,b,special=false,retaliation=false){
 if(!live(a)||!live(b))return;
@@ -316,12 +340,12 @@ if(!reduced){
  await sleep(260);stone.remove();if(token!==serial)return;
  }
 }
-let amount=Math.min(b.total,estimateDamage(a,b,special));if(special)a.readyRound=round+2;const blocked=b.guard||b.ward,boosted=a.rally;a.rally=false;b.guard=false;b.ward=false;
+const lucky=!!a.luck&&Math.random()<a.luck;let amount=Math.min(b.total,Math.max(1,Math.round(estimateDamage(a,b,special)*(lucky?1.5:1))));if(special)a.readyRound=round+2;const blocked=b.guard||b.ward,boosted=a.rally;a.rally=false;b.guard=false;b.ward=false;
 const before=qty(b);b.total=Math.max(0,b.total-amount);const lost=before-qty(b);if(!live(b)){corpses.push({id:b.id,pos:[...b.pos],side:b.side,weapon:b.weapon});motion.delete(b.id)}
 draw();if(live(b))cell(b).classList.add('motion-wounded');
 const sparks=document.createElement('span');sparks.className='hit-sparks';sparks.style.left=((b.pos[0]+.5)*100/W)+'%';sparks.style.top=((b.pos[1]+.3)*100/H)+'%';for(let i=0;i<6;i++){const ray=document.createElement('i');ray.style.setProperty('--angle',(i*60+20)+'deg');sparks.append(ray)}$('effects').append(sparks);setTimeout(()=>sparks.remove(),duration(400));
-fxAt(b,'−'+amount+(lost?' · ☠'+lost:''),lost?'casualty':'hit');
-log(a.name+' → '+b.name+(retaliation?' (ответ)':special?' («'+a.skill+'»)':'')+': −'+amount+' HP, потери '+lost+(blocked?' · защита':'')+(boosted?' · боевой клич':'')+'.');
+fxAt(b,(lucky?'✦ ':'')+'−'+amount+(lost?' · ☠'+lost:''),lost?'casualty':'hit');
+log(a.name+' → '+b.name+(retaliation?' (ответ)':special?' («'+a.skill+'»)':'')+': −'+amount+' HP, потери '+lost+(blocked?' · защита':'')+(boosted?' · боевой клич':'')+(lucky?' · удача!':'')+'.');
 await sleep(440);if(token!==serial)return;
 if(!retaliation&&live(a)&&live(b)&&isCounter(a,b,special)){b.retaliated=true;fxAt(b,'↩ Контратака','retaliate');await damage(b,a,false,true)}
 }
@@ -455,7 +479,7 @@ function estimateDamage(a,b,special,pos=a.pos,targetPos=b.pos){
  const distance=dist(pos,targetPos);
  const defense=Math.max(0,b.def-(special&&a.weapon==='fork'?2:0));
  const penalty=a.weapon==='sling'?(distance===1?.5:distance>=3&&!special?.75:1)*(coverBetween(pos,targetPos)?.75:1):1;
- const base=Math.max(1,Math.round(qty(a)*a.atk*(special?1.5:1)*Math.pow(1.04,a.atk-defense)*penalty*(a.rally?1.3:1)));
+ const base=Math.max(1,Math.round(qty(a)*a.atk*(special?1.5:1)*Math.pow(1.04,a.atk-defense)*penalty*(a.rally?1.3:1)*(1+(a.morale||0))));
  return Math.max(1,Math.round(base*(b.guard?.5:b.ward?1-b.ward:1)));
 }
 function chooseAITarget(u,enemies){
@@ -525,6 +549,43 @@ $('auto').onclick=()=>{
  if(autoBattle)runAI();
 };
 $('move').onclick=()=>{mode='move';draw()};$('attack').onclick=()=>{mode='attack';draw()};$('spell').onclick=()=>{const u=current();if(!u||u.side!==0||busy||finished||autoBattle||!skillReady(u))return;$('bookname').textContent=u.name;$('booktext').textContent=skillDetails[u.weapon]+' Перезарядка: 1 следующий раунд.';$('cast').textContent='✦ '+u.skill+' — выбрать цель';$('bookbg').hidden=false};$('cast').onclick=()=>{if(busy||finished||autoBattle||current()?.side!==0||!skillReady(current()))return;$('bookbg').hidden=true;mode='skill';draw();log('Выбери красного врага для применения умения.')};$('close').onclick=()=>{$('bookbg').hidden=true};$('bookbg').onclick=e=>{if(e.target===$('bookbg'))$('bookbg').hidden=true};document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('bookbg').hidden=true;$('hero-bg').hidden=true;if(heroTarget){heroTarget=null;draw()}}});$('guard').onclick=()=>{current().guard=true;log(current().name+' защищаются.');next()};$('wait').onclick=()=>{const u=current();if(busy||finished||u.side||u.waited||u.moved)return;u.waited=true;order.push(u.id);log(u.name+' ждут.');next()};$('end').onclick=()=>{log('Ход завершён.');next()};$('restart').onclick=()=>{$('bookbg').hidden=true;setup()};const SAVE_KEY='emberfall-solo-campaign-v1';
+const resourceDefs={gold:['🪙','Золото'],wood:['🪵','Дерево'],ore:['⛓','Руда'],mercury:['⚗','Ртуть'],sulfur:['🔶','Сера'],crystals:['🔴','Кристаллы'],gems:['💎','Самоцветы']};
+const resourceKeys=Object.keys(resourceDefs);
+const levelData=[
+ [0,0],[1500,300],[4500,500,1,1],[15000,2000,2,2],[32000,6000,10,10,0,0,5,5],
+ [90000,10000,10,10,1,1,1,1],[190000,20000,10,10,3,3,3,3],[400000,30000,15,15,5,5,5,5],
+ [860000,40000,20,20,10,10,10,10],[1650000,50000,30,30,15,15,15,15],
+ [3000000,80000,40,40,20,20,20,20],[5000000,120000,50,50,30,30,30,30],
+ [8500000,150000,60,60,40,40,40,40],[14500000,200000,70,70,50,50,50,50],
+ [25000000,250000,80,80,60,60,60,60],[43000000,300000,90,90,70,70,70,70],
+ [70000000,350000,100,100,80,80,80,80],[108000000,550000],[160000000,600000],
+ [230000000,650000],[325000000,700000],[500000000,750000],[800000000,800000],
+ [1200000000,850000],[2000000000,900000]
+];
+const levelTable=levelData.map(([xp,...p],i)=>({level:i+1,xp,reward:Object.fromEntries(resourceKeys.map((k,j)=>[k,p[j]||0]))}));
+function levelForXP(xp){let level=1;for(const row of levelTable){if(xp<row.xp)break;level=row.level}return level}
+function levelProgress(xp){const level=levelForXP(xp),base=levelTable[level-1].xp,next=levelTable[level]?.xp;return {level,base,next,progress:next===undefined?1:xp-base,size:next===undefined?1:next-base,left:next===undefined?0:next-xp}}
+function migrateLegacyXP(xp){const oldLevel=Math.min(25,1+Math.floor(xp/100)),base=levelTable[oldLevel-1].xp,next=levelTable[oldLevel]?.xp;return next===undefined?base+Math.max(0,xp-2400):base+Math.floor((xp%100)/100*(next-base))}
+function grantLevelRewards(state){
+ const reached=levelForXP(state.xp),last=Math.min(reached,Math.max(1,state.rewardedLevel||1)),levels=[],bonus=Object.fromEntries(resourceKeys.map(k=>[k,0]));
+ for(let n=last+1;n<=reached;n++){levels.push(n);for(const k of resourceKeys){const amount=levelTable[n-1].reward[k];state[k]+=amount;bonus[k]+=amount}}
+ state.rewardedLevel=reached;return {levels,bonus};
+}
+const attributeDefs={
+ attack:{icon:'⚔',name:'Атака',description:'+1 к атаке всех отрядов за очко.'},
+ defense:{icon:'🛡',name:'Защита',description:'+1 к защите всех отрядов за очко.'},
+ magic:{icon:'🪄',name:'Сила магии',description:'+3 HP урона пепельного удара.'},
+ knowledge:{icon:'📖',name:'Знания',description:'+1 к запасу маны.'},
+ luck:{icon:'✧',name:'Удача',description:'+3% шанс удара на 50% сильнее.'},
+ morale:{icon:'⚜',name:'Боевой дух',description:'+2% урона отрядов за очко.'},
+ initiative:{icon:'⌛',name:'Инициатива',description:'+3% к инициативе всех отрядов.'}
+};
+const attributeKeys=Object.keys(attributeDefs);
+function zeroAttributes(){return Object.fromEntries(attributeKeys.map(k=>[k,0]))}
+function normalizeAttributes(raw,xp){const result=zeroAttributes();let free=levelForXP(xp)-1;for(const k of attributeKeys){const n=Number(raw?.[k]);if(Number.isFinite(n)&&n>0){result[k]=Math.min(free,Math.floor(n));free-=result[k]}}return result}
+function freePoints(){return Math.max(0,commanderLevel()-1-attributeKeys.reduce((n,k)=>n+campaign.attributes[k],0))}
+function effectiveAttributes(){return {...campaign.attributes,attack:1+campaign.attributes.attack}}
+
 const gearCatalog=[
 {id:'blade',slot:'weapon',name:'Походный клинок',icon:'⚔',power:3,mana:0,ward:0,description:'Пепельный удар: +3 HP урона.'},
 {id:'staff',slot:'weapon',name:'Посох тлеющего угля',icon:'🪄',power:1,mana:2,ward:0,description:'Пепельный удар: +1 HP урона. Мана: +2.'},
@@ -538,28 +599,30 @@ const ARMY_SLOTS=7;
 const recruitCatalog={fork:{pool:42,cost:1},club:{pool:28,cost:2},sling:{pool:28,cost:2}};
 const initialSlots=()=>[{type:'fork',count:25},{type:'club',count:18},{type:'sling',count:16},null,null,null,null];
 const spawnSlots=[[2,2],[1,5],[2,8],[1,2],[2,5],[1,8],[3,5]];
-function commandLimit(xp=0){return Math.min(154,93+4*Math.floor(xp/100))}
+function commandLimit(xp=0){return Math.min(154,93+4*(levelForXP(xp)-1))}
 function normalizeArmy(raw,xp){if(!Array.isArray(raw))return initialSlots();const result=Array(ARMY_SLOTS).fill(null),used={fork:0,club:0,sling:0};let points=0;for(let i=0;i<ARMY_SLOTS;i++){const v=raw[i],cat=v&&Object.hasOwn(recruitCatalog,v.type)?recruitCatalog[v.type]:null;if(!cat||!Number.isFinite(v.count)||v.count<=0)continue;const n=Math.min(Math.floor(v.count),cat.pool-used[v.type],Math.floor((commandLimit(xp)-points)/cat.cost));if(n>0){result[i]={type:v.type,count:n};used[v.type]+=n;points+=n*cat.cost}}return result}
-const defaultCampaign=()=>({army:initialSlots(),gold:100,wood:10,ore:10,xp:0,wins:0,losses:0,defeated:0,casualties:0,mastery:{fork:0,club:0,sling:0},equipment:{weapon:'blade',armor:'coat',charm:'charm'},history:[]});
-let storageOK=true;
+const defaultCampaign=()=>({army:initialSlots(),levelSystem:1,rewardedLevel:1,attributes:zeroAttributes(),gold:100,wood:10,ore:10,mercury:0,sulfur:0,crystals:0,gems:0,xp:0,wins:0,losses:0,defeated:0,casualties:0,mastery:{fork:0,club:0,sling:0},equipment:{weapon:'blade',armor:'coat',charm:'charm'},history:[]});
+let storageOK=true,needsLevelSave=false;
 function readCampaign(){
  const fresh=defaultCampaign();try{
   const raw=localStorage.getItem(SAVE_KEY);if(!raw)return fresh;const data=JSON.parse(raw);
   if(!data||typeof data!=='object')return fresh;
-  for(const k of ['gold','wood','ore','xp','wins','losses','defeated','casualties'])if(Number.isFinite(data[k])&&data[k]>=0)fresh[k]=Math.floor(data[k]);
+  for(const k of [...resourceKeys,'xp','wins','losses','defeated','casualties'])if(Number.isFinite(data[k])&&data[k]>=0)fresh[k]=Math.floor(data[k]);
   for(const k of Object.keys(fresh.mastery))if(Number.isFinite(data.mastery?.[k])&&data.mastery[k]>=0)fresh.mastery[k]=Math.floor(data.mastery[k]);
   for(const k of ['weapon','armor','charm'])if(data.equipment?.[k]===null||gearCatalog.some(g=>g.id===data.equipment?.[k]&&g.slot===k))fresh.equipment[k]=data.equipment[k];
-  fresh.army=normalizeArmy(data.army,fresh.xp);
+  if(data.levelSystem!==1){fresh.xp=migrateLegacyXP(fresh.xp);needsLevelSave=true}else if(Number.isFinite(data.rewardedLevel))fresh.rewardedLevel=Math.max(1,Math.min(levelForXP(fresh.xp),Math.floor(data.rewardedLevel)));
+  fresh.attributes=normalizeAttributes(data.attributes,fresh.xp);fresh.army=normalizeArmy(data.army,fresh.xp);
   if(Array.isArray(data.history))fresh.history=data.history.filter(h=>h&&Object.hasOwn(scenarioNames,h.scenario)&&typeof h.win==='boolean'&&['xp','gold','wood','ore','round','defeated','casualties','time'].every(k=>Number.isFinite(h[k])&&h[k]>=0)).slice(0,30);
  }catch(e){storageOK=false}
  return fresh;
 }
 let campaign=readCampaign(),toastTimer=null;
+const migratedLevelRewards=grantLevelRewards(campaign);if(needsLevelSave||migratedLevelRewards.levels.length)saveCampaign();
 function saveCampaign(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(campaign))}catch(e){storageOK=false}}
-function commanderLevel(){return 1+Math.floor(campaign.xp/100)}
+function commanderLevel(){return levelForXP(campaign.xp)}
 function loadoutStats(){
- const equipped=gearCatalog.filter(g=>campaign.equipment[g.slot]===g.id);
- return {power:28+equipped.reduce((n,g)=>n+g.power,0),mana:8+equipped.reduce((n,g)=>n+g.mana,0),ward:Math.min(.75,.4+equipped.reduce((n,g)=>n+g.ward,0))};
+ const equipped=gearCatalog.filter(g=>campaign.equipment[g.slot]===g.id),attr=effectiveAttributes();
+ return {power:28+equipped.reduce((n,g)=>n+g.power,0)+attr.magic*3,mana:8+equipped.reduce((n,g)=>n+g.mana,0)+attr.knowledge,ward:Math.min(.75,.4+equipped.reduce((n,g)=>n+g.ward,0)),attr};
 }
 function heroSkillDescription(id,stats=loadoutStats()){
  if(id==='bolt')return 'Наносит '+stats.power+' HP урона любому вражескому отряду, без контратаки.';
@@ -570,15 +633,16 @@ function finishCampaignBattle(win){
  const ally=units.filter(v=>v.side===0),enemy=units.filter(v=>v.side===1);
  const casualties=ally.reduce((n,v)=>n+v.count-qty(v),0),defeated=enemy.reduce((n,v)=>n+v.count-qty(v),0);
  const tier={meadow:0,pass:1,grove:2}[scenario];
- const reward={xp:(win?65+tier*10:15)+defeated,gold:win?85+defeated+tier*20:10+Math.floor(defeated/2),wood:win?3+tier:0,ore:win?2+tier:0};
+ const reward={xp:(win?200+tier*80:30)+defeated*8,gold:win?85+defeated+tier*20:10+Math.floor(defeated/2),wood:win?3+tier:0,ore:win?2+tier:0};
  campaign.wins+=win?1:0;campaign.losses+=win?0:1;campaign.defeated+=defeated;campaign.casualties+=casualties;
  for(const k of Object.keys(reward))campaign[k]+=reward[k];
+ const promotion=grantLevelRewards(campaign);reward.levels=promotion.levels;reward.levelBonus=promotion.bonus;for(const k of resourceKeys)reward[k]=(reward[k]||0)+promotion.bonus[k];
  for(const weapon of Object.keys(recruitCatalog)){const participating=ally.filter(v=>v.weapon===weapon);if(participating.length)campaign.mastery[weapon]+=(win?15:5)+Math.floor(participating.reduce((n,v)=>n+qty(v),0)/3);}
  campaign.history.unshift({scenario,win,round,defeated,casualties,time:Date.now(),...reward});campaign.history=campaign.history.slice(0,30);
- saveCampaign();renderResourceBar();return reward;
+ saveCampaign();renderResourceBar();if(promotion.levels.length)showLevelBanner(promotion);return reward;
 }
 const fmt=n=>Number(n).toLocaleString('ru-RU');
-function renderResourceBar(){for(const k of ['gold','wood','ore'])$('res-'+k).textContent=fmt(campaign[k]);$('res-level').textContent=commanderLevel()}
+function renderResourceBar(){for(const k of resourceKeys)$('res-'+k).textContent=fmt(campaign[k]);$('res-level').textContent=commanderLevel()}
 function make(tag,cls,txt){
  const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;
 }
@@ -642,7 +706,7 @@ function mergeRecruit(){
  if(other<0)return;campaign.army[other].count+=v.count;campaign.army[recruitSlot]=null;recruitSlot=other;commitArmy();
 }
 function renderRecruitment(){
- const current=campaign.army[recruitSlot],type=current?.type||recruitType,cat=recruitCatalog[type],v=templates.find(t=>t.side===0&&t.weapon===type);
+ const current=campaign.army[recruitSlot],type=current?.type||recruitType,cat=recruitCatalog[type],v=applyBattleAttributes(templates.find(t=>t.side===0&&t.weapon===type),effectiveAttributes());
  const used=armyUsed(),cap=commandLimit(campaign.xp),count=current?.count||0,max=maxRecruit(type,recruitSlot),num=campaign.army.filter(Boolean).length;
  $('army-capacity').textContent=used+' / '+cap;$('army-capacity-fill').style.width=Math.min(100,used/cap*100)+'%';$('army-filled').textContent=num+' / 7';
  $('army-recruit-note').textContent=(phase==='battle'&&!finished?'Изменения применятся после текущего сражения. ':'')+campaign.army.reduce((n,x)=>n+(x?.count||0),0)+' бойцов в армии · '+(cap-used)+' свободных очков командования';
@@ -677,12 +741,64 @@ function renderRecruitment(){
 }
 $('army-clear').onclick=()=>{campaign.army=Array(ARMY_SLOTS).fill(null);recruitSlot=0;recruitType='fork';commitArmy()};
 $('army-default').onclick=()=>{campaign.army=initialSlots();recruitSlot=0;recruitType='fork';commitArmy()};
+function applyBattleAttributes(u,attr){
+ const t=templates.find(t=>t.side===0&&t.weapon===u.weapon);
+ if(!t||u.side!==0)return u;
+ return {...u,atk:t.atk+attr.attack,def:t.def+attr.defense,spd:Number((t.spd*(1+attr.initiative*.03)).toFixed(2)),luck:attr.luck*.03,morale:attr.morale*.02};
+}
+function rewardTokens(target,reward){
+ target.replaceChildren();for(const k of resourceKeys){const n=reward[k]||0;if(!n)continue;const token=make('span','level-token');token.title=resourceDefs[k][1];token.append(make('i','',resourceDefs[k][0]),make('b','',fmt(n)));target.append(token)}
+}
+function renderLevels(){
+ const lp=levelProgress(campaign.xp);
+ $('level-now').textContent=lp.level+' / 25';$('level-total-xp').textContent=fmt(campaign.xp);$('level-xp-left').textContent=lp.next===undefined?'Максимум':fmt(lp.left);
+ const progress=$('level-progress');progress.replaceChildren();
+ if(lp.next===undefined)progress.append(progressRow('Максимальный боевой уровень',1,1,'green'),make('p','level-next-note','Все 25 уровней достигнуты.'));
+ else progress.append(progressRow('Прогресс к уровню '+(lp.level+1),lp.progress,lp.size),make('p','level-next-note','Следующий уровень при '+fmt(lp.next)+' общего опыта. +1 свободное очко.'));
+ const tbody=$('level-rows');tbody.replaceChildren();
+ for(const row of levelTable){
+  const state=row.level===lp.level?'current-level':row.level===lp.level+1?'next-level':row.level<lp.level?'reached-level':'';
+  const tr=make('tr',state),lv=make('td','',String(row.level)),xp=make('td','',fmt(row.xp)),reward=make('td'),tokens=make('div','level-rewards');
+  if(state)lv.append(make('small','level-state',row.level===lp.level?'Текущий':row.level===lp.level+1?'Следующий':'Получен'));
+  rewardTokens(tokens,row.reward);if(row.level===1)tokens.append(make('span','', '—'));else tokens.append(make('span','level-token','+1 очко'));
+  reward.append(tokens);tr.append(lv,xp,reward);tbody.append(tr);
+ }
+}
+function showLevelBanner(promotion){
+ if(!promotion.levels.length)return;
+ $('level-banner-title').textContent='✦ Боевой уровень '+commanderLevel();
+ $('level-banner-text').textContent='Получено уровней: '+promotion.levels.length+'. Свободных очков: +'+promotion.levels.length+'. Премия зачислена.';
+ rewardTokens($('level-banner-rewards'),promotion.bonus);$('level-banner').hidden=false;
+}
+function statValue(k,a){if(k==='luck')return '+'+(a[k]*3)+'%';if(k==='morale')return '+'+(a[k]*2)+'%';if(k==='initiative')return '+'+(a[k]*3)+'%';return '+'+a[k]}
+function updateAttributes(){
+ if(phase==='deploy'){battleLoadout=loadoutStats();heroes[0].mana=battleLoadout.mana;heroes[0].max=battleLoadout.mana;for(const u of units.filter(v=>v.side===0))Object.assign(u,applyBattleAttributes(u,battleLoadout.attr))}
+ saveCampaign();renderHub();
+}
+function allocateAttribute(key){
+ if(!attributeKeys.includes(key)||freePoints()<=0)return;
+ campaign.attributes[key]++;updateAttributes();
+}
+function resetAttributes(){campaign.attributes=zeroAttributes();updateAttributes()}
+function renderAttributes(){
+ const el=$('hero-attributes'),attr=effectiveAttributes(),free=freePoints();el.replaceChildren();
+ const summary=make('div','stat-points');summary.append(make('span','','Свободные очки'),make('b','',String(free)));el.append(summary);
+ for(const k of attributeKeys){
+  const def=attributeDefs[k],row=make('div','stat-alloc-row'),name=make('div'),plus=make('button','stat-add','+');
+  name.append(make('span','stat-alloc-name',def.name),make('small','stat-alloc-text',def.description));
+  plus.type='button';plus.title='Повысить: '+def.name;plus.setAttribute('aria-label',plus.title);plus.disabled=free===0;plus.onclick=()=>allocateAttribute(k);
+  row.append(make('span','stat-icon',def.icon),name,make('span','stat-alloc-value',statValue(k,attr)),plus);el.append(row)
+ }
+ const reset=make('button','btn stat-reset','Сбросить характеристики');reset.type='button';reset.disabled=attributeKeys.every(k=>campaign.attributes[k]===0);reset.onclick=resetAttributes;el.append(reset);
+ el.append(make('p','stat-alloc-note','Базовая атака +1 сохраняется при сбросе.'+(phase==='battle'&&!finished?' Изменения применятся со следующего боя.':' За уровень начисляется одно очко.')));
+}
+$('level-banner-close').onclick=()=>{$('level-banner').hidden=true};
 function renderHub(){
  renderResourceBar();const stats=loadoutStats(),level=commanderLevel();
  $('profile-name').textContent='Deyxeno';
  $('profile-level').textContent='Уровень '+level+' · Пепельный странник';
  renderSlots($('equip-left'),['head','weapon','armor']);renderSlots($('equip-right'),['charm','shield','boots']);
- const vitals=$('profile-vitals');vitals.replaceChildren(progressRow('Опыт до следующего уровня',campaign.xp%100,100),progressRow('Готовность к новому бою',100,100,'green'),progressRow('Мана в новом бою',stats.mana,stats.mana,'blue'));
+ const vitals=$('profile-vitals'),lp=levelProgress(campaign.xp);vitals.replaceChildren(statRow('Всего боевого опыта',fmt(campaign.xp)),progressRow(lp.next===undefined?'Максимальный уровень':'Опыт до следующего уровня',lp.progress,lp.size),progressRow('Готовность к новому бою',100,100,'green'),progressRow('Мана в новом бою',stats.mana,stats.mana,'blue'));
  const strip=$('hero-stat-strip');strip.replaceChildren();for(const [name,value] of [['Удар',stats.power],['Мана',stats.mana],['Печать',Math.round(stats.ward*100)+'%']]){const e=make('div');e.append(make('b','',String(value)),make('small','',name));strip.append(e)}
  const army=$('home-army');army.replaceChildren();
  for(const v of plannedArmy()){
@@ -694,7 +810,7 @@ function renderHub(){
   const xp=campaign.mastery[weapon];mastery.append(statRow(name,'Ур. '+(1+Math.floor(xp/100))),progressRow('Опыт',xp%100,100));
  }
  const statsEl=$('home-stats');statsEl.replaceChildren(statRow('Сражений',fmt(campaign.wins+campaign.losses)),statRow('Победы',fmt(campaign.wins)),statRow('Поражения',fmt(campaign.losses)),statRow('Побеждено бойцов',fmt(campaign.defeated)),statRow('Потери своих',fmt(campaign.casualties)));
- $('home-supplies').replaceChildren(statRow('Золото',fmt(campaign.gold)),statRow('Дерево',fmt(campaign.wood)),statRow('Руда',fmt(campaign.ore)));
+ $('home-supplies').replaceChildren(...resourceKeys.map(k=>statRow(resourceDefs[k][1],fmt(campaign[k]))));renderAttributes();renderLevels();
  renderHistory($('home-history'),3);renderHistory($('history-detail'),30);
  const items=$('inventory-items');items.replaceChildren();
  for(const item of gearCatalog){
@@ -711,14 +827,14 @@ function renderHub(){
  if(!storageOK)$('history-detail').append(make('p','home-empty','Хранилище браузера недоступно. Прогресс сохранится только до закрытия страницы.'));
 }
 function showPage(next){
- if(!['home','battle','army','inventory','skills','history'].includes(next))return;
+ if(!['home','battle','army','inventory','skills','history','levels'].includes(next))return;
  if(page==='battle'&&next!=='battle'){autoBattle=false;heroTarget=null;$('hero-bg').hidden=true;$('bookbg').hidden=true}
  page=next;
- for(const key of ['home','battle','army','inventory','skills','history'])$(key+'-view').hidden=key!==next;
+ for(const key of ['home','battle','army','inventory','skills','history','levels'])$(key+'-view').hidden=key!==next;
  document.querySelectorAll('.solo-nav [data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===next);b.setAttribute('aria-current',b.dataset.page===next?'page':'false')});
  if(next==='battle'){if((finished||phase==='deploy')&&!plannedArmy().length){showPage('army');notifyArmy('Добавь хотя бы один отряд.');return}if(finished||phase==='deploy'&&armyDirty)setup();else if(!busy)draw()}else renderHub();
  window.scrollTo(0,0);
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
-setup();showPage('home');
+setup();showPage('home');if(migratedLevelRewards.levels.length)showLevelBanner(migratedLevelRewards);
 </script></body></html>
