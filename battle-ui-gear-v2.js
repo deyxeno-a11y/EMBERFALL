@@ -132,12 +132,16 @@ function tick(){
  if(e.kind==='wave'){mount();$('ef-action').textContent='Следующая волна!';addLog('Волна '+e.wave);schedule(850/ui.speed);return;}
  const span=action(e);schedule(span);
 }
-function finish(result,reason=''){
+async function finish(result,reason=''){
  if(ui.result)return;
  clearTimeout(ui.timer);clearFX();refresh();ui.result=result;ui.paused=false;
- const reward=ui.onFinish?.(result)||{};
+ const token=animToken;let reward={};
+ $('ef-pause').disabled=true;$('ef-retreat').disabled=true;$('ef-action').textContent='Сервер проверяет бой…';
+ try{reward=await ui.onFinish?.(result)||{};if(token!==animToken||!ui.fight)return;result=reward.serverResult||result;ui.result=result;}
+ catch(e){if(token!==animToken||!ui.fight)return;result='error';ui.result=result;reason=e.message+' · вернитесь в Атлас и продолжите бой.';}
+
  $('ef-pause').disabled=true;$('ef-retreat').disabled=true;
- $('ef-result').hidden=false;$('ef-result-title').textContent=result==='win'?'Победа':result==='retreat'?'Отступление':'Поражение';
+ $('ef-result').hidden=false;$('ef-result-title').textContent=result==='win'?'Победа':result==='retreat'?'Отступление':result==='error'?'Связь с сервером':'Поражение';
  $('ef-result-title').className=result==='win'?'win':'loss';
  $('ef-result-text').textContent=result==='win'?'+'+fmt(reward.gold||0)+' золота · +'+fmt(reward.xp||0)+' опыта герою и картам':reason||'Награды не получены. Можно повторить этап.';
  const loot=$('ef-drop');loot.replaceChildren();loot.hidden=!(result==='win'&&reward.drop);
@@ -199,6 +203,7 @@ $('ef-retreat').onclick=()=>{if(!ui.fight||ui.result)return;if($('ef-retreat').t
 $('ef-return').onclick=close;
 window.EmberBattleUI={start,team,collection,abort(){if(ui.fight){clearTimeout(ui.timer);clearFX();animToken++;ui.fight=null;ui.result=null;showView('atlas');}},showView};
 })();
+
 
 
 

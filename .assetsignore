@@ -1,0 +1,5 @@
+supabase/
+online/
+tests/
+README*
+deployment-check.txt
