@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
-const ui={fight:null,timer:null,paused:false,speed:2,result:null,onFinish:null,onClose:null,returnView:'atlas'};
-let cards=new Map(),animToken=0;
+const ui={fight:null,timer:null,paused:false,speed:1,result:null,onFinish:null,onClose:null,returnView:'atlas'};
+let cards=new Map(),animToken=0,impactTimer=0;
 const fmt=n=>Math.round(n).toLocaleString('ru-RU');
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function showView(view){
@@ -11,23 +11,23 @@ function showView(view){
 function makeCard(c,combat){
  const el=node('article','ef-card '+(c.side||'ally')+(c.type==='boss'?' is-boss':'')+(c.id==='hero'?' is-hero':''));el.style.setProperty('--accent',c.color);
  const portrait=node('div','ef-portrait');
- const portraitSlots={hero:[0,0],tank:[50,0],mage:[100,0],rogue:[0,100],heal:[50,100],buff:[100,100],necro:[0,0,2],berserk:[50,0,2],frost:[100,0,2],ranger:[0,100,2],ward:[50,100,2],venom:[100,100,2],storm:[0,0,3],sand:[50,0,3],duelist:[100,0,3],alch:[0,100,3],moon:[50,100,3],voidknight:[100,100,3]};
+ const portraitSlots={hero:[0,0],tank:[50,0],mage:[100,0],rogue:[0,100],heal:[50,100],buff:[100,100],necro:[0,0,2],berserk:[50,0,2],frost:[100,0,2],ranger:[0,100,2],ward:[50,100,2],venom:[100,100,2],storm:[0,0,3],sand:[50,0,3],duelist:[100,0,3],alch:[0,100,3],moon:[50,100,3],voidknight:[100,100,3],phoenix:[0,0,4],inquisitor:[50,0,4],druid:[100,0,4],runesmith:[0,100,4],specter:[50,100,4],oracle:[100,100,4]};
  const slot=portraitSlots[c.id];
  if(slot&&c.side!=='enemy'){
   portrait.classList.add('has-art','portrait-'+c.id);
   const art=node('div','ef-art');art.style.setProperty('--cell-x',slot[0]+'%');art.style.setProperty('--cell-y',slot[1]+'%');
-  if(slot[2]===2)art.classList.add('ef-art-new');if(slot[2]===3)art.classList.add('ef-art-third');art.setAttribute('role','img');art.setAttribute('aria-label','Портрет: '+c.name);
+  if(slot[2]===2)art.classList.add('ef-art-new');if(slot[2]===3)art.classList.add('ef-art-third');if(slot[2]===4)art.classList.add('ef-art-fourth');art.setAttribute('role','img');art.setAttribute('aria-label','Портрет: '+c.name);
   const aura=node('div','ef-aura');aura.setAttribute('aria-hidden','true');
   const motes=node('div','ef-motes');motes.setAttribute('aria-hidden','true');for(let i=0;i<4;i++)motes.append(node('i'));
   portrait.append(art,aura,motes);
  }else portrait.append(node('i','ef-emblem',c.icon));
  if(c.id==='hero')portrait.append(node('span','ef-hero-label','Главный герой'));portrait.append(node('small','ef-role',c.role));el.append(portrait,node('strong','ef-name',c.name));
  if(combat){
-  const hp=node('div','ef-hp'),fill=node('span');hp.append(fill);
+  const hp=node('div','ef-hp'),fill=node('span'),shieldFill=node('i','ef-shield-fill');hp.append(fill,shieldFill);
   const hptext=node('small','ef-hptext');const meter=node('div','ef-meter'),mf=node('span');meter.append(mf);
   const status=node('small','ef-status');const floats=node('div','ef-floats');
   el.append(hp,hptext,meter,status,floats);
-  cards.set(c.id,{el,fill,hptext,mf,status,floats});
+  cards.set(c.id,{el,fill,shieldFill,hptext,mf,status,floats,portrait});
  }else{
   el.append(node('small','ef-level','Ур. '+c.level+(c.id!=='hero'?' · '+('★'.repeat(c.rank||1)):'')),node('div','ef-statline','HP '+fmt(c.hp)+' · АТК '+fmt(c.atk)),node('div','ef-statline','ЗАЩ '+fmt(c.def)+' · СКР '+c.speed),node('small','ef-skills',c.basic+' · '+c.special));
  }
@@ -39,37 +39,87 @@ function refresh(){
   const x=cards.get(c.id);if(!x)continue;
   x.fill.style.width=(c.hp/c.maxHp*100)+'%';x.hptext.textContent=fmt(c.hp)+' / '+fmt(c.maxHp);
   x.mf.style.width=Math.min(100,c.meter)+'%';x.el.classList.toggle('dead',c.hp<=0);
-  x.status.textContent=c.hp<=0?'Побеждён':[c.shield?'Щит '+fmt(c.shield):'',c.buff?'АТК ↑':'',c.phase?'Ярость':'',c.poison?'Яд '+c.poison:'',c.taunt?'Провокация':'',c.armorBreak?'ЗАЩ ↓':''].filter(Boolean).join(' · ')||('Навык '+(c.cd===0?'готов':c.cd));
+  x.shieldFill.style.width=Math.min(100,c.shield/c.maxHp*100)+'%';
+  const statuses=c.hp<=0?[]:[
+    [c.shield,'shield','⛨','Щит '+fmt(c.shield)], [c.buff,'buff','↑','Атака ↑'], [c.fortify,'buff','⛨','Защита ↑'], [c.focus,'buff','✦','Крит ↑'], [c.regen,'heal','✚','Регенерация '+c.regen], [c.taunt,'shield','◎','Провокация'], [c.phase,'debuff','!','Ярость'], [c.poison,'debuff','☣','Яд '+c.poison], [c.slow,'debuff','↓','Скорость ↓'], [c.armorBreak,'debuff','⇩','Защита ↓']
+  ].filter(s=>s[0]);
+  x.el.classList.toggle('has-shield',c.hp>0&&c.shield>0);x.el.classList.toggle('has-buff',statuses.some(s=>s[1]==='buff'||s[1]==='heal'));x.el.classList.toggle('has-debuff',statuses.some(s=>s[1]==='debuff'));
+  const key=c.hp<=0?'dead':statuses.map(s=>s[3]).join('|')||'cd'+c.cd;
+  if(x.status.dataset.key!==key){x.status.dataset.key=key;x.status.replaceChildren();if(c.hp<=0)x.status.textContent='Побеждён';else if(!statuses.length)x.status.textContent=c.cd===0?'Навык готов':'Навык '+c.cd;else for(const s of statuses){const p=node('span','ef-status-chip '+s[1],s[2]+' '+s[3]);p.title=s[3];x.status.append(p);}}
  }
  $('ef-wave').textContent='Волна '+ui.fight.wave+' / '+ui.fight.maxWaves;
  $('ef-turn').textContent='Ход '+ui.fight.turn;
 }
 function mount(){
- cards.clear();$('ef-enemies').replaceChildren(...ui.fight.enemies.map(c=>makeCard(c,true)));
+ clearFX();cards.clear();$('ef-enemies').replaceChildren(...ui.fight.enemies.map(c=>makeCard(c,true)));
  $('ef-allies').replaceChildren(...ui.fight.allies.map(c=>makeCard(c,true)));refresh();
 }
 function addLog(str){
  const e=node('div','',str);$('ef-log').prepend(e);while($('ef-log').children.length>30)$('ef-log').lastChild.remove();
 }
-function skillFX(e,actor){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const arena=$('battle-view'),origin=cards.get(e.actor)?.el;if(!origin)return;const rect=arena.getBoundingClientRect(),a=origin.getBoundingClientRect(),type=e.skill==='Яд'?'venom':actor.type||'sweep';const palette={sweep:'#ffbc63',guard:'#a8d9ff',fire:'#ff7138',assassin:'#c69aff',heal:'#9cffb9',buff:'#75eaff',revive:'#61e8a2',berserk:'#ff465c',frost:'#a8eaff',volley:'#b8ef79',ward:'#ffe49a',venom:'#bc72f5',boss:'#ff6550',storm:'#8ceeff',sand:'#ffcc83',duelist:'#ff567a',alch:'#7dffad',moon:'#d5b6ff',voidknight:'#9168ff'};const color=palette[type]||'#ffcf88';const layer=node('div','ef-fx-layer');layer.style.setProperty('--fx',color);layer.style.setProperty('--duration',Math.max(180,650/ui.speed)+'ms');arena.append(layer);const center=r=>[r.left-rect.left+r.width/2,r.top-rect.top+r.height/2];const [ax,ay]=center(a);const targets=[...new Set(e.effects.map(h=>h.id))];for(const id of targets){const target=cards.get(id)?.el;if(!target)continue;const [tx,ty]=center(target.getBoundingClientRect());const support=e.effects.some(h=>h.id===id&&['heal','shield'].includes(h.kind))||['buff','moon','alch'].includes(type);const impact=node('div','ef-fx-impact fx-'+type+(e.special?' fx-special':'')+(support?' fx-support':''));impact.style.left=tx+'px';impact.style.top=ty+'px';layer.append(impact);if(e.special){const sigil=node('div','ef-fx-sigil fx-'+type);sigil.style.left=tx+'px';sigil.style.top=ty+'px';for(let j=0;j<3;j++){const ring=node('i','');ring.style.setProperty('--i',j);sigil.append(ring)}layer.append(sigil);if(['assassin','volley','fire','frost','storm','duelist','voidknight'].includes(type)){for(let j=0;j<3;j++){const shard=node('i','ef-fx-shard fx-'+type);shard.style.left=tx+'px';shard.style.top=ty+'px';shard.style.setProperty('--rot',(j*65-65)+'deg');shard.style.animationDelay=j*55+'ms';layer.append(shard)}}}const count=e.special?9:4;for(let i=0;i<count;i++){const p=node('i','ef-fx-particle');const angle=i/count*Math.PI*2;p.style.setProperty('--dx',Math.cos(angle)*(e.special?65:32)+'px');p.style.setProperty('--dy',Math.sin(angle)*(e.special?65:32)+'px');p.style.left=tx+'px';p.style.top=ty+'px';p.style.animationDelay=(i%3)*25+'ms';layer.append(p)}if(id!==e.actor){const beam=node('div','ef-fx-beam fx-'+type);beam.style.left=ax+'px';beam.style.top=ay+'px';beam.style.width=Math.hypot(tx-ax,ty-ay)+'px';beam.style.setProperty('--angle',Math.atan2(ty-ay,tx-ax)+'rad');layer.append(beam);if(['fire','frost','volley','venom','revive','buff','heal','storm','alch','moon'].includes(type)){const bolt=node('i','ef-fx-bolt fx-'+type);bolt.style.left=ax+'px';bolt.style.top=ay+'px';bolt.style.setProperty('--travel-x',(tx-ax)+'px');bolt.style.setProperty('--travel-y',(ty-ay)+'px');layer.append(bolt)}}}setTimeout(()=>layer.remove(),850)}
-function action(e){
- const a=cards.get(e.actor);if(a){a.el.classList.remove('acting','cast');void a.el.offsetWidth;a.el.classList.add('acting');if(e.special)a.el.classList.add('cast');}
- const character=[...ui.fight.allies,...ui.fight.enemies].find(c=>c.id===e.actor);
- const attacker=cards.get(e.actor)?.el;const target=cards.get(e.effects.find(h=>h.kind==='damage'&&h.id!==e.actor)?.id)?.el;
- if(attacker&&typeof attacker.animate==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const a=attacker.getBoundingClientRect(),b=target?.getBoundingClientRect();const dx=b?b.left+b.width/2-a.left-a.width/2:0,dy=b?b.top+b.height/2-a.top-a.height/2:0;const distance=Math.hypot(dx,dy)||1,melee=['sweep','guard','assassin','berserk','boss','duelist','sand','voidknight'].includes(character.type)&&!!target,reach=melee?Math.min(distance*.23,46):8;const vx=dx/distance*reach,vy=dy/distance*reach;attacker.getAnimations().filter(an=>an.id==='ef-strike').forEach(an=>an.cancel());const motion=attacker.animate([{transform:'translate(0,0) scale(1)',offset:0},{transform:'translate('+(-vx*.22)+'px,'+(-vy*.22)+'px) scale(.97)',offset:.19},{transform:'translate('+vx+'px,'+vy+'px) scale('+(e.special?1.09:1.045)+')',offset:.43},{transform:'translate('+vx*.3+'px,'+vy*.3+'px) scale(1.015)',offset:.65},{transform:'translate(0,0) scale(1)',offset:1}],{duration:Math.max(180,(e.special?760:510)/ui.speed),easing:'ease-in-out'});motion.id='ef-strike';}
- skillFX(e,character);
- $('ef-action').textContent=character.name+' · '+e.skill;
- $('ef-action').classList.toggle('special',e.special);
- addLog(character.name+' — '+e.skill);
- const grouped=new Map();
- for(const hit of e.effects){const arr=grouped.get(hit.id)||[];arr.push(hit);grouped.set(hit.id,arr);}
- for(const [id,hits] of grouped){
-  const x=cards.get(id);if(!x)continue;const first=hits[0],isDamage=first.kind==='damage';
-  x.el.classList.remove('impact','recover');void x.el.offsetWidth;x.el.classList.add(isDamage?'impact':'recover');
-  const damage=hits.filter(h=>h.kind==='damage'),heal=hits.filter(h=>h.kind==='heal'),others=hits.filter(h=>h.kind!=='damage'&&h.kind!=='heal');const parts=[];if(damage.length)parts.push(damage.length===1?damage[0].text:'−'+damage.reduce((sum,h)=>sum+h.amount,0)+' ×'+damage.length);if(heal.length)parts.push(heal.length===1?heal[0].text:'+'+heal.reduce((sum,h)=>sum+h.amount,0));parts.push(...others.map(h=>h.text));const label=node('b','ef-float '+first.kind+(hits.some(h=>h.crit)?' crit':''),parts.join(' · '));
-  x.floats.replaceChildren(label);if(isDamage&&x.el.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const p=x.el.querySelector('.ef-portrait');if(p)p.animate([{transform:'translateX(0)',filter:'brightness(1)'},{transform:'translateX(-3px)',filter:'brightness(1.65)'},{transform:'translateX(3px)',filter:'brightness(.85)'},{transform:'translateX(0)',filter:'brightness(1)'}],{duration:Math.max(130,320/ui.speed),delay:Math.max(40,140/ui.speed)});}
+const motionReduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SKILL_COLORS={sweep:'#ffbc63',guard:'#a8d9ff',fire:'#ff7138',assassin:'#c69aff',heal:'#9cffb9',buff:'#75eaff',revive:'#61e8a2',berserk:'#ff465c',frost:'#a8eaff',volley:'#b8ef79',ward:'#ffe49a',venom:'#bc72f5',boss:'#ff6550',storm:'#8ceeff',sand:'#ffcc83',duelist:'#ff567a',alch:'#7dffad',moon:'#d5b6ff',voidknight:'#9168ff',phoenix:'#ffab42',inquisitor:'#d7b9ff',druid:'#86f9a3',runesmith:'#70d8ff',specter:'#cbb0ff',oracle:'#ffe38d'};
+const EFFECT_COLORS={damage:'#ff694f',crit:'#ffcf63',heal:'#6cff9b',shield:'#75d9ff',buff:'#f7d576',debuff:'#c68aff'};
+const MELEE=new Set(['sweep','guard','assassin','berserk','boss','duelist','sand','voidknight','phoenix','inquisitor','runesmith','specter']);
+function clearFX(){clearTimeout(impactTimer);impactTimer=0;const a=$('battle-view');a.querySelectorAll('.ef-fx-layer,.ef-contact').forEach(n=>n.remove());}
+function resetAction(){for(const x of cards.values()){x.el.classList.remove('acting','cast','impact','recover','fx-target');x.floats.replaceChildren();x.portrait.querySelectorAll('.ef-contact').forEach(n=>n.remove());}}
+function effectKind(hits){return hits.some(h=>h.kind==='damage'&&(h.amount>0||!h.blocked))?(hits.some(h=>h.crit)?'crit':'damage'):hits.some(h=>h.kind==='damage'&&h.blocked)||hits.some(h=>h.kind==='shield')?'shield':hits.some(h=>h.kind==='heal')?'heal':hits.some(h=>h.kind==='debuff')?'debuff':'buff';}
+function travelFX(e,character,grouped,timing){
+ if(motionReduced())return;
+ const arena=$('battle-view'),source=cards.get(e.actor)?.portrait;if(!source)return;
+ const r=arena.getBoundingClientRect(),rect=source.getBoundingClientRect(),ax=rect.left-r.left+rect.width/2,ay=rect.top-r.top+rect.height/2;
+ const layer=node('div','ef-fx-layer ef-travel-layer');arena.append(layer);
+ const type=character.type||'sweep';
+ for(const [id,hits] of grouped){const x=cards.get(id);if(!x||id===e.actor)continue;
+  const dest=x.portrait.getBoundingClientRect(),tx=dest.left-r.left+dest.width/2,ty=dest.top-r.top+dest.height/2,category=effectKind(hits);
+  const support=!hits.some(h=>h.kind==='damage');const color=support?EFFECT_COLORS[category]:SKILL_COLORS[type]||EFFECT_COLORS[category];
+  const beam=node('i','ef-trail '+(support?'support':'attack')+' fx-'+type);
+  beam.style.cssText='left:'+ax+'px;top:'+ay+'px;width:'+Math.hypot(tx-ax,ty-ay)+'px;--angle:'+Math.atan2(ty-ay,tx-ax)+'rad;--fx:'+color+';--flight:'+timing+'ms';layer.append(beam);
+  const bolt=node('i','ef-flight-bolt '+(support?'support':'attack')+' fx-'+type);
+  bolt.style.cssText='left:'+ax+'px;top:'+ay+'px;--travel-x:'+(tx-ax)+'px;--travel-y:'+(ty-ay)+'px;--fx:'+color+';--flight:'+timing+'ms';layer.append(bolt);
  }
- refresh();
+ setTimeout(()=>layer.remove(),timing+100);
+}
+function animateAttacker(e,character,target,timing){
+ const attacker=cards.get(e.actor)?.el;if(!attacker)return;attacker.classList.add('acting');if(e.special)attacker.classList.add('cast');
+ if(motionReduced()||!attacker.animate)return;
+ const a=attacker.getBoundingClientRect(),b=target?.getBoundingClientRect(),dx=b?b.left+b.width/2-a.left-a.width/2:0,dy=b?b.top+b.height/2-a.top-a.height/2:0,dist=Math.hypot(dx,dy)||1;
+ const melee=MELEE.has(character.type)&&!!b,reach=melee?Math.min(dist*.34,72):b?9:0,vx=dx/dist*reach,vy=dy/dist*reach;
+ attacker.getAnimations().filter(an=>an.id==='ef-strike').forEach(an=>an.cancel());
+ const motion=attacker.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate('+(-vx*.26)+'px,'+(-vy*.26)+'px) scale(.96)',offset:.16},{transform:'translate('+vx+'px,'+vy+'px) scale('+(e.special?1.12:1.06)+')',offset:.44},{transform:'translate('+vx*.21+'px,'+vy*.21+'px) scale(1.02)',offset:.68},{transform:'translate(0,0) scale(1)'}],{duration:timing,easing:'ease-in-out'});motion.id='ef-strike';
+}
+function contact(x,kind,type,special,duration){
+ if(motionReduced())return;
+ const ring=node('div','ef-contact '+kind+' fx-'+type+(special?' special':''));ring.style.setProperty('--feedback',EFFECT_COLORS[kind]);ring.style.setProperty('--contact-time',duration+'ms');
+ const halo=node('i','ef-contact-ring'),symbol=node('i','ef-contact-symbol',kind==='heal'?'✚':kind==='shield'?'⛨':kind==='buff'?'↑':kind==='debuff'?'↓':kind==='crit'?'✦':'');ring.append(halo,symbol);
+ if(kind==='damage'||kind==='crit'){const slash=node('i','ef-contact-slash');ring.append(slash);if(special){const s=node('i','ef-contact-slash second');ring.append(s);}}
+ x.portrait.append(ring);setTimeout(()=>ring.remove(),duration+80);
+ if(x.portrait.animate){const damage=kind==='damage'||kind==='crit',key=damage?[{transform:'translateX(0)',filter:'brightness(1)'},{transform:'translateX(-4px)',filter:'brightness(1.7)'},{transform:'translateX(4px)',filter:'brightness(.8)'},{transform:'translateX(0)',filter:'brightness(1)'}]:[{filter:'brightness(1)'},{filter:'brightness(1.45)'},{filter:'brightness(1)'}];x.portrait.animate(key,{duration:Math.min(400,duration),easing:'ease-out'});}
+}
+function showFeedback(x,hits,type,special,duration){
+ const kind=effectKind(hits),damage=hits.filter(h=>h.kind==='damage'),heal=hits.filter(h=>h.kind==='heal'),shield=hits.filter(h=>h.kind==='shield');
+ const parts=[],sum=(arr,k)=>arr.reduce((n,h)=>n+(h[k]||0),0),critical=damage.some(h=>h.crit);
+ if(damage.length){const n=sum(damage,'amount');if(n>0||!sum(damage,'blocked'))parts.push([critical?'crit':'damage',(critical?'КРИТ ':'')+'−'+fmt(n)+(damage.length>1?' ×'+damage.length:'')]);if(sum(damage,'blocked'))parts.push(['shield','БЛОК '+fmt(sum(damage,'blocked'))]);}
+ if(heal.length){const n=sum(heal,'amount');if(n>0||heal.some(h=>h.tag==='revive'))parts.push(['heal',(heal.some(h=>h.tag==='revive')?'ВОСКРЕШЕНИЕ +':'+')+fmt(n)]);}
+ if(shield.length&&sum(shield,'amount')>0)parts.push(['shield','ЩИТ +'+fmt(sum(shield,'amount'))]);
+ for(const h of hits.filter(h=>h.kind==='buff'||h.kind==='debuff'))parts.push([h.kind,h.text]);
+ if(!parts.length)return;
+ x.el.classList.add('fx-target');x.floats.replaceChildren();const stack=node('div','ef-feedback-stack');stack.style.setProperty('--feedback-time',duration+'ms');
+ for(const [k,label] of parts){const p=node('b','ef-feedback '+k,label);stack.append(p);}
+ x.floats.append(stack);contact(x,kind,type,special,duration);if(parts.some(p=>p[0]==='debuff')&&kind!=='debuff')contact(x,'debuff',type,special,duration);
+}
+function action(e){
+ resetAction();const character=[...ui.fight.allies,...ui.fight.enemies].find(c=>c.id===e.actor);if(!character)return 300;
+ const grouped=new Map();for(const h of e.effects){const arr=grouped.get(h.id)||[];arr.push(h);grouped.set(h.id,arr);}
+ const speed=ui.speed,span=Math.max(300,Math.round((e.special?1120:760)/speed)),impact=Math.max(70,Math.round(span*.36)),visible=Math.max(300,span-impact+100);
+ const target=cards.get(e.effects.find(h=>h.kind==='damage'&&h.id!==e.actor)?.id)?.el;
+ const selfOnly=e.skill==='Яд';if(!selfOnly){animateAttacker(e,character,target,span);travelFX(e,character,grouped,impact);}
+ $('ef-action').textContent=character.name+' · '+e.skill;$('ef-action').classList.toggle('special',e.special);
+ addLog(character.name+' — '+e.skill);
+ const token=animToken;clearTimeout(impactTimer);
+ const apply=()=>{impactTimer=0;if(token!==animToken||!ui.fight||ui.result)return;for(const [id,hits] of grouped){const x=cards.get(id);if(x)showFeedback(x,hits,character.type,e.special,visible);}refresh();};
+ if(motionReduced())apply();else impactTimer=setTimeout(apply,selfOnly?0:impact);
+ return span;
 }
 function schedule(delay){
  clearTimeout(ui.timer);if(ui.paused||!ui.fight||ui.result)return;
@@ -80,11 +130,11 @@ function tick(){
  const e=ui.fight.step();
  if(e.kind==='end'){finish(e.result,e.reason);return;}
  if(e.kind==='wave'){mount();$('ef-action').textContent='Следующая волна!';addLog('Волна '+e.wave);schedule(850/ui.speed);return;}
- action(e);schedule((e.special?850:560)/ui.speed);
+ const span=action(e);schedule(span);
 }
 function finish(result,reason=''){
  if(ui.result)return;
- clearTimeout(ui.timer);ui.result=result;ui.paused=false;
+ clearTimeout(ui.timer);clearFX();refresh();ui.result=result;ui.paused=false;
  const reward=ui.onFinish?.(result)||{};
  $('ef-pause').disabled=true;$('ef-retreat').disabled=true;
  $('ef-result').hidden=false;$('ef-result-title').textContent=result==='win'?'Победа':result==='retreat'?'Отступление':'Поражение';
@@ -98,7 +148,7 @@ function finish(result,reason=''){
  addLog($('ef-result-title').textContent);
  $('ef-return').focus({preventScroll:true});
 }
-function close(){clearTimeout(ui.timer);animToken++;ui.fight=null;ui.result=null;showView(ui.returnView);ui.onClose?.();$(ui.returnView==='dungeons'?'nav-dungeons':'start-stage').focus({preventScroll:true});}
+function close(){clearTimeout(ui.timer);clearFX();animToken++;ui.fight=null;ui.result=null;showView(ui.returnView);ui.onClose?.();$(ui.returnView==='dungeons'?'nav-dungeons':'start-stage').focus({preventScroll:true});}
 function start(opts){
  if(ui.fight)return false;
  ui.fight=window.EmberBattle.makeBattle(opts);ui.onFinish=opts.onFinish;ui.onClose=opts.onClose;ui.returnView=opts.dungeon?'dungeons':'atlas';$('ef-return').textContent=opts.dungeon?'В подземелья':'В Атлас';
@@ -135,11 +185,11 @@ $('nav-collection').onclick=()=>{if(!ui.fight){window.emberfallRenderCollection?
 $('nav-gear').onclick=()=>{if(!ui.fight){window.emberfallRenderGear?.();showView('gear')}};
 $('nav-bag').onclick=()=>{if(!ui.fight){window.emberfallRenderBag?.();showView('bag')}};
 $('nav-dungeons').onclick=()=>{if(!ui.fight){window.emberfallRenderDungeons?.();showView('dungeons')}};
-$('ef-pause').onclick=()=>{if(!ui.fight||ui.result)return;ui.paused=!ui.paused;$('ef-pause').textContent=ui.paused?'Продолжить':'Пауза';if(ui.paused)clearTimeout(ui.timer);else schedule(80)};
+$('ef-pause').onclick=()=>{if(!ui.fight||ui.result)return;ui.paused=!ui.paused;$('ef-pause').textContent=ui.paused?'Продолжить':'Пауза';if(ui.paused)clearTimeout(ui.timer);else schedule(impactTimer?280:80)};
 $('ef-speed').onclick=()=>{ui.speed=ui.speed===1?2:ui.speed===2?4:1;$('ef-speed').textContent='×'+ui.speed;};
 $('ef-retreat').onclick=()=>{if(!ui.fight||ui.result)return;if($('ef-retreat').textContent==='Подтвердить'){finish('retreat');return;}$('ef-retreat').textContent='Подтвердить';const token=animToken;setTimeout(()=>{if(token===animToken&&!ui.result)$('ef-retreat').textContent='Отступить'},3000)};
 $('ef-return').onclick=close;
-window.EmberBattleUI={start,team,collection,abort(){if(ui.fight){clearTimeout(ui.timer);animToken++;ui.fight=null;ui.result=null;showView('atlas');}},showView};
+window.EmberBattleUI={start,team,collection,abort(){if(ui.fight){clearTimeout(ui.timer);clearFX();animToken++;ui.fight=null;ui.result=null;showView('atlas');}},showView};
 })();
 
 

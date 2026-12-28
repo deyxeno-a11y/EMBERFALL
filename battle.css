@@ -101,3 +101,73 @@
 .ef-fx-impact.fx-moon{border-radius:50%;background:radial-gradient(circle at 65% 32%,transparent 35%,#ece2ff 40%,var(--fx) 54%,transparent 65%)}
 .ef-fx-impact.fx-alch{background:radial-gradient(circle at 30% 45%,#dbffda 5%,transparent 15%),radial-gradient(circle at 70% 60%,#a0ffb9 10%,transparent 22%),radial-gradient(circle,transparent 35%,var(--fx) 64%,transparent 74%)}
 .ef-fx-sigil.fx-voidknight i{border-radius:10%;transform:rotate(45deg)}
+
+/* Fourth collection and high-contrast combat choreography. */
+.ef-art.ef-art-fourth{background-image:url('./portraits-4.webp')}
+.portrait-phoenix .ef-aura{background:radial-gradient(ellipse at 50% 90%,#ff9a3866,transparent 66%);animation-duration:2.8s}
+.portrait-inquisitor .ef-aura{background:linear-gradient(150deg,#ad8afb55,transparent 58%,#d0b5ff55)}
+.portrait-druid .ef-aura{background:radial-gradient(ellipse at 50% 90%,#99ff9a66,transparent 65%);animation-duration:4.5s}
+.portrait-runesmith .ef-art{animation-duration:8s}.portrait-runesmith .ef-aura{background:radial-gradient(ellipse at 30% 75%,#82e8ff66,transparent 60%)}
+.portrait-specter .ef-art{animation-duration:5.5s}.portrait-specter .ef-aura{background:linear-gradient(45deg,#af72ff77,transparent 60%)}
+.portrait-oracle .ef-aura{background:radial-gradient(ellipse at 50% 15%,#ffe49b77,transparent 67%)}
+#battle-view .ef-hp{position:relative;height:7px}
+#battle-view .ef-shield-fill{position:absolute;top:0;right:0;bottom:0;height:100%;width:0;background:repeating-linear-gradient(115deg,#84dfff 0 5px,#c9f4ff 5px 7px);box-shadow:0 0 4px #a2e6ff;transition:width .22s ease}
+#battle-view .ef-card.has-shield .ef-portrait{border-color:#8fe9ff;box-shadow:inset 0 0 0 1px #84e5ff99,0 0 7px #7dcfff66}
+#battle-view .ef-card.has-buff:not(.has-shield) .ef-portrait{border-color:#e8ca78}
+#battle-view .ef-card.has-debuff:not(.has-shield) .ef-portrait{border-color:#c48af8}
+#battle-view .ef-status{display:flex;justify-content:center;align-content:flex-start;align-items:center;flex-wrap:wrap;gap:2px;min-height:17px;line-height:1.18}
+#battle-view .ef-status-chip{display:inline-block;padding:2px 3px;font-size:9px;font-weight:800;border-radius:4px;white-space:nowrap;background:#181324;border:1px solid currentColor;color:#f2d180}
+#battle-view .ef-status-chip.shield{color:#91e4ff;background:#163649}
+#battle-view .ef-status-chip.heal{color:#a0f8b2;background:#1b3b2c}
+#battle-view .ef-status-chip.debuff{color:#e5b7ff;background:#482b55}
+#battle-view .ef-card.fx-target{z-index:7}
+#battle-view .ef-card.fx-target.dead{z-index:7}
+#battle-view .ef-feedback-stack{position:absolute;left:50%;top:24%;width:max-content;max-width:145%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;animation:ef-feedback-life var(--feedback-time) ease-out both}
+#battle-view .ef-feedback{display:block;max-width:100%;white-space:normal;overflow-wrap:normal;line-height:1.1;letter-spacing:.1px;font-size:clamp(12px,2vw,19px);font-weight:900;color:#ff826b;text-shadow:0 1px 1px #000,0 -1px 1px #000,1px 0 1px #000,-1px 0 1px #000,0 0 5px #000;padding:2px 5px;border-radius:5px;background:#1c101de8;box-shadow:0 1px 7px #0009;outline:1px solid #f3765455}
+#battle-view .ef-feedback.crit{font-size:clamp(14px,2.5vw,23px);color:#ffe170;outline-color:#ffb43c;box-shadow:0 0 12px #ffae4666}
+#battle-view .ef-feedback.heal{color:#a5ffb6;outline-color:#65d78a}
+#battle-view .ef-feedback.shield{color:#a4ebff;outline-color:#65cdef}
+#battle-view .ef-feedback.buff{color:#ffdd88;outline-color:#dcb964}
+#battle-view .ef-feedback.debuff{color:#e2b8ff;outline-color:#a575d1}
+#battle-view .ef-floats{z-index:12}
+@keyframes ef-feedback-life{0%{opacity:0;translate:0 10px;scale:.8}15%{opacity:1;translate:0 -3px;scale:1.04}25%,80%{opacity:1;translate:0 -9px;scale:1}100%{opacity:0;translate:0 -25px;scale:.96}}
+.ef-travel-layer{pointer-events:none;z-index:6}
+.ef-trail{position:absolute;height:5px;transform-origin:left center;transform:rotate(var(--angle));background:linear-gradient(90deg,transparent,var(--fx),#fff);box-shadow:0 0 7px var(--fx);border-radius:10px;animation:ef-travel-trail var(--flight) ease-out both}
+.ef-trail.support{height:9px;background:linear-gradient(90deg,transparent,var(--fx),transparent);border-radius:50%}
+.ef-trail.fx-storm{height:7px;background:repeating-linear-gradient(130deg,transparent 0 5px,#dcfbff 7px 9px,var(--fx) 10px 13px)}
+.ef-flight-bolt{position:absolute;width:17px;height:17px;background:radial-gradient(circle,#fff 5%,var(--fx) 44%,transparent 72%);box-shadow:0 0 8px var(--fx);border-radius:50%;animation:ef-flight var(--flight) linear both}
+.ef-flight-bolt.fx-volley,.ef-flight-bolt.fx-assassin,.ef-flight-bolt.fx-duelist,.ef-flight-bolt.fx-specter{height:6px;width:24px;border-radius:3px}
+.ef-flight-bolt.support{width:21px;height:21px;border:2px solid var(--fx);background:radial-gradient(circle,white 0,transparent 60%)}
+@keyframes ef-travel-trail{0%{opacity:0;transform:rotate(var(--angle)) scaleX(.04)}40%{opacity:.95}100%{opacity:.25;transform:rotate(var(--angle)) scaleX(1)}}
+@keyframes ef-flight{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}12%,85%{opacity:1}100%{opacity:0;transform:translate(calc(var(--travel-x) - 50%),calc(var(--travel-y) - 50%)) scale(1.35)}}
+.ef-contact{position:absolute;inset:0;z-index:6;pointer-events:none;display:grid;place-items:center;overflow:hidden;isolation:isolate;animation:ef-contact-flash var(--contact-time) ease-out both;background:radial-gradient(circle at 50% 50%,transparent 25%,var(--feedback) 90%);border:2px solid var(--feedback);border-radius:5px}
+.ef-contact-ring{position:absolute;inset:10%;border:3px solid var(--feedback);border-radius:50%;box-shadow:0 0 10px var(--feedback),inset 0 0 8px var(--feedback);animation:ef-ring-pop var(--contact-time) ease-out both}
+.ef-contact-symbol{position:relative;color:#fff;font-size:clamp(26px,5vw,46px);font-style:normal;font-weight:900;text-shadow:0 0 5px var(--feedback),0 0 12px var(--feedback);animation:ef-symbol-pop var(--contact-time) ease-out both}
+.ef-contact.damage,.ef-contact.crit{background:radial-gradient(circle,#fff5,transparent 65%),linear-gradient(145deg,#ff382a55,transparent 48%,#ff5c3655)}
+.ef-contact.damage .ef-contact-ring,.ef-contact.crit .ef-contact-ring{border-radius:12%;border-style:dashed}
+.ef-contact-slash{position:absolute;width:155%;height:8px;left:-25%;top:48%;background:linear-gradient(90deg,transparent,var(--feedback),#fff,var(--feedback),transparent);box-shadow:0 0 12px var(--feedback);animation:ef-slash-pop var(--contact-time) ease-out both;transform:rotate(-36deg)}
+.ef-contact-slash.second{transform:rotate(38deg);animation-delay:35ms}
+.ef-contact.shield .ef-contact-ring{inset:8% 13%;border-radius:16% 16% 44% 44%;border:4px double #c3f5ff}
+.ef-contact.buff .ef-contact-ring{border-style:double;border-width:4px;background:conic-gradient(from 45deg,transparent,#ffdb7844,transparent,#ffdb7844,transparent)}
+.ef-contact.debuff .ef-contact-ring{border-style:dashed;border-radius:12%;transform:rotate(45deg)}
+.ef-contact.fx-fire,.ef-contact.fx-phoenix{background:conic-gradient(from 15deg,#ffae3b55,transparent,#ff582766,transparent,#ffae3b55)}
+.ef-contact.fx-frost .ef-contact-ring{border-radius:0;clip-path:polygon(50% 0,62% 30%,100% 20%,77% 50%,100% 80%,62% 70%,50% 100%,38% 70%,0 80%,23% 50%,0 20%,38% 30%);background:#b2edff55}
+.ef-contact.fx-storm .ef-contact-slash{height:14px;clip-path:polygon(0 60%,40% 10%,42% 45%,65% 0,100% 45%,60% 75%,53% 40%,30% 100%)}
+.ef-contact.fx-venom .ef-contact-ring{border-style:dotted;background:#b57cfa33}
+.ef-contact.fx-voidknight .ef-contact-ring,.ef-contact.fx-inquisitor .ef-contact-ring{border-radius:5px}
+.ef-contact.fx-druid .ef-contact-ring{border-style:dashed;border-color:#8aff9c}
+@keyframes ef-contact-flash{0%{opacity:0}12%{opacity:1}45%{opacity:.8}100%{opacity:0}}
+@keyframes ef-ring-pop{0%{scale:.45;opacity:.3}18%{scale:.86;opacity:1}82%,100%{scale:1.23;opacity:0}}
+@keyframes ef-symbol-pop{0%{scale:.5;translate:0 10px;opacity:0}18%{scale:1.1;opacity:1}100%{translate:0 -20px;opacity:0}}
+@keyframes ef-slash-pop{0%{scale:.1 1;opacity:0}15%{scale:1 1;opacity:1}90%,100%{scale:1.2 .3;opacity:0}}
+@media(max-width:600px){
+ #battle-view .ef-feedback-stack{max-width:132%;top:18%}
+ #battle-view .ef-feedback{font-size:12px;padding:2px 3px;line-height:1.08}
+ #battle-view .ef-feedback.crit{font-size:14px}
+ #battle-view .ef-status-chip{font-size:8px;padding:1px 2px}
+ #battle-view .ef-status{min-height:14px;gap:1px}
+ .ef-flight-bolt{width:13px;height:13px}
+}
+@media(prefers-reduced-motion:reduce){#battle-view .ef-feedback-stack{animation:none;opacity:1}.ef-contact,.ef-travel-layer{display:none}}
+
+#battle-view .ef-card.fx-target.dead{opacity:.85;filter:none}#battle-view .ef-card.fx-target.dead .ef-portrait{opacity:.65} .ef-collect-card.unowned .ef-art,.ef-collect-card.unowned .ef-aura,.ef-collect-card.unowned .ef-motes i{animation:none;will-change:auto}
