@@ -24,8 +24,22 @@ const ROSTER=[
  {"id":"druid","name":"Мираэль","role":"Друид","icon":"❧","color":"#83d99a","hp":940,"atk":67,"def":77,"speed":99,"basic":"Шип лозы","special":"Живые корни","type":"druid","rarity":"rare","description":"Три самых раненых союзника восстанавливают по 9% HP в начале каждого из трёх следующих ходов."},
  {"id":"runesmith","name":"Броган","role":"Рунный кузнец","icon":"⚒","color":"#77c6e9","hp":1200,"atk":75,"def":111,"speed":86,"basic":"Рунный молот","special":"Руны стойкости","type":"runesmith","rarity":"rare","description":"Повышает защиту всех живых союзников на 20% в течение двух ходов."},
  {"id":"specter","name":"Лисса","role":"Призрачная танцовщица","icon":"✦","color":"#bc8bfa","hp":755,"atk":123,"def":50,"speed":122,"basic":"Призрачный росчерк","special":"Танец сумрака","type":"specter","rarity":"epic","description":"Бьёт двух самых быстрых врагов, уменьшая их скорость на 25% на два хода."},
- {"id":"oracle","name":"Элион","role":"Звёздный оракул","icon":"✧","color":"#f2da92","hp":890,"atk":78,"def":71,"speed":104,"basic":"Звёздный луч","special":"Созвездие судьбы","type":"oracle","rarity":"epic","description":"Повышает шанс критического удара всей команды на 20 процентных пунктов на два хода."}
-]; 
+ {"id":"oracle","name":"Элион","role":"Звёздный оракул","icon":"✧","color":"#f2da92","hp":890,"atk":78,"def":71,"speed":104,"basic":"Звёздный луч","special":"Созвездие судьбы","type":"oracle","rarity":"epic","description":"Повышает шанс критического удара всей команды на 20 процентных пунктов на два хода."},
+{"id":"squire","name":"Эдрик","role":"Оруженосец","type":"sweep","hp":1050,"atk":95,"def":80,"speed":98,"special":"Круговой удар","basic":"Обычная атака","icon":"✦","color":"#b4a99a","rarity":"common"},
+{"id":"sentinel","name":"Гаррет","role":"Страж","type":"guard","hp":1250,"atk":60,"def":115,"speed":80,"special":"Стена щитов","basic":"Обычная атака","icon":"✦","color":"#a7b5c0","rarity":"common"},
+{"id":"ember","name":"Лира","role":"Пиромант","type":"fire","hp":720,"atk":120,"def":45,"speed":96,"special":"Огненная волна","basic":"Обычная атака","icon":"✦","color":"#e99b77","rarity":"common"},
+{"id":"scout","name":"Финн","role":"Разведчик","type":"volley","hp":750,"atk":110,"def":48,"speed":118,"special":"Двойной выстрел","basic":"Обычная атака","icon":"✦","color":"#a2ba8c","rarity":"common"},
+{"id":"medic","name":"Нора","role":"Лекарь","type":"heal","hp":820,"atk":65,"def":60,"speed":100,"special":"Целебный свет","basic":"Обычная атака","icon":"✦","color":"#9bcbb0","rarity":"common"},
+{"id":"bard","name":"Люциан","role":"Бард","type":"buff","hp":850,"atk":75,"def":65,"speed":108,"special":"Боевой гимн","basic":"Обычная атака","icon":"✦","color":"#c4b0d4","rarity":"common"},
+{"id":"blade","name":"Касс","role":"Мечник","type":"assassin","hp":720,"atk":115,"def":45,"speed":120,"special":"Три росчерка","basic":"Обычная атака","icon":"✦","color":"#b4a99a","rarity":"common"},
+{"id":"hunter","name":"Роан","role":"Охотник","type":"volley","hp":800,"atk":105,"def":55,"speed":110,"special":"Залп стрел","basic":"Обычная атака","icon":"✦","color":"#a7b5c0","rarity":"common"},
+{"id":"ice","name":"Эйра","role":"Ученица льда","type":"frost","hp":740,"atk":105,"def":48,"speed":99,"special":"Ледяной ветер","basic":"Обычная атака","icon":"✦","color":"#e99b77","rarity":"common"},
+{"id":"monk","name":"Тарис","role":"Монах","type":"ward","hp":980,"atk":65,"def":85,"speed":95,"special":"Защитная молитва","basic":"Обычная атака","icon":"✦","color":"#a2ba8c","rarity":"common"},
+{"id":"raider","name":"Бран","role":"Налётчик","type":"berserk","hp":950,"atk":110,"def":55,"speed":100,"special":"Яростный удар","basic":"Обычная атака","icon":"✦","color":"#9bcbb0","rarity":"common"},
+{"id":"herbalist","name":"Мелия","role":"Травница","type":"druid","hp":850,"atk":60,"def":65,"speed":98,"special":"Целебные травы","basic":"Обычная атака","icon":"✦","color":"#c4b0d4","rarity":"common"},
+{"id":"smith","name":"Орик","role":"Кузнец","type":"runesmith","hp":1100,"atk":70,"def":100,"speed":85,"special":"Закалка брони","basic":"Обычная атака","icon":"✦","color":"#b4a99a","rarity":"common"},
+{"id":"witch","name":"Вельма","role":"Ведьма","type":"venom","hp":760,"atk":95,"def":50,"speed":105,"special":"Горький туман","basic":"Обычная атака","icon":"✦","color":"#a7b5c0","rarity":"common"}
+];
 const STARTERS=['tank','mage','rogue','heal','buff'];
 const validFormation=formation=>{const allowed=new Set(ROSTER.map(c=>c.id).filter(id=>id!=='hero')),out=[];for(const id of [...(Array.isArray(formation)?formation:STARTERS)])if(allowed.has(id)&&!out.includes(id)&&out.length<5)out.push(id);return out;};
 const FOES=[
