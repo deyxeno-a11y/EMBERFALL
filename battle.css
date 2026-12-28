@@ -13,3 +13,24 @@
 .ef-result{margin-top:15px;text-align:center;padding:18px;border-radius:12px;border:1px solid #9b7551;background:#241b29}.ef-result h2{font:700 28px Georgia,serif;margin:0 0 8px}.ef-result .win{color:#f9cc84}.ef-result .loss{color:#ee9191}.ef-log-wrap{margin-top:12px;color:#bbaebd;font-size:12px}.ef-log-wrap summary{cursor:pointer}.ef-log-wrap .log{height:90px;margin-top:6px}
 @media(max-width:760px){.ef-arena{padding:9px}.ef-roster{gap:5px}.ef-card{padding:4px}.ef-allies{grid-template-columns:repeat(3,minmax(0,100px))}.ef-enemies{grid-template-columns:repeat(3,minmax(0,100px))}.ef-team{grid-template-columns:repeat(2,minmax(0,1fr))}.ef-portrait{aspect-ratio:1.35}.ef-emblem{font-size:32px}.ef-mid{min-height:45px}.ef-head{margin-bottom:8px}.ef-name{font-size:10px}.ef-hptext,.ef-status,.ef-role{font-size:9px}.ef-controls button{min-height:40px}.ef-nav button{flex:1}.ef-statline{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.ef-card,.ef-float{animation:none!important}.ef-float{opacity:1}}
+
+/* Original illustrated character portraits; one optimized atlas, independent motion layers. */
+.ef-portrait.has-art{isolation:isolate;background:#17121a;aspect-ratio:1/1;overflow:hidden}
+.ef-portrait.has-art:before,.ef-portrait.has-art:after{display:none}
+.ef-art{position:absolute;inset:0;background-image:url('./portraits.webp');background-repeat:no-repeat;background-size:300% 200%;background-position:var(--cell-x) var(--cell-y);transform:scale(1.035);transform-origin:50% 40%;animation:ef-breathe 6s ease-in-out infinite;will-change:transform}
+.ef-portrait.has-art .ef-role{z-index:4;bottom:0;left:0;right:0;padding:4px 2px 3px;border-radius:0;background:linear-gradient(transparent,#100c16e8 45%);text-shadow:0 1px 4px #000;font-weight:600}
+.ef-aura{position:absolute;z-index:1;inset:0;pointer-events:none;background:radial-gradient(ellipse at 75% 95%,color-mix(in srgb,var(--accent) 65%,transparent),transparent 56%),linear-gradient(0deg,#100b19aa,transparent 36%);mix-blend-mode:screen;opacity:.33;animation:ef-aura 4.4s ease-in-out infinite}
+.ef-motes{position:absolute;z-index:2;inset:0;pointer-events:none;overflow:hidden}
+.ef-motes i{position:absolute;left:17%;bottom:7%;width:3px;height:3px;border-radius:50%;background:var(--accent);box-shadow:0 0 5px 2px var(--accent);opacity:0;animation:ef-mote 3s infinite linear}
+.ef-motes i:nth-child(2){left:78%;bottom:10%;width:2px;height:2px;animation-delay:-1.2s;animation-duration:3.7s}
+.ef-motes i:nth-child(3){left:62%;bottom:3%;width:4px;height:4px;animation-delay:-2.5s;animation-duration:4.7s}
+.ef-motes i:nth-child(4){left:34%;bottom:15%;animation-delay:-.7s;animation-duration:4.1s}
+.portrait-tank .ef-art{animation-duration:8s;animation-delay:-1.8s}.portrait-tank .ef-motes i{width:2px;height:2px;animation-duration:6s}
+.portrait-mage .ef-art{animation-duration:5.3s;animation-delay:-2.2s}.portrait-mage .ef-aura{animation-duration:2.4s;opacity:.6}.portrait-mage .ef-motes i{animation-duration:2.1s}
+.portrait-rogue .ef-art{animation-duration:5.9s;animation-delay:-3.1s}.portrait-rogue .ef-aura{background:linear-gradient(130deg,#b486ff55,transparent 50%,#6e3ac855);animation-duration:4s}.portrait-rogue .ef-motes i{animation-duration:4.6s}
+.portrait-heal .ef-art{animation-duration:7.1s;animation-delay:-1s}.portrait-heal .ef-aura{background:radial-gradient(ellipse at 50% 90%,#8aff9a66,transparent 60%);animation-duration:3.4s}
+.portrait-buff .ef-art{animation-duration:6.9s;animation-delay:-4s}.portrait-buff .ef-aura{background:radial-gradient(ellipse at 75% 60%,#80f9ff66,transparent 55%);animation-duration:3.8s}
+.ef-card.acting .ef-art{animation:ef-portrait-attack .5s ease-out}.ef-card.cast .ef-aura{animation:ef-portrait-cast .65s ease-out both}.ef-card.dead .ef-art,.ef-card.dead .ef-aura,.ef-card.dead .ef-motes i{animation-play-state:paused;filter:grayscale(1)}.ef-card.dead .ef-motes{display:none}
+@keyframes ef-breathe{0%,100%{transform:scale(1.035) translateY(0)}50%{transform:scale(1.075) translateY(-1%)}}@keyframes ef-aura{0%,100%{opacity:.25}50%{opacity:.65}}@keyframes ef-mote{0%{opacity:0;transform:translate(0,0) scale(.5)}22%{opacity:.85}78%{opacity:.6}100%{opacity:0;transform:translate(12px,-75px) scale(.3)}}@keyframes ef-portrait-attack{0%,100%{transform:scale(1.05)}40%{transform:scale(1.16);filter:brightness(1.22)}}@keyframes ef-portrait-cast{0%,100%{opacity:.45}45%{opacity:1;filter:brightness(1.6)}}
+@media(max-width:760px){.ef-portrait.has-art{aspect-ratio:1/1}.ef-allies .ef-portrait.has-art{aspect-ratio:1.22}.ef-art{inset:0 0 auto;aspect-ratio:1/1}.ef-motes i:nth-child(n+3){display:none}.ef-team .ef-portrait.has-art{aspect-ratio:1/1}}
+@media(prefers-reduced-motion:reduce){.ef-art,.ef-aura,.ef-motes i{animation:none!important;will-change:auto}.ef-motes{display:none}}

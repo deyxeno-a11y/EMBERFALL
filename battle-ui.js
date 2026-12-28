@@ -10,7 +10,18 @@ function showView(view){
 }
 function makeCard(c,combat){
  const el=node('article','ef-card '+(c.side||'ally')+(c.type==='boss'?' is-boss':''));el.style.setProperty('--accent',c.color);
- const portrait=node('div','ef-portrait');portrait.append(node('i','ef-emblem',c.icon),node('small','ef-role',c.role));el.append(portrait,node('strong','ef-name',c.name));
+ const portrait=node('div','ef-portrait');
+ const portraitSlots={hero:[0,0],tank:[50,0],mage:[100,0],rogue:[0,100],heal:[50,100],buff:[100,100]};
+ const slot=portraitSlots[c.id];
+ if(slot&&c.side!=='enemy'){
+  portrait.classList.add('has-art','portrait-'+c.id);
+  const art=node('div','ef-art');art.style.setProperty('--cell-x',slot[0]+'%');art.style.setProperty('--cell-y',slot[1]+'%');
+  art.setAttribute('role','img');art.setAttribute('aria-label','Портрет: '+c.name);
+  const aura=node('div','ef-aura');aura.setAttribute('aria-hidden','true');
+  const motes=node('div','ef-motes');motes.setAttribute('aria-hidden','true');for(let i=0;i<4;i++)motes.append(node('i'));
+  portrait.append(art,aura,motes);
+ }else portrait.append(node('i','ef-emblem',c.icon));
+ portrait.append(node('small','ef-role',c.role));el.append(portrait,node('strong','ef-name',c.name));
  if(combat){
   const hp=node('div','ef-hp'),fill=node('span');hp.append(fill);
   const hptext=node('small','ef-hptext');const meter=node('div','ef-meter'),mf=node('span');meter.append(mf);
