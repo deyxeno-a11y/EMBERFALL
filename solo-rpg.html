@@ -1509,6 +1509,22 @@ body{background:radial-gradient(ellipse at 50% 0%,#413239 0%,#27252c 45%,#171820
 #battle-view .ash-map-sprite.ash-map-large .ash-restored-art{width:100%;height:112%;left:0;top:auto;bottom:0}
 #battle-view .ash-map-sprite.ash-type-bow .ash-restored-art{transform:none}
 @media(prefers-reduced-motion:reduce){#battle-view .ash-map-sprite .ash-restored-art{animation:none!important}}
+
+/* Explicit bow poses synchronized to projectile flight; original detailed art retained. */
+#battle-view .ash-map-sprite.ash-type-bow{overflow:visible}
+#battle-view .ash-map-sprite.ash-type-bow img.ash-bow-raster{transition:translate .12s ease-out,filter .12s ease-out;translate:var(--shot-offset,0px) 0}
+#battle-view .ash-map-sprite.ash-type-bow[data-shot-phase="draw"] img.ash-bow-raster{filter:drop-shadow(1px 3px 2px #0009) brightness(1.04)}
+#battle-view .ash-map-sprite.ash-type-bow[data-shot-phase="release"] img.ash-bow-raster{translate:4px -1px}
+#battle-view .ash-bow-cue{position:absolute;z-index:8;pointer-events:none;left:61%;top:-9%;width:37%;height:78%;transform-origin:center;opacity:.94;filter:drop-shadow(0 2px 2px #000a)}
+#battle-view .ash-bow-cue svg{width:100%;height:100%;overflow:visible}
+#battle-view .ash-map-sprite.ash-type-bow[data-facing="left"] .ash-bow-cue{left:2%;transform:scaleX(-1)}
+#battle-view .ash-bow-cue .ash-cue-string{transition:transform .2s ease-out;transform-origin:29px 55px}
+#battle-view .ash-bow-cue .ash-cue-nock{transition:transform .2s ease-out,opacity .07s}
+#battle-view .ash-bow-cue[data-phase="draw"] .ash-cue-string{transform:translateX(-12px)}
+#battle-view .ash-bow-cue[data-phase="draw"] .ash-cue-nock{transform:translateX(-12px)}
+#battle-view .ash-bow-cue[data-phase="release"] .ash-cue-nock,#battle-view .ash-bow-cue[data-phase="recover"] .ash-cue-nock{opacity:0}
+#battle-view .ash-bow-cue[data-phase="recover"]{opacity:.3}
+@media(prefers-reduced-motion:reduce){#battle-view .ash-bow-cue{display:none!important}}
 </style></head><body><header class="solo-top"><div class="solo-header-inner"><div class="solo-brand"><div class="solo-brand-mark" aria-hidden="true">✦</div><div><strong>EMBERFALL</strong><small>Хроники Пепельных земель</small></div></div><div class="solo-resources" aria-label="Ресурсы"><div class="solo-res"><i>🪙</i><small>Золото</small><b id="res-gold">0</b></div><div class="solo-res"><i>🪵</i><small>Дерево</small><b id="res-wood">0</b></div><div class="solo-res"><i>⛓</i><small>Руда</small><b id="res-ore">0</b></div><div class="solo-res" title="Ртуть"><i>⚗</i><small>Ртуть</small><b id="res-mercury">0</b></div><div class="solo-res" title="Сера"><i>🔶</i><small>Сера</small><b id="res-sulfur">0</b></div><div class="solo-res" title="Кристаллы"><i>🔴</i><small>Кристаллы</small><b id="res-crystals">0</b></div><div class="solo-res" title="Самоцветы"><i>💎</i><small>Самоцветы</small><b id="res-gems">0</b></div><button class="solo-res" id="res-level-btn" data-page="levels" title="Таблица боевых уровней"><i>✦</i><small>Уровень</small><b id="res-level">1</b></button></div></div><nav class="solo-nav" aria-label="Главное меню"><button data-page="home">⚜ Персонаж</button><button data-page="battle">⚔ Сражения</button><button data-page="atlas">🗺 Атлас</button><button data-page="castle">🏰 Замок</button><button data-page="army">♟ Армия</button><button data-page="inventory">▣ Инвентарь</button><button data-page="skills">✦ Умения</button><button data-page="history">☷ История</button><button data-page="levels">✦ Уровни</button></nav></header>
 <main class="solo-view solo-home" id="castle-view" hidden><div class="home-intro"><div><h1>🏰 Пепельный замок</h1><p>Строй военные здания, нанимай бойцов и отправляй их в армию.</p></div><button class="home-cta" data-page="army">♟ Управлять армией</button></div><div class="castle-banner"><div class="castle-fort">♜</div><div><strong>Цитадель Пепельных</strong><p>Твой оплот среди Пепельных земель. Постройки и нанятые бойцы сохраняются вместе с прогрессом.</p></div></div><div class="castle-buildings" id="castle-buildings"></div></main><main class="solo-view solo-home" id="atlas-view" hidden><div class="home-intro"><div><h1>Атлас Пепельных земель</h1><p>Выбирай район на карте и отправляй армию в сражение. Все районы доступны без энергии.</p></div></div><div class="atlas-layout"><div class="atlas-map" role="group" aria-label="Карта Пепельных земель"><svg viewBox="0 0 700 560" preserveAspectRatio="none" aria-hidden="true"><path d="M65 130Q160 180 235 130T385 200T600 120" stroke="#283f36" stroke-width="60" fill="none" opacity=".38"/><path d="M170 55Q270 130 320 210T410 360T540 520" stroke="#9dd0c1" stroke-width="25" fill="none" opacity=".65"/><path d="M170 55Q270 130 320 210T410 360T540 520" stroke="#3c8c9e" stroke-width="16" fill="none"/><path d="M105 420Q230 380 330 310T590 185" stroke="#ddc693" stroke-width="5" stroke-dasharray="10 9" fill="none"/><path d="M250 370L305 245L345 320L400 170L470 360L515 295L580 445" stroke="#4a4e45" stroke-width="34" stroke-linejoin="round" fill="none"/><path d="M250 370L305 245L345 320L400 170L470 360L515 295L580 445" stroke="#b3b19b" stroke-width="15" stroke-linejoin="round" fill="none"/><g fill="#2c573c" opacity=".8"><circle cx="130" cy="180" r="50"/><circle cx="190" cy="235" r="34"/><circle cx="140" cy="290" r="43"/><circle cx="525" cy="125" r="36"/><circle cx="570" cy="160" r="44"/><circle cx="520" cy="205" r="30"/></g></svg><span class="atlas-compass">✥</span><button class="atlas-pin active" data-region="meadow" style="left:24%;top:31%">🌾 Зелёное поле<small>Равнины</small></button><button class="atlas-pin" data-region="pass" style="left:60%;top:59%">⛰ Каменный перевал<small>Горные тропы</small></button><button class="atlas-pin" data-region="grove" style="left:77%;top:25%">🌲 Лесная засада<small>Тёмные леса</small></button><span class="atlas-watermark">Пепельные земли</span></div><aside class="atlas-side"><section class="home-card"><h2 id="atlas-title">Зелёное поле</h2><div class="home-card-content"><p id="atlas-description">Равнина с открытыми позициями для армии.</p><div id="atlas-enemies"></div><button class="btn" id="atlas-fight">⚔ Отправиться в бой</button></div></section><section class="home-card"><h2>Исследование мира</h2><div class="home-card-content"><p class="subtle">На карте отмечены три боевых района. Победы приносят опыт и ресурсы. Армия полностью восстанавливается после боя.</p></div></section></aside></div></main><main class="solo-view solo-home" id="home-view"><div class="home-intro"><div><h1>Лагерь командира</h1><p>Подготовь отряды и отправляйся в следующее сражение.</p></div><button class="home-cta" data-page="battle" id="home-battle-cta">⚔ В бой</button></div>
 <div class="home-layout"><div class="home-stack"><section class="home-card"><h2>Характеристики</h2><div class="home-card-content" id="hero-attributes"></div></section>
@@ -1715,22 +1731,17 @@ if(!reduced){
   projectile.style.setProperty('--arrow-angle',angle+'deg');
   if(arrow){
    projectile.innerHTML='<i class="ash-arrow-shaft"></i><i class="ash-arrow-tip"></i><i class="ash-arrow-fletch"></i>';
-   // Three timed poses from the existing detailed sprite, until authored frames are available.
-   const archer=src.querySelector('img.ash-bow-raster');
+   // Distinct timed poses, with a visible drawn string and synchronized release.
    const drawMs=duration(360);
-   const pose=archer?.animate([
-    {transform:'translate(0,0) rotate(0deg)',offset:0},
-    {transform:'translate(-3px,0) rotate(-2deg)',offset:.35},
-    {transform:'translate(-6px,-2px) rotate(-4deg)',offset:1}
-   ],{duration:drawMs,easing:'ease-out',fill:'forwards'});
-   await sleep(drawMs);
-   if(token!==serial){pose?.cancel();return}
-   pose?.cancel();
-   archer?.animate([
-    {transform:'translate(-6px,-2px) rotate(-4deg)',offset:0},
-    {transform:'translate(3px,0) rotate(2deg)',offset:.3},
-    {transform:'translate(0,0) rotate(0deg)',offset:1}
-   ],{duration:duration(270),easing:'ease-out'});
+   ashArcherPose(src,'ready');ashArcherBowCue(src,'ready');
+   await sleep(duration(100));
+   if(token!==serial){ashArcherPose(src,'idle');ashArcherBowCue(src,'idle');return}
+   ashArcherPose(src,'draw');ashArcherBowCue(src,'draw');
+   await sleep(Math.max(0,drawMs-duration(100)));
+   if(token!==serial){ashArcherPose(src,'idle');ashArcherBowCue(src,'idle');return}
+   ashArcherPose(src,'release');ashArcherBowCue(src,'release');
+   setTimeout(()=>{if(src.isConnected){ashArcherPose(src,'recover');ashArcherBowCue(src,'recover')}},duration(110));
+   setTimeout(()=>{if(src.isConnected){ashArcherPose(src,'idle');ashArcherBowCue(src,'idle')}},duration(290));
   }
   $('effects').append(projectile);
   const flightMs=duration(Math.min(560,Math.max(240,Math.hypot(vx,vy)*.7)));
@@ -1943,6 +1954,27 @@ function ashArmyVector(u){
  ${!beast?'<g class="ash-vector-arm"><path d="M75 58Q91 61 91 78L84 91 72 76" fill="#5e6562" stroke="#2b3031" stroke-width="4"/><path d="M86 87L92 98" stroke="#ad876a" stroke-width="7" stroke-linecap="round"/></g>':''}
  ${gear}
  </svg>`;
+}
+/* Lightweight four-frame archer animation composed from existing detailed art.
+   Frames are cached per source image; no image generation or external service. */
+const ashArcherFrames=new WeakMap();
+function ashArcherPose(sprite,phase){
+ if(!sprite)return;
+ sprite.dataset.shotPhase=phase;
+ const art=sprite.querySelector('img.ash-bow-raster');
+ if(!art)return;
+ if(phase==='idle'){art.style.removeProperty('--shot-offset');return}
+ const poses={ready:'0px',draw:'-2px',release:'3px',recover:'0px'};
+ art.style.setProperty('--shot-offset',poses[phase]||'0px');
+}
+function ashArcherBowCue(sprite,phase){
+ const old=sprite.querySelector('.ash-bow-cue');
+ if(phase==='idle'){old?.remove();return}
+ if(old){old.dataset.phase=phase;return}
+ const cue=document.createElement('span');
+ cue.className='ash-bow-cue';cue.dataset.phase=phase;
+ cue.innerHTML='<svg viewBox="0 0 60 110" aria-hidden="true"><path class="ash-cue-limb" d="M29 5Q57 55 29 105" fill="none" stroke="#37291f" stroke-width="8"/><path d="M29 5Q57 55 29 105" fill="none" stroke="#bb9363" stroke-width="4"/><path class="ash-cue-string" d="M29 5L29 105" fill="none" stroke="#e7dbb8" stroke-width="2"/><path class="ash-cue-nock" d="M15 55L49 55" stroke="#e6c79d" stroke-width="2.5"/></svg>';
+ sprite.append(cue);
 }
 function peasantSVG(u){
  if(u && u.weapon==='angel') return '<img class="peasant-art ash-peasant-raster ash-restored-art ash-angel-raster" src="./bd1945d7-494d-4c78-8c7e-465f88edf6c5.webp" alt="angel" draggable="false" loading="lazy">';
