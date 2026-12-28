@@ -726,38 +726,26 @@ body{background:radial-gradient(ellipse at 50% 0%,#413239 0%,#27252c 45%,#171820
 @keyframes ash-angel-flight{0%,100%{transform:translateY(-10px)}50%{transform:translateY(-24px)}}
 @media(prefers-reduced-motion:reduce){#battle-view .hex.ash-large-anchor .unit .ash-angel-raster{animation:none!important}}
 
-/* Large creatures are rendered strictly inside their occupied 2x2 footprint.
-   Prevent wings, body and feet from escaping the arena or covering other units. */
-#battle-view .hex.ash-large-anchor .unit{
- left:0!important;top:0!important;width:200%!important;height:200%!important;
- margin:0!important;overflow:hidden!important;contain:paint!important;
-}
-#battle-view .hex.ash-large-anchor .unit .ash-griffin-raster,
-#battle-view .hex.ash-large-anchor .unit .ash-angel-raster{
- position:absolute!important;inset:0!important;left:0!important;top:0!important;
- right:0!important;bottom:0!important;width:100%!important;height:100%!important;
- max-width:100%!important;max-height:100%!important;margin:0!important;
- object-fit:contain!important;object-position:center center!important;
-}
-#battle-view .hex.ash-large-anchor .unit .ash-angel-raster{bottom:0!important}
 
-/* Strict visual footprints: 1x1 sprites never paint outside their tile;
-   2x2 sprites never paint outside their four tiles.  This also works at edges. */
-#battle-view .hex{isolation:isolate}
+/* Correct sprite placement: keep full images visible and centered on the occupied tiles.
+   No clipping on unit wrappers; 2x2 units use a real 2-cell footprint. */
 #battle-view .hex:not(.ash-large-anchor) .unit{
- position:absolute!important;left:0!important;top:0!important;
- width:100%!important;height:100%!important;margin:0!important;
- overflow:hidden!important;contain:paint!important;
+ position:absolute!important;left:0!important;top:-48%!important;
+ width:100%!important;height:148%!important;margin:0!important;
+ overflow:visible!important;display:block!important;
 }
-#battle-view .hex:not(.ash-large-anchor) .unit > .peasant-art{
- position:absolute!important;left:0!important;top:0!important;right:0!important;bottom:0!important;
+#battle-view .hex:not(.ash-large-anchor) .unit > img.peasant-art{
+ display:block!important;position:relative!important;left:0!important;top:0!important;
  width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
  margin:0!important;object-fit:contain!important;object-position:center bottom!important;
 }
 #battle-view .hex.ash-large-anchor .unit{
- overflow:hidden!important;clip-path:inset(0)!important;
+ position:absolute!important;left:0!important;top:-45%!important;
+ width:200%!important;height:245%!important;margin:0!important;
+ overflow:visible!important;display:block!important;
 }
-#battle-view .hex.ash-large-anchor .unit > .peasant-art{
+#battle-view .hex.ash-large-anchor .unit > img.peasant-art{
+ display:block!important;position:relative!important;left:0!important;top:0!important;bottom:auto!important;
  width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
  margin:0!important;object-fit:contain!important;object-position:center bottom!important;
 }
