@@ -168,7 +168,7 @@ function collection(data){
   const has=owned.includes(t.id),inTeam=formation.includes(t.id),p=progress[t.id]||{lvl:1,xp:0,rank:1,shards:0};
   const card=makeCard(window.EmberBattle.allyStats(t,p.lvl,0,p.rank,gear[t.id]),false);
   card.classList.add('ef-collect-card');if(!has)card.classList.add('unowned');
-  const rarity=node('small','ef-rarity '+(t.rarity||'starter'),t.rarity==='epic'?'Эпическая':t.rarity==='rare'?'Редкая':'Стартовая');card.append(rarity);
+  const rarity=node('small','ef-rarity '+(t.rarity||'starter'),t.rarity==='epic'?'Эпическая':t.rarity==='rare'?'Редкая':'Обычная');card.append(rarity);
   if(t.description)card.append(node('small','ef-description',t.description));
   if(!has){card.append(node('div','ef-locked-label','Не получена'));return card;}
   if(inTeam){card.append(node('div','ef-inteam','В отряде'));const remove=node('button','ef-collection-btn','Снять');remove.onclick=()=>replace(t.id,null);card.append(remove);}
