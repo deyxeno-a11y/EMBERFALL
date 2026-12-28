@@ -15,7 +15,7 @@ const ROSTER=[
  {id:'venom',name:'Веспера',role:'Отравительница',icon:'☣',color:'#bd86e6',hp:790,atk:107,def:52,speed:105,basic:'Токсичный заряд',special:'Ядовитая дымка',type:'venom',rarity:'epic',description:'Накладывает на противников яд, наносящий урон в начале их ходов.'}
 ]; 
 const STARTERS=['tank','mage','rogue','heal','buff'];
-const validFormation=formation=>{const allowed=new Set(ROSTER.map(c=>c.id).filter(id=>id!=='hero')),out=[];for(const id of [...(Array.isArray(formation)?formation:[]),...STARTERS])if(allowed.has(id)&&!out.includes(id)&&out.length<5)out.push(id);return out;};
+const validFormation=formation=>{const allowed=new Set(ROSTER.map(c=>c.id).filter(id=>id!=='hero')),out=[];for(const id of [...(Array.isArray(formation)?formation:STARTERS)])if(allowed.has(id)&&!out.includes(id)&&out.length<5)out.push(id);return out;};
 const FOES=[
  ['Пепельный страж','Пожиратель углей','Искра хаоса','👹','🐺','🔥','#e37d53'],
  ['Послушник затмения','Теневой охотник','Чёрный фантом','☾','🦇','👻','#b097f0'],
