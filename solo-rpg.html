@@ -844,53 +844,28 @@ body{background:radial-gradient(ellipse at 50% 0%,#413239 0%,#27252c 45%,#171820
  #battle-view .ash-map-large.ash-type-angel img.peasant-art{animation:none!important}
 }
 
-/* Three non-overlapping slices of the SAME sprite: body + two wings.
-   Unlike the old wing rig, no complete creature is duplicated on screen. */
-#battle-view .ash-map-large.ash-type-griffin .ash-feather-rig,
-#battle-view .ash-map-large.ash-type-angel .ash-feather-rig{
- position:absolute;inset:0;z-index:1;pointer-events:none;overflow:visible;
+/* A single complete raster per flying creature. Do not mask/clone wings:
+   the art includes overlapping feathers and body pixels, so naive clipping
+   creates visible holes, ghost limbs and broken silhouettes. */
+#battle-view .ash-map-large.ash-type-griffin img.peasant-art,
+#battle-view .ash-map-large.ash-type-angel img.peasant-art{
+ clip-path:none!important;
 }
-#battle-view .ash-map-large .ash-feather-rig img.ash-feather-part{
- position:absolute!important;left:0!important;bottom:40%!important;
- top:auto!important;width:100%!important;height:125%!important;
- object-fit:contain!important;object-position:center bottom!important;
- max-width:none!important;max-height:none!important;
- margin:0!important;pointer-events:none!important;
- animation:none!important;
+#battle-view .ash-map-large.ash-type-griffin img.peasant-art{
+ animation:ash-griffin-hover 1.85s ease-in-out infinite!important;
+ transform-origin:50% 78%;
 }
-#battle-view .ash-map-large .ash-feather-body{
- position:absolute!important;z-index:2;
- /* Wings are excluded from the base sprite, avoiding ghosted copies. */
- clip-path:polygon(38% 0,63% 0,65% 48%,100% 65%,100% 100%,0 100%,0 65%,35% 48%);
- animation:ash-feather-hover 2.4s ease-in-out infinite!important;
+#battle-view .ash-map-large.ash-type-angel img.peasant-art{
+ animation:ash-angel-hover 2.35s ease-in-out infinite!important;
+ transform-origin:50% 75%;
 }
-#battle-view .ash-map-large .ash-feather-left{
- clip-path:polygon(0 0,42% 0,48% 51%,39% 65%,0 65%);
- transform-origin:44% 48%;
- animation:ash-feather-left 1.7s ease-in-out infinite!important;
-}
-#battle-view .ash-map-large .ash-feather-right{
- clip-path:polygon(58% 0,100% 0,100% 65%,61% 65%,52% 51%);
- transform-origin:56% 48%;
- animation:ash-feather-right 1.7s ease-in-out infinite!important;
-}
-#battle-view .ash-type-griffin .ash-feather-part{animation-duration:1.3s!important}
-#battle-view .ash-type-angel .ash-feather-part{animation-duration:2s!important}
-#battle-view .ash-motion-walking .ash-feather-part{animation-duration:.85s!important}
-@keyframes ash-feather-left{
- 0%,100%{transform:rotate(0deg) translateY(0)}
- 50%{transform:rotate(-12deg) translateY(-5px)}
-}
-@keyframes ash-feather-right{
- 0%,100%{transform:rotate(0deg) translateY(0)}
- 50%{transform:rotate(12deg) translateY(-5px)}
-}
-@keyframes ash-feather-hover{
- 0%,100%{transform:translateY(0)}
- 50%{transform:translateY(-4px)}
+#battle-view .ash-map-large.ash-motion-walking.ash-type-griffin img.peasant-art,
+#battle-view .ash-map-large.ash-motion-walking.ash-type-angel img.peasant-art{
+ animation-duration:.9s!important;
 }
 @media(prefers-reduced-motion:reduce){
- #battle-view .ash-feather-part,#battle-view .ash-feather-body{animation:none!important}
+ #battle-view .ash-map-large.ash-type-griffin img.peasant-art,
+ #battle-view .ash-map-large.ash-type-angel img.peasant-art{animation:none!important}
 }
 
 .ash-unit-info-overlay[hidden]{display:none!important}
@@ -1298,26 +1273,7 @@ for(const v of units.filter(live)){
  const art=tile.querySelector('img');
  if(art){
   art.loading='eager';art.style.scale=v.side===1?'-1 1':'1 1';
-  if(v.weapon==='griffin'||v.weapon==='angel'){
-   // Split the ORIGINAL artwork into non-overlapping body and wing regions.
-   // All pieces share identical image geometry; only the wing pieces rotate.
-   const rig=document.createElement('div');
-   rig.className='ash-feather-rig';
-   rig.setAttribute('aria-hidden','true');
-   for(const side of ['left','right']){
-    const wing=art.cloneNode(false);
-    wing.removeAttribute('alt');
-    wing.className='ash-feather-part ash-feather-'+side;
-    wing.style.scale=art.style.scale;
-    wing.loading='eager';
-    rig.append(wing);
-   }
-   tile.insertBefore(rig,art);
-   art.classList.add('ash-feather-body');
-  }
-  if(v.weapon==='griffin'||v.weapon==='angel'){
 
-  }
  }
  // Large units have a genuine 2x2 click target, including the visible wings.
  tile.dataset.unitId=String(v.id);
