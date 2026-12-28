@@ -5,8 +5,8 @@ let cards=new Map(),animToken=0;
 const fmt=n=>Math.round(n).toLocaleString('ru-RU');
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function showView(view){
- $('atlas-view').hidden=view!=='atlas';$('team-view').hidden=view!=='team';$('battle-view').hidden=view!=='battle';$('collection-view').hidden=view!=='collection';$('gear-view').hidden=view!=='gear';$('dungeons-view').hidden=view!=='dungeons';
- for(const [name,id] of [['atlas','nav-atlas'],['team','nav-team'],['collection','nav-collection'],['gear','nav-gear'],['dungeons','nav-dungeons']]){$(id).setAttribute('aria-pressed',String(name===view));$(id).disabled=view==='battle';}
+ $('atlas-view').hidden=view!=='atlas';$('team-view').hidden=view!=='team';$('battle-view').hidden=view!=='battle';$('collection-view').hidden=view!=='collection';$('gear-view').hidden=view!=='gear';$('bag-view').hidden=view!=='bag';$('dungeons-view').hidden=view!=='dungeons';
+ for(const [name,id] of [['atlas','nav-atlas'],['team','nav-team'],['collection','nav-collection'],['gear','nav-gear'],['bag','nav-bag'],['dungeons','nav-dungeons']]){$(id).setAttribute('aria-pressed',String(name===view));$(id).disabled=view==='battle';}
 }
 function makeCard(c,combat){
  const el=node('article','ef-card '+(c.side||'ally')+(c.type==='boss'?' is-boss':'')+(c.id==='hero'?' is-hero':''));el.style.setProperty('--accent',c.color);
@@ -89,7 +89,7 @@ function finish(result,reason=''){
  const loot=$('ef-drop');loot.replaceChildren();loot.hidden=!(result==='win'&&reward.drop);
  if(!loot.hidden){const d=reward.drop;loot.append(node('strong','ef-drop-title',d.isNew?'Новая карточка!':'Осколок карточки +1'),node('span','ef-drop-name',d.name));if(d.isNew){const t=window.EmberBattle.ROSTER.find(x=>x.id===d.id);if(t)loot.append(makeCard(window.EmberBattle.allyStats(t,1,0,1),false));}const go=node('button','btn','Открыть коллекцию');go.onclick=()=>{close();window.emberfallRenderCollection?.();showView('collection')};loot.append(go);}
  const gearLoot=$('ef-gear-drop');gearLoot.replaceChildren();gearLoot.hidden=!(result==='win'&&reward.items?.length);
- if(!gearLoot.hidden){gearLoot.append(node('strong','ef-drop-title','Добыча'));for(const entry of reward.items){gearLoot.append(EmberGearUI.itemTile(entry.item));if(entry.sold)gearLoot.append(node('small','sub','Рюкзак полон · продано за '+entry.sold+' зол.'));}const go=node('button','btn','Экипировка');go.onclick=()=>{close();window.emberfallRenderGear?.();showView('gear')};gearLoot.append(go);}
+ if(!gearLoot.hidden){gearLoot.append(node('strong','ef-drop-title','Добыча'));for(const entry of reward.items){gearLoot.append(EmberGearUI.itemTile(entry.item));if(entry.sold)gearLoot.append(node('small','sub','Рюкзак полон · продано за '+entry.sold+' зол.'));}const go=node('button','btn','В рюкзак');go.onclick=()=>{close();window.emberfallRenderBag?.(true);showView('bag')};gearLoot.append(go);}
  $('ef-action').textContent=result==='win'?'Враг разгромлен!':'Бой завершён';
  addLog($('ef-result-title').textContent);
  $('ef-return').focus({preventScroll:true});
@@ -128,6 +128,7 @@ function collection(data){
 $('nav-atlas').onclick=()=>{if(!ui.fight)showView('atlas')};$('nav-team').onclick=()=>{if(!ui.fight){window.emberfallRenderTeam?.();showView('team')}};
 $('nav-collection').onclick=()=>{if(!ui.fight){window.emberfallRenderCollection?.();showView('collection')}};
 $('nav-gear').onclick=()=>{if(!ui.fight){window.emberfallRenderGear?.();showView('gear')}};
+$('nav-bag').onclick=()=>{if(!ui.fight){window.emberfallRenderBag?.();showView('bag')}};
 $('nav-dungeons').onclick=()=>{if(!ui.fight){window.emberfallRenderDungeons?.();showView('dungeons')}};
 $('ef-pause').onclick=()=>{if(!ui.fight||ui.result)return;ui.paused=!ui.paused;$('ef-pause').textContent=ui.paused?'Продолжить':'Пауза';if(ui.paused)clearTimeout(ui.timer);else schedule(80)};
 $('ef-speed').onclick=()=>{ui.speed=ui.speed===1?2:ui.speed===2?4:1;$('ef-speed').textContent='×'+ui.speed;};
@@ -135,4 +136,5 @@ $('ef-retreat').onclick=()=>{if(!ui.fight||ui.result)return;if($('ef-retreat').t
 $('ef-return').onclick=close;
 window.EmberBattleUI={start,team,collection,abort(){if(ui.fight){clearTimeout(ui.timer);animToken++;ui.fight=null;ui.result=null;showView('atlas');}},showView};
 })();
+
 

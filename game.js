@@ -30,10 +30,11 @@ function gearChange(type,card,id,slot){
  persist();render();return msg;
 }
 window.emberfallRenderGear=()=>EmberGearUI.gearScreen({gear:extra.gear,owned:extra.owned,formation:extra.formation,levels:cardLevels(),ranks:cardRanks(),heroBonus:Math.max(0,(s.dmg-12)*2),gold:s.gold,change:gearChange});
+window.emberfallRenderBag=(fresh=false)=>EmberGearUI.bagScreen({gear:extra.gear,owned:extra.owned,formation:extra.formation,gold:s.gold,change:gearChange},fresh);
 window.emberfallRenderDungeons=()=>EmberGearUI.dungeons({gear:extra.gear,cleared:extra.cleared,start:startDungeon});
 window.emberfallRenderTeam=()=>EmberBattleUI.team(cardLevels(),Math.max(0,(s.dmg-12)*2),{...extra.cards,hero:{lvl:s.lvl,xp:s.xp}},extra.formation,gearBonuses());
 window.emberfallRenderCollection=()=>EmberBattleUI.collection({owned:extra.owned,formation:extra.formation,progress:extra.cards,replace:replaceCard,upgrade:upgradeCard,gear:gearBonuses()});
-function render(){for(const k of Object.keys(base))$(k).textContent=Math.floor(s[k]);const hero=EmberBattle.allyStats(EmberBattle.ROSTER[0],s.lvl,Math.max(0,(s.dmg-12)*2),1,gearBonuses().hero);$('hp').textContent=hero.hp;$('dmg').textContent=hero.atk;atlas();window.emberfallRenderTeam();if(!$('collection-view').hidden)window.emberfallRenderCollection();if(!$('gear-view').hidden)window.emberfallRenderGear();if(!$('dungeons-view').hidden)window.emberfallRenderDungeons();}
+function render(){for(const k of Object.keys(base))$(k).textContent=Math.floor(s[k]);const hero=EmberBattle.allyStats(EmberBattle.ROSTER[0],s.lvl,Math.max(0,(s.dmg-12)*2),1,gearBonuses().hero);$('hp').textContent=hero.hp;$('dmg').textContent=hero.atk;atlas();window.emberfallRenderTeam();if(!$('collection-view').hidden)window.emberfallRenderCollection();if(!$('gear-view').hidden)window.emberfallRenderGear();if(!$('bag-view').hidden)window.emberfallRenderBag();if(!$('dungeons-view').hidden)window.emberfallRenderDungeons();}
 function persistLocal(){try{localStorage.setItem('emberfall-v1',JSON.stringify(s));localStorage.setItem('emberfall-cards-v1',JSON.stringify(extra))}catch{}}
 function persist(){persistLocal();window.emberfallCloudSave?.({...s})}
 function rewardCards(xp,formation){for(const id of formation){const p=extra.cards[id];if(!p)continue;p.xp+=xp;while(p.xp>=p.lvl*30){p.xp-=p.lvl*30;p.lvl++;}}}
@@ -71,3 +72,4 @@ function launch({stage,name,boss,dungeon=null}){
  if(!opened)active=null;atlas();
 }
 $('start-stage').onclick=start;render();log('Атлас открыт. Постоянный автобой отключён. Выбирай этап самостоятельно.');persistLocal();setInterval(persist,5000)})();
+
