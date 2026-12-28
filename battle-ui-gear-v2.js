@@ -101,9 +101,10 @@ function start(opts){
  ui.result=null;ui.paused=false;animToken++;$('ef-title').textContent=opts.name;$('ef-result').hidden=true;
  $('ef-log').replaceChildren();$('ef-action').textContent='Бой начинается';$('ef-pause').disabled=false;$('ef-pause').textContent='Пауза';$('ef-retreat').disabled=false;$('ef-retreat').textContent='Отступить';$('ef-speed').textContent='×'+ui.speed;showView('battle');mount();window.scrollTo(0,0);schedule(650);return true;
 }
-function team(levels,heroBonus=0,progress={},formation=window.EmberBattle.STARTERS,gear={}){
+function chooseAlly(title,ids,select){const dialog=document.createElement('dialog');dialog.className='ef-ally-dialog';const head=node('h2','',title),grid=node('div','ef-ally-options');for(const id of ids){const t=EmberBattle.ROSTER.find(c=>c.id===id);if(!t)continue;const b=node('button','ef-collection-btn');b.type='button';b.append(makeCard(EmberBattle.allyStats(t,1,0,1),false));b.onclick=()=>{dialog.close();select(id)};grid.append(b)}const cancel=node('button','btn','Отмена');cancel.onclick=()=>dialog.close();dialog.append(head,grid,cancel);dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();}
+function team(levels,heroBonus=0,progress={},formation=window.EmberBattle.STARTERS,gear={},owned=[],replace=()=>{}){
  $('ef-team-cards').replaceChildren(...['hero',...window.EmberBattle.validFormation(formation)].map(id=>window.EmberBattle.ROSTER.find(t=>t.id===id)).map(t=>{
-  const data=window.EmberBattle.allyStats(t,levels[t.id]||1,t.id==='hero'?heroBonus:0,progress[t.id]?.rank||1,gear[t.id]),card=makeCard(data,false);const xp=Math.max(0,Number(progress[t.id]?.xp)||0),max=data.level*30,bar=node('div','ef-meter'),fill=node('span');fill.style.width=Math.min(100,xp/max*100)+'%';bar.append(fill);card.append(bar,node('small','ef-hptext','Опыт '+fmt(xp)+' / '+fmt(max)));return card;
+  const data=window.EmberBattle.allyStats(t,levels[t.id]||1,t.id==='hero'?heroBonus:0,progress[t.id]?.rank||1,gear[t.id]),card=makeCard(data,false);const xp=Math.max(0,Number(progress[t.id]?.xp)||0),max=data.level*30,bar=node('div','ef-meter'),fill=node('span');fill.style.width=Math.min(100,xp/max*100)+'%';bar.append(fill);card.append(bar,node('small','ef-hptext','Опыт '+fmt(xp)+' / '+fmt(max)));if(t.id!=='hero'){const choices=owned.filter(id=>!formation.includes(id));const change=node('button','ef-collection-btn','Заменить');change.disabled=!choices.length;change.onclick=()=>chooseAlly('Кого поставить вместо '+t.name+'?',choices,id=>replace(t.id,id));card.append(change);}return card;
  }));}
 function collection(data){
  const {owned,formation,progress,replace,upgrade,gear={}}=data,cat=window.EmberBattle.ROSTER.filter(t=>t.id!=='hero');
@@ -118,7 +119,7 @@ function collection(data){
   if(!has){card.append(node('div','ef-locked-label','Не получена'));return card;}
   if(inTeam)card.append(node('div','ef-inteam','В отряде'));
   else {const add=node('button','ef-collection-btn','В отряд');add.onclick=()=>{
-   picker.hidden=false;picker.replaceChildren(node('strong','','Заменить союзника на '+t.name));for(const id of formation){const old=cat.find(c=>c.id===id);const b=node('button','ef-collection-btn',old.name);b.onclick=()=>{replace(id,t.id)};picker.append(b)}const cancel=node('button','ef-collection-btn','Отмена');cancel.onclick=()=>{picker.hidden=true;picker.replaceChildren()};picker.append(cancel);picker.scrollIntoView?.({block:'nearest'});};card.append(add);}
+   chooseAlly('Кого заменить на '+t.name+'?',formation,id=>replace(id,t.id));};card.append(add);}
   const rank=p.rank||1,shards=p.shards||0;card.append(node('small','ef-shards','Осколки: '+shards+(rank<5?' / '+(rank+1):'')));
   if(rank<5){const up=node('button','ef-collection-btn upgrade-card','Повысить звезду');up.disabled=shards<rank+1;up.onclick=()=>upgrade(t.id);card.append(up);}
   else card.append(node('small','ef-inteam','Максимум звёзд'));
