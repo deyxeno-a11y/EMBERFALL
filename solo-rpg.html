@@ -1760,6 +1760,7 @@ if(!reduced){
    projectile.innerHTML='<i class="ash-arrow-shaft"></i><i class="ash-arrow-tip"></i><i class="ash-arrow-fletch"></i>';
    // Distinct timed poses, with a visible drawn string and synchronized release.
    const drawMs=duration(360);
+   src._ashShotSequence=(src._ashShotSequence||0)+1;
    ashArcherPose(src,'ready');ashArcherBowCue(src,'ready');
    await sleep(duration(100));
    if(token!==serial){ashArcherPose(src,'idle');ashArcherBowCue(src,'idle');return}
@@ -1767,8 +1768,10 @@ if(!reduced){
    await sleep(Math.max(0,drawMs-duration(100)));
    if(token!==serial){ashArcherPose(src,'idle');ashArcherBowCue(src,'idle');return}
    ashArcherPose(src,'release');ashArcherBowCue(src,'release');
-   setTimeout(()=>{if(src.isConnected){ashArcherPose(src,'recover');ashArcherBowCue(src,'recover')}},duration(110));
-   setTimeout(()=>{if(src.isConnected){ashArcherPose(src,'idle');ashArcherBowCue(src,'idle')}},duration(290));
+   const shotSequence=(src._ashShotSequence||0)+1;
+   src._ashShotSequence=shotSequence;
+   setTimeout(()=>{if(src.isConnected&&src._ashShotSequence===shotSequence){ashArcherPose(src,'recover');ashArcherBowCue(src,'recover')}},duration(110));
+   setTimeout(()=>{if(src.isConnected&&src._ashShotSequence===shotSequence){ashArcherPose(src,'idle');ashArcherBowCue(src,'idle')}},duration(290));
   }
   $('effects').append(projectile);
   const flightMs=duration(Math.min(560,Math.max(240,Math.hypot(vx,vy)*.7)));
@@ -1999,7 +2002,7 @@ function ashBuildArcherFrames(img){
  b.drawImage(img,0,0,w,h);
  // Bow-side wrist, grip and bow. Soft edge prevents a visible polygon cut.
  // The source artwork is 1024x1024 with substantial transparent margins.
- const shape=[[.628,.416],[.665,.435],[.684,.484],[.727,.475],[.736,.29],[.754,.284],[.753,.401],[.733,.549],[.717,.672],[.679,.688],[.676,.585],[.623,.56],[.600,.487]];
+ const shape=[[.620,.431],[.657,.445],[.678,.486],[.707,.488],[.728,.290],[.744,.284],[.751,.317],[.739,.423],[.730,.552],[.711,.671],[.686,.687],[.670,.576],[.620,.553],[.602,.492]];
  const mask=document.createElement('canvas');mask.width=w;mask.height=h;
  const m=mask.getContext('2d');m.fillStyle='#fff';m.filter='blur('+Math.max(2,Math.round(w*.004))+'px)';
  m.beginPath();shape.forEach(([x,y],i)=>i?m.lineTo(x*w,y*h):m.moveTo(x*w,y*h));m.closePath();m.fill();
@@ -2008,6 +2011,7 @@ function ashBuildArcherFrames(img){
  ac.globalCompositeOperation='destination-in';ac.drawImage(mask,0,0);
  b.globalCompositeOperation='destination-out';b.drawImage(mask,0,0);b.globalCompositeOperation='source-over';
  const configs={ready:[-.006,0,-.012],draw:[-.024,-.006,-.055],release:[.013,-.003,.035]};
+ // Keep the original idle image lossless; only animated poses are synthesized.
  const frames={idle:key,recover:key};
  for(const [name,[dx,dy,rot]] of Object.entries(configs)){
   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
@@ -2016,7 +2020,8 @@ function ashBuildArcherFrames(img){
   c.translate(pivotX+dx*w,pivotY+dy*h);c.rotate(rot);c.translate(-pivotX,-pivotY);
   c.drawImage(arm,0,0);
   // WebP keeps the five animation states small, unlike PNG data URLs.
-  frames[name]=canvas.toDataURL('image/webp',.92);
+  try{frames[name]=canvas.toDataURL('image/webp',.92)}
+  catch(e){return null}
  }
  ashArcherFrameCache.set(key,frames);
  return frames;
