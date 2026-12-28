@@ -223,3 +223,7 @@
 .ef-card[data-rarity="legendary"] .ef-aura{background:radial-gradient(ellipse at 45% 90%,#d0f78766,transparent 70%)}
 .ef-card[data-rarity="legendary"] .ef-motes i{background:#f4e8ad;box-shadow:0 0 8px #abdd64}
 .ef-flight-bolt.fx-winter_thief{background:radial-gradient(circle,#f6f3b0 0 16%,#a0d76e 35%,transparent 72%);box-shadow:0 0 16px #b3da76}
+
+/* Cinematic combat overlay: local to the arena, no interaction or layout shifts. */
+#battle-view .ef-combat-fx{position:absolute;inset:0;z-index:8;display:block;pointer-events:none;contain:strict;max-width:none;max-height:none}
+@media(prefers-reduced-motion:reduce){#battle-view .ef-combat-fx{display:none}}
