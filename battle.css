@@ -171,3 +171,22 @@
 @media(prefers-reduced-motion:reduce){#battle-view .ef-feedback-stack{animation:none;opacity:1}.ef-contact,.ef-travel-layer{display:none}}
 
 #battle-view .ef-card.fx-target.dead{opacity:.85;filter:none}#battle-view .ef-card.fx-target.dead .ef-portrait{opacity:.65} .ef-collect-card.unowned .ef-art,.ef-collect-card.unowned .ef-aura,.ef-collect-card.unowned .ef-motes i{animation:none;will-change:auto}
+
+/* Rarity frames are separate from the elemental colour of skill effects. */
+.ef-card[data-rarity="common"]{--rarity-frame:#b7b9c2}
+.ef-card[data-rarity="rare"]{--rarity-frame:#76a9ec}
+.ef-card[data-rarity="epic"]{--rarity-frame:#b883ed}
+.ef-card[data-rarity]{border-color:var(--rarity-frame)}
+.ef-collect-card[data-rarity].unowned{border-color:color-mix(in srgb,var(--rarity-frame) 58%,#23202c)}
+.ef-collect-card.unowned .ef-portrait{filter:saturate(.85) brightness(.83)}
+.ef-rarity.common{color:#d9dbe4}
+.ef-collection-filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.ef-collection-filter{flex:0 1 auto;min-height:40px;padding:7px 12px;background:#211c2a;border:1px solid #62546a;border-radius:8px;color:#d8cbdc;font:600 12px system-ui;cursor:pointer}
+.ef-collection-filter[aria-pressed=true]{background:#3c2f35;border-color:#e7bd82;color:#ffe2b6}
+.ef-collection-filter:focus-visible{outline:2px solid #e7bd82;outline-offset:2px}
+.ef-art.ef-art-common-5{background-image:url('./portraits-common-1.webp')}
+.ef-art.ef-art-common-6{background-image:url('./portraits-common-2.webp')}
+.ef-art.ef-art-common-7{background-image:url('./portraits-common-3.webp');background-size:200% 100%}
+.ef-collect-card .ef-art,.ef-collect-card .ef-aura,.ef-collect-card .ef-motes i{animation:none;will-change:auto}
+.ef-collect-card .ef-motes{display:none}
+@media(max-width:600px){.ef-collection-filter{flex:1 1 27%;padding:6px 8px;min-height:40px}}
