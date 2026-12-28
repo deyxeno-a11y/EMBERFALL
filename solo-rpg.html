@@ -1017,7 +1017,7 @@ async function choose(x,y){
  if(v&&v.side===u.side){$('target-preview').textContent=v.name+' · '+qty(v)+' бойцов · '+v.total+' HP';return}
  log('Выбери доступную клетку или врага.');
 }
-function findPath(u,goal){const seen=new Set([key(...u.pos)]),queue=[[...u.pos,[]]];for(let i=0;i<queue.length;i++){const [x,y,p]=queue[i];if(x===goal[0]&&y===goal[1])return p;for(const [a,b] of neigh(x,y)){const k=key(a,b);if(!seen.has(k)&&canStand(u,[a,b]){seen.add(k);queue.push([a,b,[...p,[a,b]]])}}}return null}
+function findPath(u,goal){const seen=new Set([key(...u.pos)]),queue=[[...u.pos,[]]];for(let i=0;i<queue.length;i++){const [x,y,p]=queue[i];if(x===goal[0]&&y===goal[1])return p;for(const [a,b] of neigh(x,y)){const k=key(a,b);if(!seen.has(k)&&canStand(u,[a,b])){seen.add(k);queue.push([a,b,[...p,[a,b]]])}}}return null}
 // Both armies use the same movement, damage, abilities and retaliation rules.
 function runAI(){
  if(phase==='battle'&&!finished&&!busy&&live(current())&&(current().side===1||autoBattle))return ai();
