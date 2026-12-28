@@ -9,7 +9,7 @@ function showView(view){
  for(const [name,id] of [['atlas','nav-atlas'],['team','nav-team']]){$(id).setAttribute('aria-pressed',String(name===view));$(id).disabled=view==='battle';}
 }
 function makeCard(c,combat){
- const el=node('article','ef-card '+(c.side||'ally')+(c.type==='boss'?' is-boss':''));el.style.setProperty('--accent',c.color);
+ const el=node('article','ef-card '+(c.side||'ally')+(c.type==='boss'?' is-boss':'')+(c.id==='hero'?' is-hero':''));el.style.setProperty('--accent',c.color);
  const portrait=node('div','ef-portrait');
  const portraitSlots={hero:[0,0],tank:[50,0],mage:[100,0],rogue:[0,100],heal:[50,100],buff:[100,100]};
  const slot=portraitSlots[c.id];
@@ -21,7 +21,7 @@ function makeCard(c,combat){
   const motes=node('div','ef-motes');motes.setAttribute('aria-hidden','true');for(let i=0;i<4;i++)motes.append(node('i'));
   portrait.append(art,aura,motes);
  }else portrait.append(node('i','ef-emblem',c.icon));
- portrait.append(node('small','ef-role',c.role));el.append(portrait,node('strong','ef-name',c.name));
+ if(c.id==='hero')portrait.append(node('span','ef-hero-label','Главный герой'));portrait.append(node('small','ef-role',c.role));el.append(portrait,node('strong','ef-name',c.name));
  if(combat){
   const hp=node('div','ef-hp'),fill=node('span');hp.append(fill);
   const hptext=node('small','ef-hptext');const meter=node('div','ef-meter'),mf=node('span');meter.append(mf);

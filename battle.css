@@ -34,3 +34,22 @@
 @keyframes ef-breathe{0%,100%{transform:scale(1.035) translateY(0)}50%{transform:scale(1.075) translateY(-1%)}}@keyframes ef-aura{0%,100%{opacity:.25}50%{opacity:.65}}@keyframes ef-mote{0%{opacity:0;transform:translate(0,0) scale(.5)}22%{opacity:.85}78%{opacity:.6}100%{opacity:0;transform:translate(12px,-75px) scale(.3)}}@keyframes ef-portrait-attack{0%,100%{transform:scale(1.05)}40%{transform:scale(1.16);filter:brightness(1.22)}}@keyframes ef-portrait-cast{0%,100%{opacity:.45}45%{opacity:1;filter:brightness(1.6)}}
 @media(max-width:760px){.ef-portrait.has-art{aspect-ratio:1/1}.ef-allies .ef-portrait.has-art{aspect-ratio:1.22}.ef-art{inset:0 0 auto;aspect-ratio:1/1}.ef-motes i:nth-child(n+3){display:none}.ef-team .ef-portrait.has-art{aspect-ratio:1/1}}
 @media(prefers-reduced-motion:reduce){.ef-art,.ef-aura,.ef-motes i{animation:none!important;will-change:auto}.ef-motes{display:none}}
+
+/* The permanent protagonist owns the focal position without affecting battle turn order. */
+.ef-card.is-hero{--accent:#ffd080!important;padding:5px;border:2px solid #e9b767;background:linear-gradient(155deg,#4e3728,#281c2a 62%,#35242c);box-shadow:0 0 0 1px #714e2d,0 0 22px #edaa4e44,0 8px 22px #0008;align-self:stretch}
+.ef-card.is-hero:not(.dead){animation:ef-hero-glow 4s ease-in-out infinite}
+.ef-card.is-hero .ef-portrait{border:1px solid #e5b268;border-radius:5px}
+.ef-hero-label{position:absolute;top:0;left:0;right:0;z-index:5;padding:5px 1px;text-align:center;font:700 9px system-ui;letter-spacing:.65px;text-transform:uppercase;background:linear-gradient(90deg,#5c371aeb,#a56c2bf5,#5c371aeb);color:#fff1ce;border-bottom:1px solid #ffcf8c;text-shadow:0 1px 2px #49250a;white-space:nowrap}
+.ef-card.is-hero .ef-name{color:#ffe1a7;font-weight:800}.ef-card.is-hero .ef-level{color:#ffd080}.ef-card.is-hero .ef-hp{height:7px}
+.ef-team{grid-template-columns:repeat(10,minmax(0,1fr));max-width:970px;margin:auto;align-items:start;gap:10px}
+.ef-team .ef-card{grid-column:span 2;grid-row:2}
+.ef-team .ef-card.is-hero{grid-column:4/span 4;grid-row:1;width:min(100%,235px);justify-self:center;margin-bottom:6px}
+.ef-team .ef-card.is-hero .ef-hero-label{font-size:12px;letter-spacing:1px;padding:6px 2px}
+.ef-team .ef-card.is-hero .ef-name{font-size:15px}
+.ef-allies{grid-template-columns:repeat(2,minmax(0,125px)) minmax(0,154px) repeat(3,minmax(0,125px));align-items:end}
+.ef-allies .is-hero{grid-column:3;grid-row:1}
+.ef-allies .is-hero .ef-hero-label{font-size:9px}
+@keyframes ef-hero-glow{0%,100%{box-shadow:0 0 0 1px #714e2d,0 0 15px #edaa4e44,0 8px 22px #0008}50%{box-shadow:0 0 0 1px #b98b50,0 0 25px #edaa4e77,0 8px 22px #0008}}
+.ef-card.is-hero.acting{animation:ef-lunge .5s ease-out}.ef-card.is-hero.impact{animation:ef-hit .34s ease-out}.ef-card.is-hero.recover{animation:ef-recover .55s ease-out}
+@media(max-width:760px){.ef-team{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ef-team .ef-card{grid-row:auto;grid-column:auto}.ef-team .ef-card.is-hero{grid-row:auto;grid-column:1/-1;width:min(100%,208px);margin-bottom:4px}.ef-team .ef-card:last-child{grid-column:1/-1;width:calc(50% - 4px);justify-self:center}.ef-allies{grid-template-columns:repeat(3,minmax(0,105px));align-items:stretch}.ef-allies .is-hero{grid-column:2;grid-row:1}.ef-allies .is-hero .ef-hero-label{font-size:8px;letter-spacing:0;padding:3px 1px}}
+@media(prefers-reduced-motion:reduce){.ef-card.is-hero{animation:none!important}}
