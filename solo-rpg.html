@@ -2091,10 +2091,10 @@ async function ashInit3D(){
  try{
   const THREE=await import('https://esm.sh/three@0.170.0');
   const {GLTFLoader}=await import('https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js');
-  const url='https://threejs.org/examples/models/gltf/Soldier.glb';
+  const url='https://cdn.3dassets.dev/assets/39187/v1/model.glb';
   const gltf=await new GLTFLoader().loadAsync(url);
   const scene=new THREE.Scene();
-  document.getElementById('ash-3d-status')?.replaceChildren(document.createTextNode('3D: МОДЕЛЬ ЗАГРУЖЕНА'));
+  document.getElementById('ash-3d-status')?.replaceChildren(document.createTextNode('3D: ЛУЧНИК ЗАГРУЖЕН'));
   scene.add(new THREE.HemisphereLight(0xddeaff,0x483523,2.5));
   const sun=new THREE.DirectionalLight(0xffe5b7,3);sun.position.set(-3,7,5);scene.add(sun);
   const model=gltf.scene;const bounds=new THREE.Box3().setFromObject(model);
@@ -2130,13 +2130,13 @@ async function ashInit3D(){
      if(tile){
       const tr=tile.getBoundingClientRect();
       const centerX=tr.left-rect.left+tr.width*.5,centerY=tr.top-rect.top+tr.height*.52;
-      const unitHeight=Math.max(24,tr.height*1.28);
+      const unitHeight=Math.max(24,tr.height*1.6);
       const viewHeight=h*1.5/unitHeight;
       const aspect=w/h;
       ash3D.camera.left=-viewHeight*aspect/2;ash3D.camera.right=viewHeight*aspect/2;
       ash3D.camera.top=viewHeight/2;ash3D.camera.bottom=-viewHeight/2;
-      ash3D.camera.position.x=(w/2-centerX)*viewHeight/h;
-      ash3D.camera.position.y=.8+(centerY-h/2)*viewHeight/h;
+      ash3D.camera.position.x=(centerX-w/2)*viewHeight/h;
+      ash3D.camera.position.y=.8+(h/2-centerY)*viewHeight/h;
       ash3D.camera.updateProjectionMatrix();
       ash3D.model.visible=true;
       ash3D.model.rotation.y=tile.dataset.facing==='left'?-Math.PI/2:Math.PI/2;
@@ -2154,7 +2154,7 @@ function ash3DPose(phase){
  if(!ash3D.ready)return;
  const actions=ash3D.actions;
  const action=phase==='draw'||phase==='release'
-  ?Object.entries(actions).find(([k])=>/attack|shoot|bow/.test(k))?.[1]
+  ?Object.entries(actions).find(([k])=>/bow|attack|shoot/.test(k))?.[1]
   :phase==='idle'?ash3D.idle:null;
  if(action&&action!==ash3D.current){
   ash3D.current?.fadeOut(.12);
